@@ -213,6 +213,8 @@ describe('Renovation Hub Calculation Service', () => {
     expect(formatCurrency(1250.5, '€')).toBe('€1,250.50');
     expect(formatCurrency(-500.25, '£')).toBe('-£500.25');
     expect(formatCurrency(0, '€')).toBe('€0.00');
+    expect(formatCurrency(1250.5, 'R$')).toMatch(/R\$\s*1[.,]250[.,]50/);
+    expect(formatCurrency(-350.75, 'R$')).toMatch(/-R\$\s*350[.,]75/);
   });
 
   it('properly rounds floating numbers to prevent rounding inaccuracies', () => {

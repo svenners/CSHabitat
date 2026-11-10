@@ -474,12 +474,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               onChange={(e) => {
                                 setNewPropCurrency(e.target.value);
                                 if (e.target.value === 'EUR') setNewPropCurrencySymbol('€');
+                                else if (e.target.value === 'BRL') setNewPropCurrencySymbol('R$');
                                 else if (e.target.value === 'GBP') setNewPropCurrencySymbol('£');
                                 else if (e.target.value === 'USD') setNewPropCurrencySymbol('$');
                               }}
                               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                             >
                               <option value="EUR">EUR (€)</option>
+                              <option value="BRL">BRL (R$)</option>
                               <option value="GBP">GBP (£)</option>
                               <option value="USD">USD ($)</option>
                             </select>
@@ -632,8 +634,35 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           type="text"
                           value={companyName}
                           onChange={(e) => setCompanyName(e.target.value)}
-                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
                         />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">
+                          {isPt ? 'Moeda Padrão para Novos Projetos' : 'Default Currency for New Projects'}
+                        </label>
+                        <select
+                          value={adminSettings.defaultCurrency}
+                          onChange={(e) => {
+                            const curr = e.target.value;
+                            let sym = '€';
+                            if (curr === 'BRL') sym = 'R$';
+                            else if (curr === 'GBP') sym = '£';
+                            else if (curr === 'USD') sym = '$';
+                            onAdminSettingsUpdated({
+                              ...adminSettings,
+                              defaultCurrency: curr,
+                              defaultCurrencySymbol: sym,
+                            });
+                          }}
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
+                        >
+                          <option value="EUR">EUR (€)</option>
+                          <option value="BRL">BRL (R$)</option>
+                          <option value="GBP">GBP (£)</option>
+                          <option value="USD">USD ($)</option>
+                        </select>
                       </div>
 
                       <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">

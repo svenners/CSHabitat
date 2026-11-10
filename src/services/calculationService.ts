@@ -172,9 +172,11 @@ export function roundCurrency(val: number): number {
 }
 
 export function formatCurrency(amount: number, symbol = '€'): string {
-  const formatted = Math.abs(amount).toLocaleString('en-GB', {
+  const isBRL = symbol === 'R$' || symbol === 'BRL';
+  const displaySymbol = isBRL ? 'R$ ' : symbol;
+  const formatted = Math.abs(amount).toLocaleString(isBRL ? 'pt-BR' : 'en-GB', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  return `${amount < 0 ? '-' : ''}${symbol}${formatted}`;
+  return `${amount < 0 ? '-' : ''}${displaySymbol}${formatted}`;
 }
