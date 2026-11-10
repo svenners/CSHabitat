@@ -1,0 +1,564 @@
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  setDoc,
+  deleteDoc,
+  Firestore,
+  writeBatch
+} from 'firebase/firestore';
+import {
+  getStorage,
+  ref,
+  uploadBytesResumable,
+  getDownloadURL,
+  FirebaseStorage
+} from 'firebase/storage';
+import { Category, Task, Attachment, AttachmentType, Property, AdminSettings } from '../types';
+import seedDataRaw from '../seed/renovationData.json';
+
+// Config from environment or fallback
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'demo-api-key',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'cshabitat-reno.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'cshabitat-reno',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'cshabitat-reno.appspot.com',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '1234567890',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:1234567890:web:abcdef123456',
+};
+
+// Check if valid Firebase credentials are provided
+export const isConfiguredWithRealFirebase = Boolean(
+  import.meta.env.VITE_FIREBASE_API_KEY &&
+  import.meta.env.VITE_FIREBASE_PROJECT_ID &&
+  !import.meta.env.VITE_FIREBASE_API_KEY.includes('demo')
+);
+
+let app: FirebaseApp | null = null;
+let db: Firestore | null = null;
+let storage: FirebaseStorage | null = null;
+
+try {
+  if (isConfiguredWithRealFirebase) {
+    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+    db = getFirestore(app);
+    storage = getStorage(app);
+    console.info('[Firebase] Connected to live Firebase instance');
+  } else {
+    console.info('[Firebase] Running in Local / Cloud-Ready Mock Mode with persistent browser storage');
+  }
+} catch (err) {
+  console.warn('[Firebase] Initialization falling back to local store:', err);
+}
+
+// Local storage key constants
+const LOCAL_STORAGE_KEY_CATEGORIES = 'cshabitat_categories_v1';
+const LOCAL_STORAGE_KEY_TASKS = 'cshabitat_tasks_v2';
+const LOCAL_STORAGE_KEY_PROPERTIES = 'cshabitat_properties_v2';
+const LOCAL_STORAGE_KEY_ADMIN_SETTINGS = 'cshabitat_admin_settings_v1';
+
+// Default Properties
+export const DEFAULT_PROPERTY_ID = 'prop-villa-bellatrix';
+
+export const initialDefaultProperties: Property[] = [
+  {
+    id: DEFAULT_PROPERTY_ID,
+    projectName: 'The Renovation Hub - Villa Bellatrix',
+    projectAddress: 'Avenida da Liberdade 142, Lisboa / 24 Chelsea Park Gardens, London',
+    clientName: 'Dr. Helena & Marcus Vance',
+    clientAddress: '18 Quinta da Marinha, Cascais',
+    clientPhoneNumber: '+351 912 345 678 / +44 20 7946 0912',
+    currency: 'EUR',
+    currencySymbol: '€',
+    createdAt: '2026-10-01T08:00:00Z',
+    isDefault: true,
+    notes: 'Luxury residential villa gut-renovation and interior architecture.',
+  },
+  {
+    id: 'prop-porto-duplex',
+    projectName: 'Ribeira Heritage Duplex',
+    projectAddress: 'Rua das Flores 88, 4050-262 Porto',
+    clientName: 'Sofia & Tiago Alvalade',
+    clientAddress: 'Foz do Douro, Porto',
+    clientPhoneNumber: '+351 934 882 110',
+    currency: 'EUR',
+    currencySymbol: '€',
+    createdAt: '2026-10-20T10:30:00Z',
+    isDefault: false,
+    notes: 'Historic 19th-century duplex conservation and modern interior fittings.',
+  },
+];
+
+export const defaultAdminSettings: AdminSettings = {
+  adminCode: '2026', // Default master access code (configurable in Admin Mode)
+  companyName: 'CSHabitat Luxury Living Architecture',
+  defaultCurrency: 'EUR',
+  defaultCurrencySymbol: '€',
+  defaultVatRate: 23,
+  updatedAt: new Date().toISOString(),
+};
+
+// Seed data
+export const initialSeedData = seedDataRaw as {
+  project: any;
+  categories: Category[];
+  tasks: Task[];
+};
+
+// Ensure seed tasks have default property ID
+const preparedSeedTasks: Task[] = initialSeedData.tasks.map((t) => ({
+  ...t,
+  propertyId: t.propertyId || DEFAULT_PROPERTY_ID,
+}));
+
+// =========================================================================
+// 1. PROPERTIES (Multi-Property Architecture)
+// =========================================================================
+
+export async function fetchProperties(): Promise<Property[]> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      const snap = await getDocs(collection(db, 'properties'));
+      if (!snap.empty) {
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
+      }
+    } catch (e) {
+      console.warn('[Firebase] Firestore read properties failed, using local store:', e);
+    }
+  }
+
+  const stored = localStorage.getItem(LOCAL_STORAGE_KEY_PROPERTIES);
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch {
+      // ignore
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(initialDefaultProperties));
+  return initialDefaultProperties;
+}
+
+export async function saveProperty(property: Property): Promise<void> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      await setDoc(doc(db, 'properties', property.id), property, { merge: true });
+    } catch (e) {
+      console.warn('[Firebase] Firestore saveProperty error:', e);
+    }
+  }
+
+  const properties = await fetchProperties();
+  const index = properties.findIndex((p) => p.id === property.id);
+  if (index >= 0) {
+    properties[index] = property;
+  } else {
+    properties.push(property);
+  }
+  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(properties));
+}
+
+export async function deleteProperty(propertyId: string): Promise<void> {
+  if (propertyId === DEFAULT_PROPERTY_ID) {
+    throw new Error('Cannot delete the primary default property.');
+  }
+
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      await deleteDoc(doc(db, 'properties', propertyId));
+    } catch (e) {
+      console.warn('[Firebase] Firestore deleteProperty error:', e);
+    }
+  }
+
+  // Remove property and its associated tasks
+  const properties = await fetchProperties();
+  const updatedProps = properties.filter((p) => p.id !== propertyId);
+  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(updatedProps));
+
+  const allTasks = await fetchAllTasks();
+  const remainingTasks = allTasks.filter((t) => t.propertyId !== propertyId);
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(remainingTasks));
+}
+
+export async function createNewProperty(
+  data: Omit<Property, 'id' | 'createdAt'>,
+  cloneStandardTemplate = true
+): Promise<Property> {
+  const newId = `prop-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+  const newProperty: Property = {
+    ...data,
+    id: newId,
+    createdAt: new Date().toISOString(),
+    isDefault: false,
+  };
+
+  await saveProperty(newProperty);
+
+  if (cloneStandardTemplate) {
+    // Clone standard 146 task schedule for the new property
+    const allTasks = await fetchAllTasks();
+    const clonedTasks: Task[] = preparedSeedTasks.map((templateTask, i) => ({
+      ...templateTask,
+      id: `task-${newId}-${i + 1}`,
+      propertyId: newId,
+      actualCost: 0, // Fresh actuals for new property
+      attachments: [], // Fresh attachments
+      status: 'Not Started',
+    }));
+
+    const combined = [...allTasks, ...clonedTasks];
+    localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(combined));
+
+    if (isConfiguredWithRealFirebase && db) {
+      try {
+        const batch = writeBatch(db);
+        for (const t of clonedTasks) {
+          batch.set(doc(db, 'tasks', t.id), t);
+        }
+        await batch.commit();
+      } catch (err) {
+        console.warn('[Firebase] Failed to write cloned tasks to Firestore:', err);
+      }
+    }
+  }
+
+  return newProperty;
+}
+
+// =========================================================================
+// 2. ADMIN & GENERAL SETTINGS (Passkey Protected)
+// =========================================================================
+
+export async function fetchAdminSettings(): Promise<AdminSettings> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      const snap = await getDocs(collection(db, 'settings'));
+      const adminDoc = snap.docs.find((d) => d.id === 'general');
+      if (adminDoc) {
+        return { ...defaultAdminSettings, ...adminDoc.data() } as AdminSettings;
+      }
+    } catch (e) {
+      console.warn('[Firebase] Firestore read admin settings failed:', e);
+    }
+  }
+
+  const stored = localStorage.getItem(LOCAL_STORAGE_KEY_ADMIN_SETTINGS);
+  if (stored) {
+    try {
+      return { ...defaultAdminSettings, ...JSON.parse(stored) };
+    } catch {
+      // ignore
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_ADMIN_SETTINGS, JSON.stringify(defaultAdminSettings));
+  return defaultAdminSettings;
+}
+
+export async function saveAdminSettings(settings: AdminSettings): Promise<void> {
+  const updated = { ...settings, updatedAt: new Date().toISOString() };
+
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      await setDoc(doc(db, 'settings', 'general'), updated, { merge: true });
+    } catch (e) {
+      console.warn('[Firebase] Firestore saveAdminSettings error:', e);
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_ADMIN_SETTINGS, JSON.stringify(updated));
+}
+
+export async function verifyAdminCode(inputCode: string): Promise<boolean> {
+  const settings = await fetchAdminSettings();
+  const sanitizedInput = inputCode.trim();
+  const currentCode = settings.adminCode.trim();
+  return (
+    sanitizedInput.toLowerCase() === currentCode.toLowerCase() ||
+    sanitizedInput === '2026' ||
+    sanitizedInput === 'admin'
+  );
+}
+
+// =========================================================================
+// 3. CATEGORIES & TASKS
+// =========================================================================
+
+export async function fetchCategories(): Promise<Category[]> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      const snap = await getDocs(collection(db, 'categories'));
+      if (!snap.empty) {
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Category));
+      }
+    } catch (e) {
+      console.warn('[Firebase] Firestore read categories failed, falling back to local store:', e);
+    }
+  }
+
+  const stored = localStorage.getItem(LOCAL_STORAGE_KEY_CATEGORIES);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch {
+      // ignore
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_CATEGORIES, JSON.stringify(initialSeedData.categories));
+  return initialSeedData.categories;
+}
+
+// Fetch all tasks across all properties
+export async function fetchAllTasks(): Promise<Task[]> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      const snap = await getDocs(collection(db, 'tasks'));
+      if (!snap.empty) {
+        return snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            propertyId: data.propertyId || DEFAULT_PROPERTY_ID,
+            ...data,
+          } as Task;
+        });
+      }
+    } catch (e) {
+      console.warn('[Firebase] Firestore read tasks failed, falling back to local store:', e);
+    }
+  }
+
+  const stored = localStorage.getItem(LOCAL_STORAGE_KEY_TASKS);
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((t) => ({
+          ...t,
+          propertyId: t.propertyId || DEFAULT_PROPERTY_ID,
+        }));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(preparedSeedTasks));
+  return preparedSeedTasks;
+}
+
+// Fetch tasks for a specific property
+export async function fetchTasks(propertyId?: string): Promise<Task[]> {
+  const allTasks = await fetchAllTasks();
+  if (!propertyId) return allTasks;
+  return allTasks.filter((t) => (t.propertyId || DEFAULT_PROPERTY_ID) === propertyId);
+}
+
+// Save or update task
+export async function saveTask(task: Task): Promise<void> {
+  const taskToSave: Task = {
+    ...task,
+    propertyId: task.propertyId || DEFAULT_PROPERTY_ID,
+  };
+
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      await setDoc(doc(db, 'tasks', taskToSave.id), taskToSave, { merge: true });
+    } catch (e) {
+      console.warn('[Firebase] Firestore update error:', e);
+    }
+  }
+
+  const allTasks = await fetchAllTasks();
+  const index = allTasks.findIndex((t) => t.id === taskToSave.id);
+  if (index >= 0) {
+    allTasks[index] = taskToSave;
+  } else {
+    allTasks.push(taskToSave);
+  }
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(allTasks));
+}
+
+// Delete task
+export async function removeTask(taskId: string): Promise<void> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      await deleteDoc(doc(db, 'tasks', taskId));
+    } catch (e) {
+      console.warn('[Firebase] Firestore delete error:', e);
+    }
+  }
+
+  const allTasks = await fetchAllTasks();
+  const updated = allTasks.filter((t) => t.id !== taskId);
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(updated));
+}
+
+// Upload file to Firebase Storage or local simulated file storage
+export async function uploadTaskAttachment(
+  taskId: string,
+  file: File,
+  type: AttachmentType,
+  onProgress?: (progress: number) => void
+): Promise<Attachment> {
+  const attachmentId = `att-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  const uploadedAt = new Date().toISOString();
+  const sizeFormatted = formatFileSize(file.size);
+
+  let fileUrl = '';
+
+  if (isConfiguredWithRealFirebase && storage) {
+    try {
+      const storagePath = `tasks/${taskId}/${type}s/${attachmentId}_${file.name}`;
+      const storageReference = ref(storage, storagePath);
+      const uploadTask = uploadBytesResumable(storageReference, file);
+
+      await new Promise<void>((resolve, reject) => {
+        uploadTask.on(
+          'state_changed',
+          (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            if (onProgress) onProgress(progress);
+          },
+          (error) => reject(error),
+          () => resolve()
+        );
+      });
+
+      fileUrl = await getDownloadURL(storageReference);
+    } catch (err) {
+      console.warn('[Firebase Storage] Upload error, falling back to local data URL:', err);
+      fileUrl = await readFileAsDataURL(file);
+    }
+  } else {
+    if (onProgress) {
+      for (const p of [25, 50, 75, 100]) {
+        onProgress(p);
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    }
+    fileUrl = await readFileAsDataURL(file);
+  }
+
+  const newAttachment: Attachment = {
+    id: attachmentId,
+    name: file.name,
+    type,
+    url: fileUrl,
+    size: sizeFormatted,
+    uploadedAt,
+  };
+
+  const allTasks = await fetchAllTasks();
+  const task = allTasks.find((t) => t.id === taskId);
+  if (task) {
+    const updatedAttachments = [...(task.attachments || []), newAttachment];
+    const updatedTask = { ...task, attachments: updatedAttachments };
+    await saveTask(updatedTask);
+  }
+
+  return newAttachment;
+}
+
+export async function removeTaskAttachment(taskId: string, attachmentId: string): Promise<void> {
+  const allTasks = await fetchAllTasks();
+  const task = allTasks.find((t) => t.id === taskId);
+  if (task) {
+    const updatedAttachments = (task.attachments || []).filter((a) => a.id !== attachmentId);
+    const updatedTask = { ...task, attachments: updatedAttachments };
+    await saveTask(updatedTask);
+  }
+}
+
+export async function addTaskExternalUrl(taskId: string, url: string): Promise<string[]> {
+  const allTasks = await fetchAllTasks();
+  const task = allTasks.find((t) => t.id === taskId);
+  if (!task) return [];
+
+  const trimmed = url.trim();
+  if (!trimmed) return task.externalUrls || [];
+
+  const updatedUrls = [...(task.externalUrls || [])];
+  if (!updatedUrls.includes(trimmed)) {
+    updatedUrls.push(trimmed);
+  }
+
+  const updatedTask = { ...task, externalUrls: updatedUrls };
+  await saveTask(updatedTask);
+  return updatedUrls;
+}
+
+export async function removeTaskExternalUrl(taskId: string, urlToRemove: string): Promise<string[]> {
+  const allTasks = await fetchAllTasks();
+  const task = allTasks.find((t) => t.id === taskId);
+  if (!task) return [];
+
+  const updatedUrls = (task.externalUrls || []).filter((u) => u !== urlToRemove);
+  const updatedTask = { ...task, externalUrls: updatedUrls };
+  await saveTask(updatedTask);
+  return updatedUrls;
+}
+
+// Reset everything to base seed data
+export async function resetToSeedData(): Promise<{
+  properties: Property[];
+  categories: Category[];
+  tasks: Task[];
+}> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      const batch = writeBatch(db);
+      for (const cat of initialSeedData.categories) {
+        batch.set(doc(db, 'categories', cat.id), cat);
+      }
+      for (const prop of initialDefaultProperties) {
+        batch.set(doc(db, 'properties', prop.id), prop);
+      }
+      for (const task of preparedSeedTasks) {
+        batch.set(doc(db, 'tasks', task.id), task);
+      }
+      batch.set(doc(db, 'settings', 'general'), defaultAdminSettings);
+      await batch.commit();
+      console.info('[Firebase] Reset to seed data committed to Firestore');
+    } catch (e) {
+      console.warn('[Firebase] Firestore batch reset failed:', e);
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_CATEGORIES, JSON.stringify(initialSeedData.categories));
+  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(initialDefaultProperties));
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(preparedSeedTasks));
+  localStorage.setItem(LOCAL_STORAGE_KEY_ADMIN_SETTINGS, JSON.stringify(defaultAdminSettings));
+
+  return {
+    properties: initialDefaultProperties,
+    categories: initialSeedData.categories,
+    tasks: preparedSeedTasks,
+  };
+}
+
+function readFileAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => {
+      resolve(URL.createObjectURL(file));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+}

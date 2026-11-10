@@ -1,0 +1,170 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Global Default Deny
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    // General string & list validators
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isNonNegativeNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isNumber(val) {
+      return val is int || val is float;
+    }
+
+    // Bilingual text validation: { en: string, pt: string }
+    function isValidBilingualText(val, maxLen) {
+      return val is map
+        && val.keys().hasOnly(['en', 'pt'])
+        && val.en is string && val.en.size() > 0 && val.en.size() <= maxLen
+        && val.pt is string && val.pt.size() > 0 && val.pt.size() <= maxLen;
+    }
+
+    // Single attachment validation inside tasks.attachments list
+    function isValidAttachment(att) {
+      return att is map
+        && att.keys().hasOnly(['id', 'name', 'type', 'url', 'size', 'uploadedAt'])
+        && isNonEmptyString(att.id, 128)
+        && isNonEmptyString(att.name, 255)
+        && att.type in ['quote', 'receipt']
+        && isNonEmptyString(att.url, 2048)
+        && isOptionalString(att.get('size', null), 32)
+        && isNonEmptyString(att.uploadedAt, 64);
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Validators
+    // -------------------------------------------------------------------------
+
+    // 1. Categories Validator
+    function isValidCategory(data, categoryId) {
+      let requiredFields = ['id', 'name', 'namePt', 'group', 'icon', 'order', 'proposedBudget', 'actualCost'];
+      return data.keys().hasAll(requiredFields)
+        && data.keys().hasOnly(requiredFields)
+        && data.id == categoryId
+        && isNonEmptyString(data.id, 64)
+        && isNonEmptyString(data.name, 100)
+        && isNonEmptyString(data.namePt, 100)
+        && data.group in ['General', 'FF&E and Furniture', 'Finishes']
+        && isNonEmptyString(data.icon, 50)
+        && data.order is int && data.order >= 0
+        && isNonNegativeNumber(data.proposedBudget)
+        && isNonNegativeNumber(data.actualCost);
+    }
+
+    // 2. Tasks Validator
+    function isValidTask(data, taskId) {
+      let requiredFields = [
+        'id', 'categoryId', 'section', 'taskName', 'scope',
+        'contractorName', 'estimatedBudget', 'actualCost',
+        'externalUrls', 'attachments'
+      ];
+      let optionalFields = [
+        'sectionPt', 'quantity', 'unitPrice', 'status',
+        'productCode', 'productBrand', 'finish',
+        'drawingRef', 'leadTime', 'itemStatus'
+      ];
+      let allowedFields = [
+        'id', 'categoryId', 'section', 'taskName', 'scope',
+        'contractorName', 'estimatedBudget', 'actualCost',
+        'externalUrls', 'attachments',
+        'sectionPt', 'quantity', 'unitPrice', 'status',
+        'productCode', 'productBrand', 'finish',
+        'drawingRef', 'leadTime', 'itemStatus'
+      ];
+
+      return data.keys().hasAll(requiredFields)
+        && data.keys().hasOnly(allowedFields)
+        && data.id == taskId
+        && isNonEmptyString(data.id, 128)
+        && isNonEmptyString(data.categoryId, 64)
+        && isNonEmptyString(data.section, 100)
+        && isOptionalString(data.get('sectionPt', null), 100)
+        && isValidBilingualText(data.taskName, 200)
+        && isValidBilingualText(data.scope, 2000)
+        && isNonEmptyString(data.contractorName, 150)
+        && isNonNegativeNumber(data.estimatedBudget)
+        && isNonNegativeNumber(data.actualCost)
+        && (data.get('quantity', null) == null || isNonNegativeNumber(data.quantity))
+        && (data.get('unitPrice', null) == null || isNonNegativeNumber(data.unitPrice))
+        && (data.get('status', null) == null || data.status in ['Not Started', 'In Progress', 'Ordered', 'Delivered', 'Completed'])
+        && isOptionalString(data.get('productCode', null), 100)
+        && isOptionalString(data.get('productBrand', null), 100)
+        && isOptionalString(data.get('finish', null), 100)
+        && isOptionalString(data.get('drawingRef', null), 100)
+        && isOptionalString(data.get('leadTime', null), 100)
+        && isOptionalString(data.get('itemStatus', null), 100)
+        && data.externalUrls is list
+        && data.externalUrls.size() <= 50
+        && data.attachments is list
+        && data.attachments.size() <= 50;
+    }
+
+    // 3. Projects Validator
+    function isValidProject(data) {
+      let requiredFields = [
+        'projectName', 'projectAddress', 'clientName',
+        'clientAddress', 'clientPhoneNumber', 'currency', 'currencySymbol'
+      ];
+      return data.keys().hasAll(requiredFields)
+        && data.keys().hasOnly(requiredFields)
+        && isNonEmptyString(data.projectName, 150)
+        && isNonEmptyString(data.projectAddress, 300)
+        && isNonEmptyString(data.clientName, 150)
+        && isNonEmptyString(data.clientAddress, 300)
+        && isNonEmptyString(data.clientPhoneNumber, 50)
+        && isNonEmptyString(data.currency, 10)
+        && isNonEmptyString(data.currencySymbol, 10);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Categories: Renovation breakdown categories (e.g. build, hardware, lighting)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create: if isValidCategory(request.resource.data, categoryId);
+      allow update: if isValidCategory(request.resource.data, categoryId)
+                    && request.resource.data.id == resource.data.id;
+      allow delete: if true;
+    }
+
+    // Tasks: Renovation tasks, line items, costs, and attachments
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow create: if isValidTask(request.resource.data, taskId);
+      allow update: if isValidTask(request.resource.data, taskId)
+                    && request.resource.data.id == resource.data.id;
+      allow delete: if true;
+    }
+
+    // Projects: Project metadata and client information
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isValidProject(request.resource.data);
+      allow update: if isValidProject(request.resource.data);
+      allow delete: if true;
+    }
+
+  }
+}

@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Renovation document uploads for tasks (quotes and receipts)
+    match /tasks/{taskId}/{docType}/{fileName} {
+      allow read: if true;
+      allow write: if docType in ['quotes', 'receipts']
+                   && request.resource.size < 25 * 1024 * 1024 // 25MB max
+                   && (request.resource.contentType.matches('image/.*')
+                       || request.resource.contentType == 'application/pdf');
+      allow delete: if true;
+    }
+    
+    // General fallback rule
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 25 * 1024 * 1024;
+    }
+  }
+}

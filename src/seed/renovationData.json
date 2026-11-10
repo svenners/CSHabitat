@@ -1,0 +1,5254 @@
+{
+  "project": {
+    "projectName": "The Renovation Hub - Villa Bellatrix",
+    "projectAddress": "Avenida da Liberdade 142, Lisboa / 24 Chelsea Park Gardens, London",
+    "clientName": "Dr. Helena & Marcus Vance",
+    "clientAddress": "18 Quinta da Marinha, Cascais",
+    "clientPhoneNumber": "+351 912 345 678 / +44 20 7946 0912",
+    "currency": "EUR",
+    "currencySymbol": "€"
+  },
+  "categories": [
+    {
+      "id": "build",
+      "name": "Build",
+      "namePt": "Construção",
+      "group": "General",
+      "icon": "Hammer",
+      "order": 1,
+      "proposedBudget": 43987.5,
+      "actualCost": 38250.0
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware",
+      "namePt": "Ferragens",
+      "group": "General",
+      "icon": "Wrench",
+      "order": 2,
+      "proposedBudget": 1612.8,
+      "actualCost": 1440.0
+    },
+    {
+      "id": "lighting",
+      "name": "Lighting",
+      "namePt": "Iluminação",
+      "group": "General",
+      "icon": "Lightbulb",
+      "order": 3,
+      "proposedBudget": 6500,
+      "actualCost": 6120
+    },
+    {
+      "id": "bathroom-ffe",
+      "name": "Bathroom FF&E",
+      "namePt": "Banheiro FF&E",
+      "group": "FF&E and Furniture",
+      "icon": "Bath",
+      "order": 4,
+      "proposedBudget": 8064.0,
+      "actualCost": 7200.0
+    },
+    {
+      "id": "bathroom-finishes",
+      "name": "Bathroom Finishes",
+      "namePt": "Acabamentos Banheiro",
+      "group": "Finishes",
+      "icon": "Paintbrush",
+      "order": 5,
+      "proposedBudget": 8976.0,
+      "actualCost": 8160.0
+    },
+    {
+      "id": "kitchen-ffe",
+      "name": "Kitchen FF&E",
+      "namePt": "Cozinha FF&E",
+      "group": "FF&E and Furniture",
+      "icon": "Utensils",
+      "order": 6,
+      "proposedBudget": 4838.4,
+      "actualCost": 4320.0
+    },
+    {
+      "id": "kitchen-finishes",
+      "name": "Kitchen Finishes",
+      "namePt": "Acabamentos Cozinha",
+      "group": "Finishes",
+      "icon": "Layers",
+      "order": 7,
+      "proposedBudget": 10098.0,
+      "actualCost": 9180.0
+    },
+    {
+      "id": "living-furniture",
+      "name": "Living Furniture",
+      "namePt": "Mobiliário Estar",
+      "group": "FF&E and Furniture",
+      "icon": "Armchair",
+      "order": 8,
+      "proposedBudget": 5241.6,
+      "actualCost": 4680.0
+    },
+    {
+      "id": "living-finishes",
+      "name": "Living Finishes",
+      "namePt": "Acabamentos Estar",
+      "group": "Finishes",
+      "icon": "Sparkles",
+      "order": 9,
+      "proposedBudget": 8976.0,
+      "actualCost": 8160.0
+    },
+    {
+      "id": "bedroom-furniture",
+      "name": "Bedroom Furniture",
+      "namePt": "Mobiliário Quartos",
+      "group": "FF&E and Furniture",
+      "icon": "Bed",
+      "order": 10,
+      "proposedBudget": 5241.6,
+      "actualCost": 4680.0
+    },
+    {
+      "id": "bedroom-finishes",
+      "name": "Bedroom Finishes",
+      "namePt": "Acabamentos Quartos",
+      "group": "Finishes",
+      "icon": "Grid",
+      "order": 11,
+      "proposedBudget": 8976.0,
+      "actualCost": 8160.0
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-build-1",
+      "categoryId": "build",
+      "section": "Preliminaries & Site Setup",
+      "sectionPt": "Instalações Iniciais e Canteiro",
+      "taskName": {
+        "en": "Site setup",
+        "pt": "Instalação do canteiro"
+      },
+      "scope": {
+        "en": "Site setup / welfare and temporary services",
+        "pt": "Site setup / welfare and temporary services"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-102"
+    },
+    {
+      "id": "task-build-2",
+      "categoryId": "build",
+      "section": "Preliminaries & Site Setup",
+      "sectionPt": "Instalações Iniciais e Canteiro",
+      "taskName": {
+        "en": "Project management",
+        "pt": "Gestão de projeto"
+      },
+      "scope": {
+        "en": "Site management and supervision for the build period",
+        "pt": "Site management and supervision for the build period"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-103"
+    },
+    {
+      "id": "task-build-3",
+      "categoryId": "build",
+      "section": "Preliminaries & Site Setup",
+      "sectionPt": "Instalações Iniciais e Canteiro",
+      "taskName": {
+        "en": "Access & protection",
+        "pt": "Acessos e proteções provisórias"
+      },
+      "scope": {
+        "en": "Scaffolding / access and temporary protection",
+        "pt": "Andaimes, acessos and temporary protection"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-3-1",
+          "name": "Scope_Estimate_Quote_Access_&_protection.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-3-2",
+          "name": "Invoice_Receipt_Access_&_protection.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-104"
+    },
+    {
+      "id": "task-build-4",
+      "categoryId": "build",
+      "section": "Preliminaries & Site Setup",
+      "sectionPt": "Instalações Iniciais e Canteiro",
+      "taskName": {
+        "en": "Waste management",
+        "pt": "Gestão de resíduos e entulho"
+      },
+      "scope": {
+        "en": "Skips / licensed waste disposal and ongoing site cleaning",
+        "pt": "Contentores e gestão de resíduos licenciados disposal and ongoing site cleaning"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-105"
+    },
+    {
+      "id": "task-build-5",
+      "categoryId": "build",
+      "section": "Preliminaries & Site Setup",
+      "sectionPt": "Instalações Iniciais e Canteiro",
+      "taskName": {
+        "en": "Deliveries & storage",
+        "pt": "Recebimento e armazenamento"
+      },
+      "scope": {
+        "en": "Delivery coordination / off-loading and secure storage",
+        "pt": "Delivery coordination / off-loading and secure storage"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-106"
+    },
+    {
+      "id": "task-build-6",
+      "categoryId": "build",
+      "section": "Demolition & Enabling Works",
+      "sectionPt": "Demolição e Trabalhos Preparatórios",
+      "taskName": {
+        "en": "Internal strip-out",
+        "pt": "Remoção e desmontagem interna"
+      },
+      "scope": {
+        "en": "Internal strip-out of agreed walls / floors and finishes",
+        "pt": "Demolição e desmonte interno of agreed walls / floors and finishes"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-6-1",
+          "name": "Scope_Estimate_Quote_Internal_strip-out.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-6-2",
+          "name": "Invoice_Receipt_Internal_strip-out.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-107"
+    },
+    {
+      "id": "task-build-7",
+      "categoryId": "build",
+      "section": "Demolition & Enabling Works",
+      "sectionPt": "Demolição e Trabalhos Preparatórios",
+      "taskName": {
+        "en": "Kitchen & bathroom strip-out",
+        "pt": "Remoção de cozinha e banheiros"
+      },
+      "scope": {
+        "en": "Remove existing kitchen / bathroom fittings and fitted joinery",
+        "pt": "Remoção de existente kitchen / bathroom fittings and fitted joinery"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-108"
+    },
+    {
+      "id": "task-build-8",
+      "categoryId": "build",
+      "section": "Demolition & Enabling Works",
+      "sectionPt": "Demolição e Trabalhos Preparatórios",
+      "taskName": {
+        "en": "Structural openings",
+        "pt": "Aberturas estruturais"
+      },
+      "scope": {
+        "en": "Form agreed wall removals and new structural openings",
+        "pt": "Form agreed wall removals and new structural openings"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-109"
+    },
+    {
+      "id": "task-build-9",
+      "categoryId": "build",
+      "section": "Demolition & Enabling Works",
+      "sectionPt": "Demolição e Trabalhos Preparatórios",
+      "taskName": {
+        "en": "Service isolation",
+        "pt": "Isolamento de instalações técnicas"
+      },
+      "scope": {
+        "en": "Isolate and remove redundant plumbing / heating and electrics",
+        "pt": "Isolate and remove redundant plumbing / heating and electrics"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-9-1",
+          "name": "Scope_Estimate_Quote_Service_isolation.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-9-2",
+          "name": "Invoice_Receipt_Service_isolation.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-101"
+    },
+    {
+      "id": "task-build-10",
+      "categoryId": "build",
+      "section": "Demolition & Enabling Works",
+      "sectionPt": "Demolição e Trabalhos Preparatórios",
+      "taskName": {
+        "en": "Temporary works",
+        "pt": "Obras e escoramentos temporários"
+      },
+      "scope": {
+        "en": "Temporary propping / making safe and weather protection",
+        "pt": "Temporary propping / making safe and weather protection"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-102"
+    },
+    {
+      "id": "task-build-11",
+      "categoryId": "build",
+      "section": "Groundworks & Drainage",
+      "sectionPt": "Fundações e Drenagem",
+      "taskName": {
+        "en": "Setting out",
+        "pt": "Marcação e piquetagem de obra"
+      },
+      "scope": {
+        "en": "Site clearance / setting out and trial holes where required",
+        "pt": "Site clearance / setting out and trial holes where required"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-103"
+    },
+    {
+      "id": "task-build-12",
+      "categoryId": "build",
+      "section": "Groundworks & Drainage",
+      "sectionPt": "Fundações e Drenagem",
+      "taskName": {
+        "en": "Foundations",
+        "pt": "Fundações e sapatas"
+      },
+      "scope": {
+        "en": "Excavate and construct new foundations to engineer details",
+        "pt": "Excavate and construct new foundations to engineer details"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-12-1",
+          "name": "Scope_Estimate_Quote_Foundations.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-12-2",
+          "name": "Invoice_Receipt_Foundations.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-104"
+    },
+    {
+      "id": "task-build-13",
+      "categoryId": "build",
+      "section": "Groundworks & Drainage",
+      "sectionPt": "Fundações e Drenagem",
+      "taskName": {
+        "en": "Ground floor build-up",
+        "pt": "Camada e contrapiso térreo"
+      },
+      "scope": {
+        "en": "Substructure / DPC / insulation and new ground floor build-up",
+        "pt": "Substructure / DPC / insulation and new ground floor build-up"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-105"
+    },
+    {
+      "id": "task-build-14",
+      "categoryId": "build",
+      "section": "Groundworks & Drainage",
+      "sectionPt": "Fundações e Drenagem",
+      "taskName": {
+        "en": "Drainage",
+        "pt": "Drenagem e esgoto"
+      },
+      "scope": {
+        "en": "New foul and surface water drainage including connections",
+        "pt": "New foul and surface water drainage including connections"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-106"
+    },
+    {
+      "id": "task-build-15",
+      "categoryId": "build",
+      "section": "Roof & External Envelope",
+      "sectionPt": "Cobertura e Envoltória Externa",
+      "taskName": {
+        "en": "Roof structure",
+        "pt": "Estrutura do telhado"
+      },
+      "scope": {
+        "en": "New or altered roof structure including dormers and trimming",
+        "pt": "Nova ou adaptada roof structure including dormers and trimming"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-15-1",
+          "name": "Scope_Estimate_Quote_Roof_structure.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-15-2",
+          "name": "Invoice_Receipt_Roof_structure.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-107"
+    },
+    {
+      "id": "task-build-16",
+      "categoryId": "build",
+      "section": "Roof & External Envelope",
+      "sectionPt": "Cobertura e Envoltória Externa",
+      "taskName": {
+        "en": "Roof covering",
+        "pt": "Cobertura e impermeabilização do telhado"
+      },
+      "scope": {
+        "en": "Roof coverings / insulation and waterproofing build-up",
+        "pt": "Roof coverings / insulation and waterproofing build-up"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-108"
+    },
+    {
+      "id": "task-build-17",
+      "categoryId": "build",
+      "section": "Roof & External Envelope",
+      "sectionPt": "Cobertura e Envoltória Externa",
+      "taskName": {
+        "en": "External walls",
+        "pt": "Paredes externas e isolamento"
+      },
+      "scope": {
+        "en": "New external wall build-ups / insulation / render or cladding",
+        "pt": "New external wall build-ups / insulation / render or cladding"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-109"
+    },
+    {
+      "id": "task-build-18",
+      "categoryId": "build",
+      "section": "Roof & External Envelope",
+      "sectionPt": "Cobertura e Envoltória Externa",
+      "taskName": {
+        "en": "Weathering",
+        "pt": "Rufos, calhas e vedação climática"
+      },
+      "scope": {
+        "en": "Flashings / abutments / rooflights and weatherproof junctions",
+        "pt": "Flashings / abutments / rooflights and weatherproof junctions"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-18-1",
+          "name": "Scope_Estimate_Quote_Weathering.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-18-2",
+          "name": "Invoice_Receipt_Weathering.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-101"
+    },
+    {
+      "id": "task-build-19",
+      "categoryId": "build",
+      "section": "Roof & External Envelope",
+      "sectionPt": "Cobertura e Envoltória Externa",
+      "taskName": {
+        "en": "Roof drainage",
+        "pt": "Descidas de águas pluviais"
+      },
+      "scope": {
+        "en": "Gutters / fascias / soffits and rainwater pipes",
+        "pt": "Gutters / fascias / soffits and rainwater pipes"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-102"
+    },
+    {
+      "id": "task-build-20",
+      "categoryId": "build",
+      "section": "Windows & External Doors",
+      "sectionPt": "Janelas e Portas Externas",
+      "taskName": {
+        "en": "Windows",
+        "pt": "Janelas"
+      },
+      "scope": {
+        "en": "Supply and install replacement or new windows",
+        "pt": "Fornecimento e instalação de replacement or new windows"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-103"
+    },
+    {
+      "id": "task-build-21",
+      "categoryId": "build",
+      "section": "Windows & External Doors",
+      "sectionPt": "Janelas e Portas Externas",
+      "taskName": {
+        "en": "External doors & glazing",
+        "pt": "Portas externas e caixilharia de vidro"
+      },
+      "scope": {
+        "en": "Supply and install external doors and glazed systems",
+        "pt": "Fornecimento e instalação de external doors and glazed systems"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-21-1",
+          "name": "Scope_Estimate_Quote_External_doors_&_glazing.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-21-2",
+          "name": "Invoice_Receipt_External_doors_&_glazing.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-104"
+    },
+    {
+      "id": "task-build-22",
+      "categoryId": "build",
+      "section": "Windows & External Doors",
+      "sectionPt": "Janelas e Portas Externas",
+      "taskName": {
+        "en": "Making good",
+        "pt": "Remates e reparações"
+      },
+      "scope": {
+        "en": "Internal and external making good around new openings",
+        "pt": "Internal and external making good around new openings"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-105"
+    },
+    {
+      "id": "task-build-23",
+      "categoryId": "build",
+      "section": "Internal Construction & Finishes",
+      "sectionPt": "Construção Interna e Acabamentos",
+      "taskName": {
+        "en": "Partitions & plastering",
+        "pt": "Divisórias em pladur e estuque"
+      },
+      "scope": {
+        "en": "New partitions / drylining / ceilings and plastering",
+        "pt": "New partitions / drylining / ceilings and plastering"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-106"
+    },
+    {
+      "id": "task-build-24",
+      "categoryId": "build",
+      "section": "Internal Construction & Finishes",
+      "sectionPt": "Construção Interna e Acabamentos",
+      "taskName": {
+        "en": "Doors & trims",
+        "pt": "Portas internas e rodapés/guarnições"
+      },
+      "scope": {
+        "en": "Internal doors / frames / skirtings / architraves and trims",
+        "pt": "Internal doors / frames / skirtings / architraves and trims"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-24-1",
+          "name": "Scope_Estimate_Quote_Doors_&_trims.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-24-2",
+          "name": "Invoice_Receipt_Doors_&_trims.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-107"
+    },
+    {
+      "id": "task-build-25",
+      "categoryId": "build",
+      "section": "Internal Construction & Finishes",
+      "sectionPt": "Construção Interna e Acabamentos",
+      "taskName": {
+        "en": "Floors & tiling",
+        "pt": "Preparação e assentamento de pisos e azulejos"
+      },
+      "scope": {
+        "en": "Floor preparation / timber flooring / stone and tiling installation",
+        "pt": "Preparação do contrapiso / timber flooring / stone and tiling installation"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-108"
+    },
+    {
+      "id": "task-build-26",
+      "categoryId": "build",
+      "section": "Internal Construction & Finishes",
+      "sectionPt": "Construção Interna e Acabamentos",
+      "taskName": {
+        "en": "Kitchen & bathroom install",
+        "pt": "Instalação de marcenaria de cozinha e banheiros"
+      },
+      "scope": {
+        "en": "Kitchen / bathroom and fixed joinery installation attendance",
+        "pt": "Kitchen / bathroom and fixed joinery installation attendance"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-109"
+    },
+    {
+      "id": "task-build-27",
+      "categoryId": "build",
+      "section": "Internal Construction & Finishes",
+      "sectionPt": "Construção Interna e Acabamentos",
+      "taskName": {
+        "en": "Decoration",
+        "pt": "Pintura e decoração"
+      },
+      "scope": {
+        "en": "Painting and decorating including preparation and making good",
+        "pt": "Pintura e decoração including preparation and making good"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-27-1",
+          "name": "Scope_Estimate_Quote_Decoration.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-27-2",
+          "name": "Invoice_Receipt_Decoration.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-101"
+    },
+    {
+      "id": "task-build-28",
+      "categoryId": "build",
+      "section": "Plumbing & Heating",
+      "sectionPt": "Canalização e Aquecimento",
+      "taskName": {
+        "en": "Water & waste",
+        "pt": "Rede de água fria/quente e esgotos"
+      },
+      "scope": {
+        "en": "Hot and cold water distribution plus soil and waste pipework",
+        "pt": "Água quente e fria distribution plus soil and waste pipework"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-102"
+    },
+    {
+      "id": "task-build-29",
+      "categoryId": "build",
+      "section": "Plumbing & Heating",
+      "sectionPt": "Canalização e Aquecimento",
+      "taskName": {
+        "en": "Sanitary connections",
+        "pt": "Ligações finais de louças e metais"
+      },
+      "scope": {
+        "en": "Final plumbing connections to sanitaryware and kitchen fittings",
+        "pt": "Final plumbing connections to sanitaryware and kitchen fittings"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-103"
+    },
+    {
+      "id": "task-build-30",
+      "categoryId": "build",
+      "section": "Plumbing & Heating",
+      "sectionPt": "Canalização e Aquecimento",
+      "taskName": {
+        "en": "Hot water",
+        "pt": "Caldeira / acumulador de água quente"
+      },
+      "scope": {
+        "en": "Boiler or hot-water cylinder installation and controls",
+        "pt": "Boiler or hot-water cylinder installation and controls"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-30-1",
+          "name": "Scope_Estimate_Quote_Hot_water.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-30-2",
+          "name": "Invoice_Receipt_Hot_water.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-104"
+    },
+    {
+      "id": "task-build-31",
+      "categoryId": "build",
+      "section": "Plumbing & Heating",
+      "sectionPt": "Canalização e Aquecimento",
+      "taskName": {
+        "en": "Heating",
+        "pt": "Piso radiante e radiadores"
+      },
+      "scope": {
+        "en": "Underfloor heating / radiators / towel rails and zoning",
+        "pt": "Underfloor heating / radiators / towel rails and zoning"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-105"
+    },
+    {
+      "id": "task-build-32",
+      "categoryId": "build",
+      "section": "Plumbing & Heating",
+      "sectionPt": "Canalização e Aquecimento",
+      "taskName": {
+        "en": "Commissioning",
+        "pt": "Ensaios e comissionamento de canalização"
+      },
+      "scope": {
+        "en": "Testing / balancing and commissioning of plumbing and heating",
+        "pt": "Testes e balanceamento and commissioning of plumbing and heating"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-106"
+    },
+    {
+      "id": "task-build-33",
+      "categoryId": "build",
+      "section": "Electrical & Lighting",
+      "sectionPt": "Elétrica e Iluminação",
+      "taskName": {
+        "en": "Electrical installation",
+        "pt": "Quadro elétrico, fiação e tomadas"
+      },
+      "scope": {
+        "en": "Consumer unit / wiring / sockets and appliance power points",
+        "pt": "Consumer unit / wiring / sockets and appliance power points"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-33-1",
+          "name": "Scope_Estimate_Quote_Electrical_installation.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-33-2",
+          "name": "Invoice_Receipt_Electrical_installation.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-107"
+    },
+    {
+      "id": "task-build-34",
+      "categoryId": "build",
+      "section": "Electrical & Lighting",
+      "sectionPt": "Elétrica e Iluminação",
+      "taskName": {
+        "en": "Lighting & controls",
+        "pt": "Comandos de iluminação e dimmers"
+      },
+      "scope": {
+        "en": "Lighting wiring / switching / dimming and fitting installation",
+        "pt": "Lighting wiring / switching / dimming and fitting installation"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-108"
+    },
+    {
+      "id": "task-build-35",
+      "categoryId": "build",
+      "section": "Electrical & Lighting",
+      "sectionPt": "Elétrica e Iluminação",
+      "taskName": {
+        "en": "Life safety",
+        "pt": "Deteção de fumos e monóxido de carbono"
+      },
+      "scope": {
+        "en": "Smoke / heat and carbon monoxide detection",
+        "pt": "Smoke / heat and carbon monoxide detection"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-109"
+    },
+    {
+      "id": "task-build-36",
+      "categoryId": "build",
+      "section": "Electrical & Lighting",
+      "sectionPt": "Elétrica e Iluminação",
+      "taskName": {
+        "en": "Data & security",
+        "pt": "Rede estruturada Wi-Fi e videoporteiro"
+      },
+      "scope": {
+        "en": "Data / Wi-Fi / AV / security and doorbell infrastructure",
+        "pt": "Data / Wi-Fi / AV / security and doorbell infrastructure"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-36-1",
+          "name": "Scope_Estimate_Quote_Data_&_security.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-36-2",
+          "name": "Invoice_Receipt_Data_&_security.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-101"
+    },
+    {
+      "id": "task-build-37",
+      "categoryId": "build",
+      "section": "Electrical & Lighting",
+      "sectionPt": "Elétrica e Iluminação",
+      "taskName": {
+        "en": "Testing",
+        "pt": "Testes de conformidade elétrica"
+      },
+      "scope": {
+        "en": "Electrical testing / certification and Part P notification",
+        "pt": "Ensaios e testes elétricos / certification and Part P notification"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-102"
+    },
+    {
+      "id": "task-build-38",
+      "categoryId": "build",
+      "section": "Ventilation & Mechanical Systems",
+      "sectionPt": "Ventilação e Sistemas Mecânicos",
+      "taskName": {
+        "en": "Bathroom extract",
+        "pt": "Extração mecânica de ar em banheiros"
+      },
+      "scope": {
+        "en": "Mechanical extract ventilation to bathrooms / WC and utility",
+        "pt": "Mechanical extract ventilation to bathrooms / WC and utility"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-103"
+    },
+    {
+      "id": "task-build-39",
+      "categoryId": "build",
+      "section": "Ventilation & Mechanical Systems",
+      "sectionPt": "Ventilação e Sistemas Mecânicos",
+      "taskName": {
+        "en": "Kitchen extract",
+        "pt": "Exaustor de cozinha com conduta externa"
+      },
+      "scope": {
+        "en": "Ducted kitchen extract to outside including external termination",
+        "pt": "Ducted kitchen extract to outside including external termination"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-39-1",
+          "name": "Scope_Estimate_Quote_Kitchen_extract.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-39-2",
+          "name": "Invoice_Receipt_Kitchen_extract.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-104"
+    },
+    {
+      "id": "task-build-40",
+      "categoryId": "build",
+      "section": "Ventilation & Mechanical Systems",
+      "sectionPt": "Ventilação e Sistemas Mecânicos",
+      "taskName": {
+        "en": "Air conditioning",
+        "pt": "Ar condicionado e climatização"
+      },
+      "scope": {
+        "en": "Air conditioning or comfort cooling where included in the project",
+        "pt": "Air conditioning or comfort cooling where included in the project"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-105"
+    },
+    {
+      "id": "task-build-41",
+      "categoryId": "build",
+      "section": "Ventilation & Mechanical Systems",
+      "sectionPt": "Ventilação e Sistemas Mecânicos",
+      "taskName": {
+        "en": "Controls",
+        "pt": "Termostatos e controladores de climatização"
+      },
+      "scope": {
+        "en": "Thermostats / controls and interfaces for mechanical systems",
+        "pt": "Thermostats / controls and interfaces for mechanical systems"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-106"
+    },
+    {
+      "id": "task-build-42",
+      "categoryId": "build",
+      "section": "Ventilation & Mechanical Systems",
+      "sectionPt": "Ventilação e Sistemas Mecânicos",
+      "taskName": {
+        "en": "Builders work",
+        "pt": "Roços, caixas e passagens para tubagens"
+      },
+      "scope": {
+        "en": "Openings / boxing / supports and making good for services",
+        "pt": "Aberturas e sancas / supports and making good for services"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-42-1",
+          "name": "Scope_Estimate_Quote_Builders_work.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-42-2",
+          "name": "Invoice_Receipt_Builders_work.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-107"
+    },
+    {
+      "id": "task-build-43",
+      "categoryId": "build",
+      "section": "External Works & Landscaping",
+      "sectionPt": "Obras Externas e Paisagismo",
+      "taskName": {
+        "en": "Paving & steps",
+        "pt": "Pavimentos externos e degraus"
+      },
+      "scope": {
+        "en": "Patios / paths / steps and hard landscaping",
+        "pt": "Patios / paths / steps and hard landscaping"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-108"
+    },
+    {
+      "id": "task-build-44",
+      "categoryId": "build",
+      "section": "External Works & Landscaping",
+      "sectionPt": "Obras Externas e Paisagismo",
+      "taskName": {
+        "en": "Boundaries",
+        "pt": "Muros de vedação, cercas e portões"
+      },
+      "scope": {
+        "en": "Boundary walls / fences / gates and local repairs",
+        "pt": "Boundary walls / fences / gates and local repairs"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-109"
+    },
+    {
+      "id": "task-build-45",
+      "categoryId": "build",
+      "section": "External Works & Landscaping",
+      "sectionPt": "Obras Externas e Paisagismo",
+      "taskName": {
+        "en": "External drainage",
+        "pt": "Valetas e drenagem superficial externa"
+      },
+      "scope": {
+        "en": "Channel drains and external drainage coordination",
+        "pt": "Channel drains and external drainage coordination"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-45-1",
+          "name": "Scope_Estimate_Quote_External_drainage.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-45-2",
+          "name": "Invoice_Receipt_External_drainage.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-101"
+    },
+    {
+      "id": "task-build-46",
+      "categoryId": "build",
+      "section": "External Works & Landscaping",
+      "sectionPt": "Obras Externas e Paisagismo",
+      "taskName": {
+        "en": "Garden reinstatement",
+        "pt": "Terraplanagem e reposição de relva/jardim"
+      },
+      "scope": {
+        "en": "Topsoil / turf / planting and garden reinstatement",
+        "pt": "Topsoil / turf / planting and garden reinstatement"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-102"
+    },
+    {
+      "id": "task-build-47",
+      "categoryId": "build",
+      "section": "External Works & Landscaping",
+      "sectionPt": "Obras Externas e Paisagismo",
+      "taskName": {
+        "en": "External services",
+        "pt": "Pontos elétricos e iluminação de jardim"
+      },
+      "scope": {
+        "en": "External lighting / power and service connections",
+        "pt": "External lighting / power and service connections"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-103"
+    },
+    {
+      "id": "task-build-48",
+      "categoryId": "build",
+      "section": "Testing, Handover & Completion",
+      "sectionPt": "Testes, Entrega e Conclusão",
+      "taskName": {
+        "en": "Building Control",
+        "pt": "Vistorias regulamentares e licenças de habitabilidade"
+      },
+      "scope": {
+        "en": "Building Control inspection attendance and completion support",
+        "pt": "Building Control inspection attendance and completion support"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [
+        {
+          "id": "att-48-1",
+          "name": "Scope_Estimate_Quote_Building_Control.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-48-2",
+          "name": "Invoice_Receipt_Building_Control.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-104"
+    },
+    {
+      "id": "task-build-49",
+      "categoryId": "build",
+      "section": "Testing, Handover & Completion",
+      "sectionPt": "Testes, Entrega e Conclusão",
+      "taskName": {
+        "en": "Certificates & warranties",
+        "pt": "Emissão de certificados, garantias e manuais"
+      },
+      "scope": {
+        "en": "Provide certificates / warranties / manuals and handover records",
+        "pt": "Emissão de certificados / warranties / manuals and handover records"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Not Started",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-105"
+    },
+    {
+      "id": "task-build-50",
+      "categoryId": "build",
+      "section": "Testing, Handover & Completion",
+      "sectionPt": "Testes, Entrega e Conclusão",
+      "taskName": {
+        "en": "Final clean",
+        "pt": "Limpeza final de fim de obra"
+      },
+      "scope": {
+        "en": "Builders clean and final clean ready for occupation",
+        "pt": "Builders clean and final clean ready for occupation"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "Completed",
+      "externalUrls": [
+        "https://www.building-regs.gov.uk/specs",
+        "https://www.travisperkins.co.uk/materials"
+      ],
+      "attachments": [],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-106"
+    },
+    {
+      "id": "task-build-51",
+      "categoryId": "build",
+      "section": "Testing, Handover & Completion",
+      "sectionPt": "Testes, Entrega e Conclusão",
+      "taskName": {
+        "en": "Snagging",
+        "pt": "Levantamento de defeitos e retoques finais"
+      },
+      "scope": {
+        "en": "Snagging / defects close-out and final making good",
+        "pt": "Resolução de não-conformidades e retoques close-out and final making good"
+      },
+      "contractorName": "Apex Build Services Ltd",
+      "estimatedBudget": 862.5,
+      "actualCost": 750.0,
+      "quantity": 1,
+      "unitPrice": 750.0,
+      "status": "In Progress",
+      "externalUrls": [
+        "https://www.specify.design/build-standard"
+      ],
+      "attachments": [
+        {
+          "id": "att-51-1",
+          "name": "Scope_Estimate_Quote_Snagging.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400",
+          "size": "2.4 MB",
+          "uploadedAt": "2026-10-15T14:32:00Z"
+        },
+        {
+          "id": "att-51-2",
+          "name": "Invoice_Receipt_Snagging.png",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400",
+          "size": "1.1 MB",
+          "uploadedAt": "2026-10-22T09:15:00Z"
+        }
+      ],
+      "itemStatus": "Active",
+      "leadTime": "2-3 weeks",
+      "drawingRef": "A-107"
+    },
+    {
+      "id": "task-hardware-52",
+      "categoryId": "hardware",
+      "section": "Door Hardware",
+      "sectionPt": "Ferragens de Portas",
+      "taskName": {
+        "en": "Kitchen Handle",
+        "pt": "Puxador de Cozinha"
+      },
+      "scope": {
+        "en": "Supply & fit Kitchen Handle for Door Hardware",
+        "pt": "Fornecimento e instalação de Puxador de Cozinha para Ferragens de Portas"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-52-1",
+          "name": "Supplier_Quote_Kitchen_Handle.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-52-2",
+          "name": "Store_Receipt_Kitchen_Handle.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-hardware-53",
+      "categoryId": "hardware",
+      "section": "Door Hardware",
+      "sectionPt": "Ferragens de Portas",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Door Hardware",
+        "pt": "Fornecimento e instalação de Item Personalizado para Ferragens de Portas"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-hardware-54",
+      "categoryId": "hardware",
+      "section": "Door Hardware",
+      "sectionPt": "Ferragens de Portas",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Door Hardware",
+        "pt": "Fornecimento e instalação de Item Personalizado para Ferragens de Portas"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-hardware-55",
+      "categoryId": "hardware",
+      "section": "Door Hardware",
+      "sectionPt": "Ferragens de Portas",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Door Hardware",
+        "pt": "Fornecimento e instalação de Item Personalizado para Ferragens de Portas"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-55-1",
+          "name": "Supplier_Quote_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-55-2",
+          "name": "Store_Receipt_Product_Type.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-56",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Vanity",
+        "pt": "Bancada com Gabinete"
+      },
+      "scope": {
+        "en": "Supply & fit Vanity for Master En-Suite",
+        "pt": "Fornecimento e instalação de Bancada com Gabinete para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-57",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Sink",
+        "pt": "Lavatório / Cuba"
+      },
+      "scope": {
+        "en": "Supply & fit Sink for Master En-Suite",
+        "pt": "Fornecimento e instalação de Lavatório / Cuba para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-58",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Sink Faucet",
+        "pt": "Torneira de Lavatório"
+      },
+      "scope": {
+        "en": "Supply & fit Sink Faucet for Master En-Suite",
+        "pt": "Fornecimento e instalação de Torneira de Lavatório para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-58-1",
+          "name": "Supplier_Quote_Sink_Faucet.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-58-2",
+          "name": "Store_Receipt_Sink_Faucet.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-59",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Toilet",
+        "pt": "Bacia Sanitária / Vaso"
+      },
+      "scope": {
+        "en": "Supply & fit Toilet for Master En-Suite",
+        "pt": "Fornecimento e instalação de Bacia Sanitária / Vaso para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-60",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Bath",
+        "pt": "Banheira"
+      },
+      "scope": {
+        "en": "Supply & fit Bath for Master En-Suite",
+        "pt": "Fornecimento e instalação de Banheira para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-61",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Bath Faucet",
+        "pt": "Misturador de Banheira"
+      },
+      "scope": {
+        "en": "Supply & fit Bath Faucet for Master En-Suite",
+        "pt": "Fornecimento e instalação de Misturador de Banheira para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-61-1",
+          "name": "Supplier_Quote_Bath_Faucet.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-61-2",
+          "name": "Store_Receipt_Bath_Faucet.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-62",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Bath Screen",
+        "pt": "Resguardo / Vidro de Banheira"
+      },
+      "scope": {
+        "en": "Supply & fit Bath Screen for Master En-Suite",
+        "pt": "Fornecimento e instalação de Resguardo / Vidro de Banheira para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-63",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Shower Mixer",
+        "pt": "Misturador de Duche"
+      },
+      "scope": {
+        "en": "Supply & fit Shower Mixer for Master En-Suite",
+        "pt": "Fornecimento e instalação de Misturador de Duche para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-64",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Shower Head",
+        "pt": "Chuveiro de Teto / Ducha"
+      },
+      "scope": {
+        "en": "Supply & fit Shower Head for Master En-Suite",
+        "pt": "Fornecimento e instalação de Chuveiro de Teto / Ducha para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-64-1",
+          "name": "Supplier_Quote_Shower_Head.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-64-2",
+          "name": "Store_Receipt_Shower_Head.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-65",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Shower Screen",
+        "pt": "Box de Banheiro / Resguardo de Vidro"
+      },
+      "scope": {
+        "en": "Supply & fit Shower Screen for Master En-Suite",
+        "pt": "Fornecimento e instalação de Box de Banheiro / Resguardo de Vidro para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-66",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Shower Shelf",
+        "pt": "Prateleira de Box"
+      },
+      "scope": {
+        "en": "Supply & fit Shower Shelf for Master En-Suite",
+        "pt": "Fornecimento e instalação de Prateleira de Box para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-67",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Heated Towel Rail",
+        "pt": "Toalheiro Aquecido"
+      },
+      "scope": {
+        "en": "Supply & fit Heated Towel Rail for Master En-Suite",
+        "pt": "Fornecimento e instalação de Toalheiro Aquecido para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-67-1",
+          "name": "Supplier_Quote_Heated_Towel_Rail.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-67-2",
+          "name": "Store_Receipt_Heated_Towel_Rail.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-68",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Towel Rail",
+        "pt": "Toalheiro de Banho"
+      },
+      "scope": {
+        "en": "Supply & fit Towel Rail for Master En-Suite",
+        "pt": "Fornecimento e instalação de Toalheiro de Banho para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-69",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Hand Towel Holder",
+        "pt": "Porta-Toalha de Rosto"
+      },
+      "scope": {
+        "en": "Supply & fit Hand Towel Holder for Master En-Suite",
+        "pt": "Fornecimento e instalação de Porta-Toalha de Rosto para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-70",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Toilet Roll Holder",
+        "pt": "Porta-Papel Higiênico"
+      },
+      "scope": {
+        "en": "Supply & fit Toilet Roll Holder for Master En-Suite",
+        "pt": "Fornecimento e instalação de Porta-Papel Higiênico para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-70-1",
+          "name": "Supplier_Quote_Toilet_Roll_Holder.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-70-2",
+          "name": "Store_Receipt_Toilet_Roll_Holder.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-71",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Medicine Cabinet",
+        "pt": "Armário com Espelho"
+      },
+      "scope": {
+        "en": "Supply & fit Medicine Cabinet for Master En-Suite",
+        "pt": "Fornecimento e instalação de Armário com Espelho para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-72",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Mirror",
+        "pt": "Espelho"
+      },
+      "scope": {
+        "en": "Supply & fit Mirror for Master En-Suite",
+        "pt": "Fornecimento e instalação de Espelho para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-73",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Hooks",
+        "pt": "Ganchos de Parede"
+      },
+      "scope": {
+        "en": "Supply & fit Hooks for Master En-Suite",
+        "pt": "Fornecimento e instalação de Ganchos de Parede para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-73-1",
+          "name": "Supplier_Quote_Hooks.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-73-2",
+          "name": "Store_Receipt_Hooks.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-74",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Master En-Suite",
+        "pt": "Fornecimento e instalação de Item Personalizado para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-ffe-75",
+      "categoryId": "bathroom-ffe",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Master En-Suite",
+        "pt": "Fornecimento e instalação de Item Personalizado para Suíte Principal"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bathroom-finishes-76",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Floor Finish: Product Type",
+        "pt": "Revestimento de Piso: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Floor Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Revestimento de Piso - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-76-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-77",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Wall Paint: Wall Paint",
+        "pt": "Tinta de Parede: Tinta de Parede"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Wall Paint - Wall Paint)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Tinta de Parede - Tinta de Parede)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-78",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Ceiling Paint: Paint",
+        "pt": "Tinta de Teto: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Ceiling Paint - Paint)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Tinta de Teto - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-78-1",
+          "name": "Spec_Sheet_Paint.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-79",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Wall Finish: Porecelain",
+        "pt": "Revestimento de Parede: Porcelanato Retificado"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Wall Finish - Porecelain)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Revestimento de Parede - Porcelanato Retificado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-80",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Kickboard: Kickboard",
+        "pt": "Rodapé de Móvel / Rodapé: Rodapé de Móvel / Rodapé"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Kickboard - Kickboard)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Rodapé de Móvel / Rodapé - Rodapé de Móvel / Rodapé)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-80-1",
+          "name": "Spec_Sheet_Kickboard.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-81",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Cornice: Product Type",
+        "pt": "Sanca de Teto / Moldura: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Cornice - Product Type)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Sanca de Teto / Moldura - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-82",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-82-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bathroom-finishes-83",
+      "categoryId": "bathroom-finishes",
+      "section": "Master En-Suite",
+      "sectionPt": "Suíte Principal",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Master En-Suite (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Suíte Principal (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-ffe-84",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Washing Machine",
+        "pt": "Máquina de Lavar Roupa"
+      },
+      "scope": {
+        "en": "Supply & fit Washing Machine for Pantry",
+        "pt": "Fornecimento e instalação de Máquina de Lavar Roupa para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-85",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Clothes Dryer",
+        "pt": "Secadora de Roupa"
+      },
+      "scope": {
+        "en": "Supply & fit Clothes Dryer for Pantry",
+        "pt": "Fornecimento e instalação de Secadora de Roupa para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-85-1",
+          "name": "Supplier_Quote_Clothes_Dryer.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-85-2",
+          "name": "Store_Receipt_Clothes_Dryer.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-86",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Sink / Tub",
+        "pt": "Tanque / Lava-Roupa"
+      },
+      "scope": {
+        "en": "Supply & fit Sink / Tub for Pantry",
+        "pt": "Fornecimento e instalação de Tanque / Lava-Roupa para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-87",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Sink Faucet",
+        "pt": "Torneira de Lavatório"
+      },
+      "scope": {
+        "en": "Supply & fit Sink Faucet for Pantry",
+        "pt": "Fornecimento e instalação de Torneira de Lavatório para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-88",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Laundry Sorting Bin",
+        "pt": "Cesto de Roupa Suja Integrado"
+      },
+      "scope": {
+        "en": "Supply & fit Laundry Sorting Bin for Pantry",
+        "pt": "Fornecimento e instalação de Cesto de Roupa Suja Integrado para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-88-1",
+          "name": "Supplier_Quote_Laundry_Sorting_Bin.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-88-2",
+          "name": "Store_Receipt_Laundry_Sorting_Bin.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-89",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Built In Ironing Board",
+        "pt": "Tábua de Passar Embutida"
+      },
+      "scope": {
+        "en": "Supply & fit Built In Ironing Board for Pantry",
+        "pt": "Fornecimento e instalação de Tábua de Passar Embutida para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-90",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Hanging Rail",
+        "pt": "Varão para Pendurar Roupas"
+      },
+      "scope": {
+        "en": "Supply & fit Hanging Rail for Pantry",
+        "pt": "Fornecimento e instalação de Varão para Pendurar Roupas para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-91",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Hooks",
+        "pt": "Ganchos de Parede"
+      },
+      "scope": {
+        "en": "Supply & fit Hooks for Pantry",
+        "pt": "Fornecimento e instalação de Ganchos de Parede para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-91-1",
+          "name": "Supplier_Quote_Hooks.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-91-2",
+          "name": "Store_Receipt_Hooks.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-92",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Pantry",
+        "pt": "Fornecimento e instalação de Item Personalizado para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-93",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Pantry",
+        "pt": "Fornecimento e instalação de Item Personalizado para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-94",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Pantry",
+        "pt": "Fornecimento e instalação de Item Personalizado para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-94-1",
+          "name": "Supplier_Quote_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-94-2",
+          "name": "Store_Receipt_Product_Type.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-ffe-95",
+      "categoryId": "kitchen-ffe",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Pantry",
+        "pt": "Fornecimento e instalação de Item Personalizado para Despensa"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-kitchen-finishes-96",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Floor Finish: Floor Tile",
+        "pt": "Revestimento de Piso: Piso Cerâmico / Porcelanato"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Floor Finish - Floor Tile)",
+        "pt": "Especificação de acabamentos para Despensa (Revestimento de Piso - Piso Cerâmico / Porcelanato)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-96-1",
+          "name": "Spec_Sheet_Floor_Tile.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-97",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Wall Paint: Paint",
+        "pt": "Tinta de Parede: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Wall Paint - Paint)",
+        "pt": "Especificação de acabamentos para Despensa (Tinta de Parede - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-98",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Ceiling Paint: Paint",
+        "pt": "Tinta de Teto: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Ceiling Paint - Paint)",
+        "pt": "Especificação de acabamentos para Despensa (Tinta de Teto - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-98-1",
+          "name": "Spec_Sheet_Paint.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-99",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Backsplash: Product Type",
+        "pt": "Revestimento Frontal (Backsplash): Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Backsplash - Product Type)",
+        "pt": "Especificação de acabamentos para Despensa (Revestimento Frontal (Backsplash) - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-100",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Kickboard: Kickboard",
+        "pt": "Rodapé de Móvel / Rodapé: Rodapé de Móvel / Rodapé"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Kickboard - Kickboard)",
+        "pt": "Especificação de acabamentos para Despensa (Rodapé de Móvel / Rodapé - Rodapé de Móvel / Rodapé)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-100-1",
+          "name": "Spec_Sheet_Kickboard.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-101",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Wall Cladding: Product Type",
+        "pt": "Revestimento de Parede Decorativo: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Wall Cladding - Product Type)",
+        "pt": "Especificação de acabamentos para Despensa (Revestimento de Parede Decorativo - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-102",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Cornice: Product Type",
+        "pt": "Sanca de Teto / Moldura: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Cornice - Product Type)",
+        "pt": "Especificação de acabamentos para Despensa (Sanca de Teto / Moldura - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-102-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-103",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Despensa (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-kitchen-finishes-104",
+      "categoryId": "kitchen-finishes",
+      "section": "Pantry",
+      "sectionPt": "Despensa",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Pantry (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Despensa (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-104-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-furniture-105",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Desk",
+        "pt": "Secretária / Mesa de Trabalho"
+      },
+      "scope": {
+        "en": "Supply & fit Desk for Living Room",
+        "pt": "Fornecimento e instalação de Secretária / Mesa de Trabalho para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-106",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Desk Storage",
+        "pt": "Gaveteiro de Escritório"
+      },
+      "scope": {
+        "en": "Supply & fit Desk Storage for Living Room",
+        "pt": "Fornecimento e instalação de Gaveteiro de Escritório para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-106-1",
+          "name": "Supplier_Quote_Desk_Storage.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-106-2",
+          "name": "Store_Receipt_Desk_Storage.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-107",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Chair",
+        "pt": "Cadeira Ergonômica"
+      },
+      "scope": {
+        "en": "Supply & fit Chair for Living Room",
+        "pt": "Fornecimento e instalação de Cadeira Ergonômica para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-108",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Accent Chair",
+        "pt": "Poltrona Decorativa"
+      },
+      "scope": {
+        "en": "Supply & fit Accent Chair for Living Room",
+        "pt": "Fornecimento e instalação de Poltrona Decorativa para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-109",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Storage Unit",
+        "pt": "Estante / Módulo de Armazenamento"
+      },
+      "scope": {
+        "en": "Supply & fit Storage Unit for Living Room",
+        "pt": "Fornecimento e instalação de Estante / Módulo de Armazenamento para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-109-1",
+          "name": "Supplier_Quote_Storage_Unit.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-109-2",
+          "name": "Store_Receipt_Storage_Unit.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-110",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Bookcase",
+        "pt": "Estante de Livros"
+      },
+      "scope": {
+        "en": "Supply & fit Bookcase for Living Room",
+        "pt": "Fornecimento e instalação de Estante de Livros para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-111",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Desk Lamp",
+        "pt": "Luminária de Secretária"
+      },
+      "scope": {
+        "en": "Supply & fit Desk Lamp for Living Room",
+        "pt": "Fornecimento e instalação de Luminária de Secretária para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-112",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Living Room",
+        "pt": "Fornecimento e instalação de Item Personalizado para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-112-1",
+          "name": "Supplier_Quote_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-112-2",
+          "name": "Store_Receipt_Product_Type.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-113",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Living Room",
+        "pt": "Fornecimento e instalação de Item Personalizado para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-114",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Living Room",
+        "pt": "Fornecimento e instalação de Item Personalizado para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-115",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Living Room",
+        "pt": "Fornecimento e instalação de Item Personalizado para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-115-1",
+          "name": "Supplier_Quote_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-115-2",
+          "name": "Store_Receipt_Product_Type.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-116",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Living Room",
+        "pt": "Fornecimento e instalação de Item Personalizado para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-furniture-117",
+      "categoryId": "living-furniture",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Living Room",
+        "pt": "Fornecimento e instalação de Item Personalizado para Sala de Estar"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-living-finishes-118",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Floor Finish: Floor Tile",
+        "pt": "Revestimento de Piso: Piso Cerâmico / Porcelanato"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Floor Finish - Floor Tile)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Revestimento de Piso - Piso Cerâmico / Porcelanato)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-118-1",
+          "name": "Spec_Sheet_Floor_Tile.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-119",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Wall Paint: Paint",
+        "pt": "Tinta de Parede: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Wall Paint - Paint)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Tinta de Parede - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-120",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Ceiling Paint: Paint",
+        "pt": "Tinta de Teto: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Ceiling Paint - Paint)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Tinta de Teto - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-120-1",
+          "name": "Spec_Sheet_Paint.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-121",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Kickboard: Product Type",
+        "pt": "Rodapé de Móvel / Rodapé: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Kickboard - Product Type)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Rodapé de Móvel / Rodapé - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-122",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Wall Cladding: Kickboard",
+        "pt": "Revestimento de Parede Decorativo: Rodapé de Móvel / Rodapé"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Wall Cladding - Kickboard)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Revestimento de Parede Decorativo - Rodapé de Móvel / Rodapé)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-122-1",
+          "name": "Spec_Sheet_Kickboard.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-123",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Cornice: Product Type",
+        "pt": "Sanca de Teto / Moldura: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Cornice - Product Type)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Sanca de Teto / Moldura - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-124",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-124-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-living-finishes-125",
+      "categoryId": "living-finishes",
+      "section": "Living Room",
+      "sectionPt": "Sala de Estar",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Living Room (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Sala de Estar (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-furniture-126",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Bed Frame",
+        "pt": "Estrutura de Cama"
+      },
+      "scope": {
+        "en": "Supply & fit Bed Frame for Bedroom 2",
+        "pt": "Fornecimento e instalação de Estrutura de Cama para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-127",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Mattress",
+        "pt": "Colchão"
+      },
+      "scope": {
+        "en": "Supply & fit Mattress for Bedroom 2",
+        "pt": "Fornecimento e instalação de Colchão para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-127-1",
+          "name": "Supplier_Quote_Mattress.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-127-2",
+          "name": "Store_Receipt_Mattress.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-128",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Nightstand",
+        "pt": "Mesa de Cabeceira"
+      },
+      "scope": {
+        "en": "Supply & fit Nightstand for Bedroom 2",
+        "pt": "Fornecimento e instalação de Mesa de Cabeceira para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-129",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Dresser",
+        "pt": "Cômoda com Espelho"
+      },
+      "scope": {
+        "en": "Supply & fit Dresser for Bedroom 2",
+        "pt": "Fornecimento e instalação de Cômoda com Espelho para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-130",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Chest of Drawers",
+        "pt": "Gaveteiro Alto"
+      },
+      "scope": {
+        "en": "Supply & fit Chest of Drawers for Bedroom 2",
+        "pt": "Fornecimento e instalação de Gaveteiro Alto para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-130-1",
+          "name": "Supplier_Quote_Chest_of_Drawers.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-130-2",
+          "name": "Store_Receipt_Chest_of_Drawers.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-131",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Storage Bench",
+        "pt": "Banco Baú de Quarto"
+      },
+      "scope": {
+        "en": "Supply & fit Storage Bench for Bedroom 2",
+        "pt": "Fornecimento e instalação de Banco Baú de Quarto para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-132",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Table Lamp",
+        "pt": "Abajur de Mesa"
+      },
+      "scope": {
+        "en": "Supply & fit Table Lamp for Bedroom 2",
+        "pt": "Fornecimento e instalação de Abajur de Mesa para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-133",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Bedroom 2",
+        "pt": "Fornecimento e instalação de Item Personalizado para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-133-1",
+          "name": "Supplier_Quote_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-133-2",
+          "name": "Store_Receipt_Product_Type.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-134",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Bedroom 2",
+        "pt": "Fornecimento e instalação de Item Personalizado para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-135",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Bedroom 2",
+        "pt": "Fornecimento e instalação de Item Personalizado para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-136",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Bedroom 2",
+        "pt": "Fornecimento e instalação de Item Personalizado para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Completed",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [
+        {
+          "id": "att-136-1",
+          "name": "Supplier_Quote_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400",
+          "size": "3.1 MB",
+          "uploadedAt": "2026-10-10T16:00:00Z"
+        },
+        {
+          "id": "att-136-2",
+          "name": "Store_Receipt_Product_Type.pdf",
+          "type": "receipt",
+          "url": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400",
+          "size": "890 KB",
+          "uploadedAt": "2026-10-25T13:45:00Z"
+        }
+      ],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-137",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Bedroom 2",
+        "pt": "Fornecimento e instalação de Item Personalizado para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "Not Started",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-furniture-138",
+      "categoryId": "bedroom-furniture",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Product Type",
+        "pt": "Item Personalizado"
+      },
+      "scope": {
+        "en": "Supply & fit Product Type for Bedroom 2",
+        "pt": "Fornecimento e instalação de Item Personalizado para Quarto 2"
+      },
+      "contractorName": "Precision Tradesmen Co.",
+      "estimatedBudget": 403.2,
+      "actualCost": 360.0,
+      "quantity": 2,
+      "unitPrice": 180.0,
+      "status": "In Progress",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Brushed Brass",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.busterandpunch.com",
+        "https://www.architectural-hardware.co.uk"
+      ],
+      "attachments": [],
+      "itemStatus": "Ordered"
+    },
+    {
+      "id": "task-bedroom-finishes-139",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Floor Finish: Floor Tile",
+        "pt": "Revestimento de Piso: Piso Cerâmico / Porcelanato"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Floor Finish - Floor Tile)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Revestimento de Piso - Piso Cerâmico / Porcelanato)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-140",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Wall Paint: Paint",
+        "pt": "Tinta de Parede: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Wall Paint - Paint)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Tinta de Parede - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-140-1",
+          "name": "Spec_Sheet_Paint.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-141",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Ceiling Paint: Paint",
+        "pt": "Tinta de Teto: Pintura Acrílica"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Ceiling Paint - Paint)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Tinta de Teto - Pintura Acrílica)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-142",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Kickboard: Product Type",
+        "pt": "Rodapé de Móvel / Rodapé: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Kickboard - Product Type)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Rodapé de Móvel / Rodapé - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-142-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-143",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Wall Cladding: Kickboard",
+        "pt": "Revestimento de Parede Decorativo: Rodapé de Móvel / Rodapé"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Wall Cladding - Kickboard)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Revestimento de Parede Decorativo - Rodapé de Móvel / Rodapé)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-144",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Cornice: Product Type",
+        "pt": "Sanca de Teto / Moldura: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Cornice - Product Type)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Sanca de Teto / Moldura - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-144-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-145",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Delivered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [],
+      "itemStatus": "Specified"
+    },
+    {
+      "id": "task-bedroom-finishes-146",
+      "categoryId": "bedroom-finishes",
+      "section": "Bedroom 2",
+      "sectionPt": "Quarto 2",
+      "taskName": {
+        "en": "Misc. Finish: Product Type",
+        "pt": "Acabamento Diversos: Item Personalizado"
+      },
+      "scope": {
+        "en": "Finishing specification for Bedroom 2 (Misc. Finish - Product Type)",
+        "pt": "Especificação de acabamentos para Quarto 2 (Acabamento Diversos - Item Personalizado)"
+      },
+      "contractorName": "Elite Finishes & Decor",
+      "estimatedBudget": 1122.0,
+      "actualCost": 1020.0,
+      "quantity": 12,
+      "unitPrice": 85.0,
+      "status": "Ordered",
+      "productCode": "Product Code",
+      "productBrand": "Product Brand",
+      "finish": "Matt / Satin",
+      "drawingRef": "Drawing Ref",
+      "leadTime": "Lead Time",
+      "externalUrls": [
+        "https://www.farrow-ball.com",
+        "https://www.porcelanosa.com"
+      ],
+      "attachments": [
+        {
+          "id": "att-146-1",
+          "name": "Spec_Sheet_Product_Type.pdf",
+          "type": "quote",
+          "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400",
+          "size": "1.8 MB",
+          "uploadedAt": "2026-10-18T11:20:00Z"
+        }
+      ],
+      "itemStatus": "Specified"
+    }
+  ]
+}
