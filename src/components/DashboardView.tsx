@@ -17,7 +17,10 @@ import {
   Bath,
   Home,
   CheckCircle2,
-  DollarSign
+  DollarSign,
+  Eye,
+  Maximize2,
+  X
 } from 'lucide-react';
 import { Category, Task, ProjectDetails, HubSummaryMetrics } from '../types';
 import { MetricCard } from './MetricCard';
@@ -49,6 +52,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const [activeBreakdownTab, setActiveBreakdownTab] = useState<'ffe' | 'furniture' | 'finishes' | 'build'>('build');
   const [activeFilterChip, setActiveFilterChip] = useState<string>('all');
+  const [isFloorplanModalOpen, setIsFloorplanModalOpen] = useState(false);
 
   const filteredCategories = activeFilterChip === 'all'
     ? metrics.categorySummaries
@@ -86,10 +90,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Rooms: <strong className="text-white font-mono">{project.rooms?.length || 12}</strong>
               </span>
               {project.floorplanUrl && (
-                <span className="px-2.5 py-1 rounded-lg bg-blue-500/30 text-blue-200 border border-blue-400/30 flex items-center gap-1 font-semibold">
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Floorplan Attached</span>
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsFloorplanModalOpen(true)}
+                  className="px-2.5 py-1 rounded-lg bg-blue-500/30 hover:bg-blue-500/50 text-blue-200 hover:text-white border border-blue-400/40 flex items-center gap-1.5 font-semibold transition-all cursor-pointer shadow-xs hover:scale-[1.02] active:scale-[0.98]"
+                  title={isPt ? 'Clique para visualizar a planta baixa' : 'Click to preview architectural floorplan'}
+                >
+                  <Layers className="w-3.5 h-3.5 text-blue-300" />
+                  <span>{isPt ? 'Planta Anexada' : 'Floorplan Attached'}</span>
+                  <Eye className="w-3 h-3 text-blue-300 ml-0.5" />
+                </button>
               )}
               {onNavigateToPlan && (
                 <button
@@ -568,6 +578,88 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Floorplan Preview Modal */}
+      {isFloorplanModalOpen && project.floorplanUrl && (
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setIsFloorplanModalOpen(false)}
+        >
+          <div
+            className="relative bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-blue-600" />
+                  <span>
+                    {project.projectName} — {isPt ? 'Planta Arquitetônica' : 'Architectural Floorplan'}
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {project.totalSize || 350} {project.sizeUnit || 'm²'} • {project.rooms?.length || 0}{' '}
+                  {isPt ? 'cômodos' : 'rooms'}
+                  {project.floorplanName && (
+                    <span className="ml-2 font-mono text-slate-400">• {project.floorplanName}</span>
+                  )}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={project.floorplanUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                  title={isPt ? 'Abrir imagem em nova aba' : 'Open image in new tab'}
+                >
+                  <Maximize2 className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsFloorplanModalOpen(false)}
+                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                  title={isPt ? 'Fechar' : 'Close'}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Blueprint Image Preview */}
+            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 flex items-center justify-center max-h-[65vh]">
+              <img
+                src={project.floorplanUrl}
+                alt={project.floorplanName || 'Architectural Floorplan'}
+                className="w-full h-full object-contain max-h-[63vh]"
+              />
+            </div>
+
+            {/* Room List in Property */}
+            {project.rooms && project.rooms.length > 0 && (
+              <div className="pt-2">
+                <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                  {isPt ? 'Cômodos Mapeados no Imóvel' : 'Configured Rooms in Property'}
+                </h5>
+                <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto">
+                  {project.rooms.map((r) => (
+                    <span
+                      key={r.id}
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-xs font-medium flex items-center gap-1.5"
+                    >
+                      <Home className="w-3.5 h-3.5 text-blue-600" />
+                      <span>{isPt ? r.namePt : r.name}</span>
+                      {r.areaM2 && (
+                        <strong className="text-slate-500 font-mono">({r.areaM2} m²)</strong>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
