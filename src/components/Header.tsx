@@ -78,7 +78,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <select
                   value={activePropertyId}
                   onChange={(e) => onSelectProperty(e.target.value)}
-                  className="text-xs font-semibold text-slate-700 bg-transparent hover:text-blue-700 cursor-pointer focus:outline-none truncate max-w-[160px] sm:max-w-xs"
+                  className="text-xs font-bold text-slate-800 bg-transparent hover:text-blue-700 cursor-pointer focus:outline-none truncate max-w-[160px] sm:max-w-xs"
                   title="Switch Property"
                 >
                   {properties.map((p) => (

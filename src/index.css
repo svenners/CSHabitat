@@ -8,20 +8,66 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Ensure inputs always have high-contrast text color against their background */
-  input, select, textarea {
-    color: #0f172a; /* slate-900 */
+  /* Universal guarantee for all text fields (inputs, selects, textareas) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    background-color: #ffffff;
   }
 
-  /* Inputs on light/white containers or with bg-white class must have dark text even if dark mode is active */
-  input.bg-white, select.bg-white, textarea.bg-white,
-  .bg-white input, .bg-white select, .bg-white textarea,
-  .bg-slate-50 input, .bg-slate-50 select, .bg-slate-50 textarea {
+  /* Text color for all inputs regardless of parent dark mode or container */
+  input, select, textarea {
     color: #0f172a !important;
   }
 
-  input::placeholder, textarea::placeholder {
-    color: #94a3b8; /* slate-400 */
+  /* Inputs on light/white containers or with bg-white class */
+  input.bg-white, select.bg-white, textarea.bg-white,
+  .bg-white input, .bg-white select, .bg-white textarea,
+  .bg-slate-50 input, .bg-slate-50 select, .bg-slate-50 textarea,
+  .bg-slate-100 input, .bg-slate-100 select, .bg-slate-100 textarea {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+
+  /* Clear, high-contrast and legible placeholders */
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b !important; /* slate-500 */
+    -webkit-text-fill-color: #64748b !important;
+    opacity: 1 !important;
+  }
+
+  /* Dropdown option elements across all browsers and OS themes */
+  select option {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+
+  /* Disabled inputs: clearly readable text with muted background */
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
+    -webkit-text-fill-color: #64748b !important;
+  }
+
+  /* WebKit autofill styling to preserve contrast */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a !important;
+    box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    transition: background-color 5000s ease-in-out 0s;
   }
 }
 

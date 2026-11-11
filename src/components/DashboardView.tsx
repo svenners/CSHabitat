@@ -338,7 +338,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <select
                 value={selectedFocusCategory}
                 onChange={(e) => onFocusCategoryChange(e.target.value)}
-                className="w-full text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-800"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>

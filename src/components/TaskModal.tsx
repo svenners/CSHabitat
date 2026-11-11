@@ -223,7 +223,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           onClick={onClose}
         />
 
-        <div className="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
+        <div className="relative transform overflow-hidden rounded-3xl bg-white text-slate-900 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/80">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -468,7 +468,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -492,7 +492,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                         setSection(selectedRoom.name);
                       }
                     }}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   >
                     <option value="">{isPt ? '-- Geral / Sem Divisão --' : '-- General / Unassigned --'}</option>
                     {rooms.map((r) => (
@@ -512,7 +512,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={section}
                     onChange={(e) => setSection(e.target.value)}
                     placeholder="e.g. Master Bedroom, Preliminaries"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                     required
                   />
                 </div>
@@ -528,7 +528,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={taskNameEn}
                     onChange={(e) => setTaskNameEn(e.target.value)}
                     placeholder="e.g. Double Vanity Unit"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                     required
                   />
                 </div>
@@ -542,7 +542,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={taskNamePt}
                     onChange={(e) => setTaskNamePt(e.target.value)}
                     placeholder="ex: Móvel Lavatório Duplo"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
               </div>
@@ -557,7 +557,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={scopeEn}
                     onChange={(e) => setScopeEn(e.target.value)}
                     placeholder="Scope of works or item specifications"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
 
@@ -570,7 +570,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={scopePt}
                     onChange={(e) => setScopePt(e.target.value)}
                     placeholder="Âmbito dos trabalhos ou especificações"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -585,7 +585,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={contractorName}
                     onChange={(e) => setContractorName(e.target.value)}
                     placeholder="Contractor / Supplier"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
 
@@ -596,7 +596,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   >
                     <option value="Not Started">{t('notStarted')}</option>
                     <option value="In Progress">{t('inProgress')}</option>
@@ -615,7 +615,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={drawingRef}
                     onChange={(e) => setDrawingRef(e.target.value)}
                     placeholder="e.g. 05-A-101"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
 
@@ -627,7 +627,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     type="date"
                     value={targetDate}
                     onChange={(e) => setTargetDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   />
                 </div>
 
@@ -638,7 +638,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as any)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   >
                     <option value="low">{isPt ? 'Baixa' : 'Low'}</option>
                     <option value="medium">{isPt ? 'Média' : 'Medium'}</option>
@@ -659,7 +659,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     step="any"
                     value={estimatedBudget}
                     onChange={(e) => setEstimatedBudget(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold focus:border-blue-500 focus:outline-none bg-white"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold focus:border-blue-500 focus:outline-none bg-white text-slate-900"
                   />
                 </div>
 
@@ -685,7 +685,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     step="any"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none bg-white"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none bg-white text-slate-900 font-medium"
                   />
                 </div>
 
@@ -698,7 +698,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     step="any"
                     value={unitPrice}
                     onChange={(e) => setUnitPrice(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none bg-white"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none bg-white text-slate-900 font-medium"
                   />
                 </div>
               </div>
@@ -714,7 +714,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={productCode}
                     onChange={(e) => setProductCode(e.target.value)}
                     placeholder="e.g. T48291"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
 
@@ -727,7 +727,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={productBrand}
                     onChange={(e) => setProductBrand(e.target.value)}
                     placeholder="e.g. Flos, Hansgrohe"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
 
@@ -740,7 +740,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     value={finish}
                     onChange={(e) => setFinish(e.target.value)}
                     placeholder="e.g. Brushed Brass"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
               </div>

@@ -803,7 +803,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 : 'Notes extracted from floorplan, structural system, ceiling, HVAC...'
                             }
                             rows={2}
-                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
                           />
                         </div>
 
@@ -867,7 +867,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               value={newRoomName}
                               onChange={(e) => setNewRoomName(e.target.value)}
                               placeholder={isPt ? "ex: Adega de Vinho, Terraço..." : "e.g. Wine Cellar, Terrace, Gym..."}
-                              className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white text-slate-900 placeholder:text-slate-400 font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
                             />
                             <button
                               type="button"

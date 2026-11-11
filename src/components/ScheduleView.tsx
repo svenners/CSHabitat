@@ -341,7 +341,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-slate-900 placeholder:text-slate-400 font-medium"
           />
         </div>
 
@@ -353,7 +353,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <select
               value={sortBy}
               onChange={(e: any) => setSortBy(e.target.value)}
-              className="text-xs bg-transparent font-medium text-slate-700 focus:outline-none cursor-pointer"
+              className="text-xs bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer"
             >
               <option value="default">{isPt ? 'Ordem Padrão' : 'Default Order'}</option>
               <option value="overrun">{isPt ? '⚠️ Maior Excesso (Overrun)' : '⚠️ Highest Cost Overrun'}</option>
@@ -368,7 +368,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <select
               value={selectedSection}
               onChange={(e) => setSelectedSection(e.target.value)}
-              className="text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               <option value="all">All Sections ({sections.length})</option>
               {sections.map((s) => (
@@ -384,7 +384,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <select
               value={selectedRoom}
               onChange={(e) => setSelectedRoom(e.target.value)}
-              className="text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               <option value="all">All Rooms ({project.rooms.length})</option>
               {project.rooms.map((r) => (
@@ -399,7 +399,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="all">{t('allStatuses')}</option>
             <option value="Not Started">{t('notStarted')}</option>

@@ -184,7 +184,7 @@ export const AttachmentsDrawer: React.FC<AttachmentsDrawerProps> = ({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-xl bg-white shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200">
+        <div className="w-screen max-w-xl bg-white text-slate-900 shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200">
           {/* Drawer Header */}
           <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70">
             <div className="flex items-start justify-between">
@@ -251,7 +251,7 @@ export const AttachmentsDrawer: React.FC<AttachmentsDrawerProps> = ({
                     value={newUrl}
                     onChange={(e) => setNewUrl(e.target.value)}
                     placeholder={t('urlPlaceholder')}
-                    className="w-full pl-3 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50/50 hover:bg-white transition-colors"
+                    className="w-full pl-3 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50/50 hover:bg-white transition-colors text-slate-900 placeholder:text-slate-400 font-medium"
                   />
                 </div>
                 <button
