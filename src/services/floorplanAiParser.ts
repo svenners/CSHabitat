@@ -15,9 +15,9 @@ export interface ExtractedFloorplanData {
   confidence: number;
 }
 
-// Configure worker safely
+// Configure worker safely for browser environments (avoiding fake-worker issues in Node test runners)
 try {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof process === 'undefined' && typeof (window as any).document !== 'undefined') {
     pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
       'pdfjs-dist/legacy/build/pdf.worker.min.mjs',
       import.meta.url

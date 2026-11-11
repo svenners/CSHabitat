@@ -43,6 +43,22 @@ export const isPdfDocument = (url?: string, name?: string): boolean => {
   );
 };
 
+// Configure worker safely for browser environments
+if (
+  typeof window !== 'undefined' &&
+  typeof process === 'undefined' &&
+  !pdfjsLib.GlobalWorkerOptions.workerSrc
+) {
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+      'pdfjs-dist/legacy/build/pdf.worker.min.mjs',
+      import.meta.url
+    ).toString();
+  } catch {
+    // fallback
+  }
+}
+
 export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
   url,
   name,

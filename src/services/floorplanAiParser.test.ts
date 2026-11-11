@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { analyzeFloorplanText, decodeCadShiftedText } from './floorplanAiParser';
+import * as fs from 'fs';
+import { analyzeFloorplanText, decodeCadShiftedText, extractTextFromPdfData } from './floorplanAiParser';
 
 describe('floorplanAiParser - analyzeFloorplanText', () => {
   const sampleMirantePdfText = `
@@ -69,5 +70,22 @@ describe('floorplanAiParser - analyzeFloorplanText', () => {
     });
     expect(result.detectedNotes.some((n) => n.includes('Alvenaria estrutural'))).toBe(true);
     expect(result.detectedNotes.some((n) => n.includes('Forro de gesso'))).toBe(true);
+  });
+
+  it('correctly processes real-world uploaded Ciata Residencial PDF binary', async () => {
+    const pdfPath = 'C:/Users/Svenners/.gemini/antigravity/brain/3041adb6-48bf-48c0-87fd-1ea2d0347ae8/.user_uploaded/media_1794434364087_2496d054.pdf';
+    if (!fs.existsSync(pdfPath)) return;
+
+    const buffer = fs.readFileSync(pdfPath);
+    const text = await extractTextFromPdfData(buffer);
+    const result = analyzeFloorplanText(text, 'bloco_01_2_ao_24_andar_finais_01_e_03.pdf');
+
+    expect(result.projectName).toBe('Ciata Residencial');
+    expect(result.projectName).not.toContain('CPF');
+    expect(result.projectAddress).toBe('Avenida Cidade de Lima, 340 - Santo Cristo, Rio de Janeiro - RJ');
+    expect(result.clientName).toBe('Construtora Cury S.A.');
+    expect(result.currency).toBe('BRL');
+    expect(result.currencySymbol).toBe('R$');
+    expect(result.totalSize).toBeGreaterThanOrEqual(36);
   });
 });
