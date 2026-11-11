@@ -17,7 +17,7 @@ import {
   getDownloadURL,
   FirebaseStorage
 } from 'firebase/storage';
-import { Category, Task, Attachment, AttachmentType, Property, AdminSettings } from '../types';
+import { Category, Task, Attachment, AttachmentType, Property, AdminSettings, Room, ProjectPlan } from '../types';
 import seedDataRaw from '../seed/renovationData.json';
 
 // Config from environment or fallback
@@ -63,6 +63,21 @@ const LOCAL_STORAGE_KEY_ADMIN_SETTINGS = 'cshabitat_admin_settings_v1';
 // Default Properties
 export const DEFAULT_PROPERTY_ID = 'prop-villa-bellatrix';
 
+export const defaultRoomsVillaBellatrix: Room[] = [
+  { id: 'room-master-bed', name: 'Master Bedroom', namePt: 'Quarto Principal', areaM2: 32, floor: 'First Floor' },
+  { id: 'room-master-ensuite', name: 'Master En-Suite', namePt: 'Suíte Principal', areaM2: 14, floor: 'First Floor' },
+  { id: 'room-bed-2', name: 'Bedroom 2', namePt: 'Quarto 2', areaM2: 20, floor: 'First Floor' },
+  { id: 'room-bed-3', name: 'Bedroom 3', namePt: 'Quarto 3', areaM2: 18, floor: 'First Floor' },
+  { id: 'room-kitchen', name: 'Kitchen & Island', namePt: 'Cozinha e Ilha', areaM2: 38, floor: 'Ground Floor' },
+  { id: 'room-pantry', name: 'Pantry', namePt: 'Despensa', areaM2: 8, floor: 'Ground Floor' },
+  { id: 'room-living', name: 'Living Room', namePt: 'Sala de Estar', areaM2: 45, floor: 'Ground Floor' },
+  { id: 'room-dining', name: 'Dining Room', namePt: 'Sala de Jantar', areaM2: 26, floor: 'Ground Floor' },
+  { id: 'room-powder', name: 'Powder Room', namePt: 'Lavabo Social', areaM2: 5, floor: 'Ground Floor' },
+  { id: 'room-utility', name: 'Utility & Laundry', namePt: 'Lavandaria', areaM2: 12, floor: 'Ground Floor' },
+  { id: 'room-office', name: 'Home Office / Library', namePt: 'Escritório / Biblioteca', areaM2: 22, floor: 'Ground Floor' },
+  { id: 'room-entry', name: 'Grand Entrance Hall', namePt: 'Hall de Entrada Principal', areaM2: 18, floor: 'Ground Floor' },
+];
+
 export const initialDefaultProperties: Property[] = [
   {
     id: DEFAULT_PROPERTY_ID,
@@ -73,6 +88,12 @@ export const initialDefaultProperties: Property[] = [
     clientPhoneNumber: '+351 912 345 678 / +44 20 7946 0912',
     currency: 'EUR',
     currencySymbol: '€',
+    totalSize: 350,
+    sizeUnit: 'm²',
+    floorplanUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200',
+    floorplanName: 'Villa_Bellatrix_Main_Floorplan_RevC.pdf',
+    rooms: defaultRoomsVillaBellatrix,
+    startDate: '2026-11-01',
     createdAt: '2026-10-01T08:00:00Z',
     isDefault: true,
     notes: 'Luxury residential villa gut-renovation and interior architecture.',
@@ -86,6 +107,18 @@ export const initialDefaultProperties: Property[] = [
     clientPhoneNumber: '+351 934 882 110',
     currency: 'EUR',
     currencySymbol: '€',
+    totalSize: 185,
+    sizeUnit: 'm²',
+    floorplanUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200',
+    floorplanName: 'Ribeira_Duplex_Architectural_Layout.pdf',
+    rooms: [
+      { id: 'porto-r1', name: 'Open Living & Kitchen', namePt: 'Sala e Cozinha em Open Space', areaM2: 55, floor: 'Piso 1' },
+      { id: 'porto-r2', name: 'Master Suite', namePt: 'Suíte Principal', areaM2: 28, floor: 'Piso 2' },
+      { id: 'porto-r3', name: 'Guest Bedroom', namePt: 'Quarto de Hóspedes', areaM2: 18, floor: 'Piso 2' },
+      { id: 'porto-r4', name: 'Bathroom', namePt: 'Banheiro Social', areaM2: 7, floor: 'Piso 1' },
+      { id: 'porto-r5', name: 'Terrace & Viewpoint', namePt: 'Terraço Panorâmico', areaM2: 25, floor: 'Piso 2' }
+    ],
+    startDate: '2026-12-01',
     createdAt: '2026-10-20T10:30:00Z',
     isDefault: false,
     notes: 'Historic 19th-century duplex conservation and modern interior fittings.',
@@ -504,6 +537,72 @@ export async function removeTaskExternalUrl(taskId: string, urlToRemove: string)
   const updatedTask = { ...task, externalUrls: updatedUrls };
   await saveTask(updatedTask);
   return updatedUrls;
+}
+
+// =========================================================================
+// 4. PROJECT PLANS & FLOORPLANS
+// =========================================================================
+
+const LOCAL_STORAGE_KEY_PLANS = 'cshabitat_project_plans_v1';
+
+export async function uploadFloorplanFile(propertyId: string, file: File): Promise<{ url: string; name: string }> {
+  let fileUrl = '';
+  if (isConfiguredWithRealFirebase && storage) {
+    try {
+      const storagePath = `properties/${propertyId}/floorplan_${Date.now()}_${file.name}`;
+      const storageReference = ref(storage, storagePath);
+      const uploadTask = uploadBytesResumable(storageReference, file);
+
+      await new Promise<void>((resolve, reject) => {
+        uploadTask.on(
+          'state_changed',
+          null,
+          (error) => reject(error),
+          () => resolve()
+        );
+      });
+      fileUrl = await getDownloadURL(storageReference);
+    } catch (e) {
+      console.warn('[Firebase] Storage floorplan upload failed, using local data URL:', e);
+      fileUrl = await readFileAsDataURL(file);
+    }
+  } else {
+    fileUrl = await readFileAsDataURL(file);
+  }
+
+  // Update property with new floorplan
+  const properties = await fetchProperties();
+  const prop = properties.find((p) => p.id === propertyId);
+  if (prop) {
+    prop.floorplanUrl = fileUrl;
+    prop.floorplanName = file.name;
+    await saveProperty(prop);
+  }
+
+  return { url: fileUrl, name: file.name };
+}
+
+export async function fetchProjectPlan(propertyId: string): Promise<any | null> {
+  const stored = localStorage.getItem(`${LOCAL_STORAGE_KEY_PLANS}_${propertyId}`);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch {
+      // ignore
+    }
+  }
+  return null;
+}
+
+export async function saveProjectPlan(plan: any): Promise<void> {
+  if (isConfiguredWithRealFirebase && db) {
+    try {
+      await setDoc(doc(db, 'plans', plan.propertyId), plan, { merge: true });
+    } catch (e) {
+      console.warn('[Firebase] Firestore plan save failed:', e);
+    }
+  }
+  localStorage.setItem(`${LOCAL_STORAGE_KEY_PLANS}_${plan.propertyId}`, JSON.stringify(plan));
 }
 
 // Reset everything to base seed data

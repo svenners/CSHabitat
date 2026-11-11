@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
   CalendarDays,
+  Calendar,
   RotateCcw,
   Cloud,
   Building2,
@@ -15,8 +16,8 @@ import {
 import { Property } from '../types';
 
 interface HeaderProps {
-  currentView: 'dashboard' | 'schedules';
-  onViewChange: (view: 'dashboard' | 'schedules') => void;
+  currentView: 'dashboard' | 'schedules' | 'plan';
+  onViewChange: (view: 'dashboard' | 'schedules' | 'plan') => void;
   onResetSeed: () => void;
   isResetting?: boolean;
   properties: Property[];
@@ -110,6 +111,18 @@ export const Header: React.FC<HeaderProps> = ({
               <CalendarDays className="w-4 h-4" />
               <span className="hidden sm:inline">{t('schedules')}</span>
               <span className="sm:hidden">Trades</span>
+            </button>
+            <button
+              onClick={() => onViewChange('plan')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                currentView === 'plan'
+                  ? 'bg-white text-blue-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Calendar className="w-4 h-4" />
+              <span className="hidden sm:inline">{isPt ? 'Cronograma' : 'Project Plan'}</span>
+              <span className="sm:hidden">Plan</span>
             </button>
           </nav>
 

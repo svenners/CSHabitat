@@ -20,7 +20,7 @@ import {
   Phone,
   AlertTriangle
 } from 'lucide-react';
-import { Property, AdminSettings, Category } from '../types';
+import { Property, AdminSettings, Category, Room } from '../types';
 import {
   verifyAdminCode,
   saveAdminSettings,
@@ -73,6 +73,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [newPropClientPhone, setNewPropClientPhone] = useState('');
   const [newPropCurrency, setNewPropCurrency] = useState('EUR');
   const [newPropCurrencySymbol, setNewPropCurrencySymbol] = useState('€');
+  const [newPropTotalSize, setNewPropTotalSize] = useState('300');
+  const [newPropSizeUnit, setNewPropSizeUnit] = useState<'m²' | 'sq ft'>('m²');
+  const [newPropStartDate, setNewPropStartDate] = useState('2026-11-01');
+  const [newPropFloorplanUrl, setNewPropFloorplanUrl] = useState('');
+  const [newPropFloorplanName, setNewPropFloorplanName] = useState('');
+  const [newPropRooms, setNewPropRooms] = useState<Room[]>([]);
+  const [newRoomName, setNewRoomName] = useState('');
   const [cloneTemplate, setCloneTemplate] = useState(true);
 
   // Admin Settings Form State
@@ -120,6 +127,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         clientPhoneNumber: newPropClientPhone.trim() || 'Phone Pending',
         currency: newPropCurrency,
         currencySymbol: newPropCurrencySymbol,
+        totalSize: parseFloat(newPropTotalSize) || 280,
+        sizeUnit: newPropSizeUnit,
+        startDate: newPropStartDate || '2026-11-01',
+        floorplanUrl: newPropFloorplanUrl || undefined,
+        floorplanName: newPropFloorplanName || undefined,
+        rooms: newPropRooms,
       };
       await saveProperty(updated);
       const nextProps = properties.map((p) => (p.id === updated.id ? updated : p));
@@ -136,6 +149,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
           clientPhoneNumber: newPropClientPhone.trim() || 'Phone Pending',
           currency: newPropCurrency,
           currencySymbol: newPropCurrencySymbol,
+          totalSize: parseFloat(newPropTotalSize) || 280,
+          sizeUnit: newPropSizeUnit,
+          startDate: newPropStartDate || '2026-11-01',
+          floorplanUrl: newPropFloorplanUrl || undefined,
+          floorplanName: newPropFloorplanName || undefined,
+          rooms: newPropRooms,
         },
         cloneTemplate
       );
@@ -150,6 +169,9 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     setNewPropClient('');
     setNewPropClientAddr('');
     setNewPropClientPhone('');
+    setNewPropFloorplanUrl('');
+    setNewPropFloorplanName('');
+    setNewPropRooms([]);
   };
 
   // Start editing a property
@@ -162,6 +184,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     setNewPropClientPhone(prop.clientPhoneNumber);
     setNewPropCurrency(prop.currency);
     setNewPropCurrencySymbol(prop.currencySymbol);
+    setNewPropTotalSize((prop.totalSize || 300).toString());
+    setNewPropSizeUnit(prop.sizeUnit || 'm²');
+    setNewPropStartDate(prop.startDate || '2026-11-01');
+    setNewPropFloorplanUrl(prop.floorplanUrl || '');
+    setNewPropFloorplanName(prop.floorplanName || '');
+    setNewPropRooms(prop.rooms || []);
     setShowAddProperty(true);
   };
 
@@ -464,7 +492,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                           <div>
                             <label className="block font-semibold text-slate-700 mb-1">
                               {isPt ? 'Moeda' : 'Currency'}
@@ -487,8 +515,209 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                             </select>
                           </div>
 
+                          <div>
+                            <label className="block font-semibold text-slate-700 mb-1">
+                              {isPt ? 'Área Total do Imóvel' : 'Total Property Area'}
+                            </label>
+                            <div className="flex gap-2">
+                              <input
+                                type="number"
+                                value={newPropTotalSize}
+                                onChange={(e) => setNewPropTotalSize(e.target.value)}
+                                placeholder="350"
+                                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              />
+                              <select
+                                value={newPropSizeUnit}
+                                onChange={(e) => setNewPropSizeUnit(e.target.value as 'm²' | 'sq ft')}
+                                className="rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white"
+                              >
+                                <option value="m²">m²</option>
+                                <option value="sq ft">sq ft</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block font-semibold text-slate-700 mb-1">
+                              {isPt ? 'Data de Início da Obra' : 'Project Start Date'}
+                            </label>
+                            <input
+                              type="date"
+                              value={newPropStartDate}
+                              onChange={(e) => setNewPropStartDate(e.target.value)}
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Floorplan Blueprint Upload */}
+                        <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-xs font-bold text-slate-800">
+                              {isPt ? 'Planta da Propriedade (Floorplan Blueprint)' : 'Property Floorplan / Blueprint'}
+                            </label>
+                            {newPropFloorplanUrl && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setNewPropFloorplanUrl('');
+                                  setNewPropFloorplanName('');
+                                }}
+                                className="text-2xs text-rose-600 hover:underline"
+                              >
+                                {isPt ? 'Remover Planta' : 'Remove Floorplan'}
+                              </button>
+                            )}
+                          </div>
+
+                          {newPropFloorplanUrl ? (
+                            <div className="relative rounded-xl overflow-hidden border border-slate-200 h-28 bg-slate-900/5 group flex items-center justify-center">
+                              <img
+                                src={newPropFloorplanUrl}
+                                alt="Property Floorplan"
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-2xs backdrop-blur-xs font-mono truncate max-w-xs">
+                                {newPropFloorplanName || 'Floorplan_Uploaded'}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="border border-dashed border-slate-300 rounded-xl p-3 text-center hover:bg-slate-50 transition-colors">
+                              <input
+                                type="file"
+                                accept=".png,.jpg,.jpeg,.webp,.pdf"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    setNewPropFloorplanName(file.name);
+                                    const reader = new FileReader();
+                                    reader.onload = () => {
+                                      setNewPropFloorplanUrl(reader.result as string);
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }}
+                                className="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                              />
+                              <p className="text-2xs text-slate-400 mt-1">
+                                {isPt
+                                  ? 'Carregue planta arquitetónica (PNG, JPG, PDF) para otimização do plano de trabalhos.'
+                                  : 'Upload architectural floorplan (PNG, JPG, PDF) for spatial pacing and phasing.'}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Room Management */}
+                        <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 space-y-3">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                              <h6 className="text-xs font-bold text-slate-800">
+                                {isPt ? 'Divisões da Propriedade' : 'Configured Property Rooms'} ({newPropRooms.length})
+                              </h6>
+                              <p className="text-2xs text-slate-500">
+                                {isPt
+                                  ? 'Defina as divisões para atribuição de tarefas e cálculo do cronograma.'
+                                  : 'Rooms will be available to assign tasks and compute trade durations.'}
+                              </p>
+                            </div>
+
+                            {/* Preset Buttons */}
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setNewPropRooms([
+                                    { id: `r-${Date.now()}-1`, name: 'Master Bedroom', namePt: 'Quarto Principal', floor: '1st' },
+                                    { id: `r-${Date.now()}-2`, name: 'Master En-Suite', namePt: 'Suíte Principal', floor: '1st' },
+                                    { id: `r-${Date.now()}-3`, name: 'Bedroom 2', namePt: 'Quarto 2', floor: '1st' },
+                                    { id: `r-${Date.now()}-4`, name: 'Kitchen & Island', namePt: 'Cozinha e Ilha', floor: 'Ground' },
+                                    { id: `r-${Date.now()}-5`, name: 'Living Room', namePt: 'Sala de Estar', floor: 'Ground' },
+                                    { id: `r-${Date.now()}-6`, name: 'Dining Room', namePt: 'Sala de Jantar', floor: 'Ground' },
+                                    { id: `r-${Date.now()}-7`, name: 'Powder Room', namePt: 'Lavabo Social', floor: 'Ground' },
+                                    { id: `r-${Date.now()}-8`, name: 'Home Office', namePt: 'Escritório', floor: 'Ground' },
+                                    { id: `r-${Date.now()}-9`, name: 'Utility & Laundry', namePt: 'Lavandaria', floor: 'Ground' },
+                                  ]);
+                                }}
+                                className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-2xs font-semibold"
+                              >
+                                {isPt ? 'Predefinir Villa (9)' : 'Preset Villa (9)'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setNewPropRooms([
+                                    { id: `r-${Date.now()}-1`, name: 'Living & Dining', namePt: 'Sala de Estar e Jantar', floor: 'Piso 1' },
+                                    { id: `r-${Date.now()}-2`, name: 'Kitchen', namePt: 'Cozinha', floor: 'Piso 1' },
+                                    { id: `r-${Date.now()}-3`, name: 'Master Suite', namePt: 'Suíte Principal', floor: 'Piso 1' },
+                                    { id: `r-${Date.now()}-4`, name: 'Guest Bedroom', namePt: 'Quarto', floor: 'Piso 1' },
+                                    { id: `r-${Date.now()}-5`, name: 'Bathroom', namePt: 'Banheiro Social', floor: 'Piso 1' },
+                                  ]);
+                                }}
+                                className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-2xs font-semibold"
+                              >
+                                {isPt ? 'Predefinir Apartamento (5)' : 'Preset Apt (5)'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Add Single Room Bar */}
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={newRoomName}
+                              onChange={(e) => setNewRoomName(e.target.value)}
+                              placeholder={isPt ? "ex: Adega de Vinho, Terraço..." : "e.g. Wine Cellar, Terrace, Gym..."}
+                              className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!newRoomName.trim()) return;
+                                const rName = newRoomName.trim();
+                                setNewPropRooms((prev) => [
+                                  ...prev,
+                                  {
+                                    id: `r-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
+                                    name: rName,
+                                    namePt: rName,
+                                  },
+                                ]);
+                                setNewRoomName('');
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                            >
+                              {isPt ? '+ Divisão' : '+ Add Room'}
+                            </button>
+                          </div>
+
+                          {/* Room Chips */}
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {newPropRooms.map((room) => (
+                              <span
+                                key={room.id}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200"
+                              >
+                                <span>{isPt ? room.namePt : room.name}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setNewPropRooms((prev) => prev.filter((r) => r.id !== room.id))}
+                                  className="text-slate-400 hover:text-rose-600 text-sm font-bold leading-none"
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                          <div>
+                            <span className="text-2xs text-slate-400">Settings</span>
+                          </div>
                           {!editingProperty && (
-                            <div className="flex items-center pt-5">
+                            <div className="flex items-center pt-1">
                               <label className="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
                                 <input
                                   type="checkbox"

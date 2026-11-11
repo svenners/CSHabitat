@@ -6,6 +6,7 @@ import { ScheduleView } from './components/ScheduleView';
 import { AttachmentsDrawer } from './components/AttachmentsDrawer';
 import { TaskModal } from './components/TaskModal';
 import { AdminModal } from './components/AdminModal';
+import { ProjectPlanView } from './components/ProjectPlanView';
 import { Category, Task, Property, AdminSettings } from './types';
 import {
   fetchCategories,
@@ -25,7 +26,7 @@ import { calculateHubMetrics } from './services/calculationService';
 export function App() {
   const { t } = useTranslation();
 
-  const [currentView, setCurrentView] = useState<'dashboard' | 'schedules'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'schedules' | 'plan'>('dashboard');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('build');
   const [selectedFocusCategory, setSelectedFocusCategory] = useState<string>('build');
 
@@ -232,6 +233,13 @@ export function App() {
             onNavigateToCategory={handleNavigateToCategory}
             selectedFocusCategory={selectedFocusCategory}
             onFocusCategoryChange={setSelectedFocusCategory}
+            onNavigateToPlan={() => setCurrentView('plan')}
+          />
+        ) : currentView === 'plan' ? (
+          <ProjectPlanView
+            property={activeProperty}
+            tasks={tasks}
+            onOpenAttachments={handleOpenAttachments}
           />
         ) : (
           <ScheduleView
@@ -264,6 +272,7 @@ export function App() {
         taskToEdit={modalTask}
         categories={categories}
         initialCategoryId={selectedCategoryId}
+        rooms={activeProperty.rooms || []}
       />
 
       {/* Admin Mode Modal (Passkey, Multi-Properties & Settings) */}

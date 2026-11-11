@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Check } from 'lucide-react';
-import { Task, Category, TaskStatus } from '../types';
+import { Task, Category, TaskStatus, Room } from '../types';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -10,6 +10,7 @@ interface TaskModalProps {
   taskToEdit?: Task | null;
   categories: Category[];
   initialCategoryId?: string;
+  rooms?: Room[];
 }
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -19,12 +20,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   taskToEdit,
   categories,
   initialCategoryId = 'build',
+  rooms = [],
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
 
   const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [section, setSection] = useState('General');
+  const [roomId, setRoomId] = useState('');
   const [taskNameEn, setTaskNameEn] = useState('');
   const [taskNamePt, setTaskNamePt] = useState('');
   const [scopeEn, setScopeEn] = useState('');
@@ -44,6 +47,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     if (taskToEdit) {
       setCategoryId(taskToEdit.categoryId);
       setSection(taskToEdit.section);
+      setRoomId(taskToEdit.roomId || '');
       setTaskNameEn(taskToEdit.taskName.en);
       setTaskNamePt(taskToEdit.taskName.pt || taskToEdit.taskName.en);
       setScopeEn(taskToEdit.scope.en);
@@ -61,6 +65,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     } else {
       setCategoryId(initialCategoryId);
       setSection('General');
+      setRoomId('');
       setTaskNameEn('');
       setTaskNamePt('');
       setScopeEn('');
@@ -92,6 +97,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     const taskData: Task = {
       id: taskToEdit ? taskToEdit.id : `task-${categoryId}-${Date.now()}`,
       categoryId,
+      roomId: roomId || undefined,
       section: section.trim() || 'General',
       sectionPt: section.trim() || 'Geral',
       taskName: {
@@ -142,7 +148,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Category
@@ -150,7 +156,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -162,14 +168,39 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Section / Room
+                  {isPt ? 'Atribuir a Divisão' : 'Assign to Room'}
+                </label>
+                <select
+                  value={roomId}
+                  onChange={(e) => {
+                    const selectedRId = e.target.value;
+                    setRoomId(selectedRId);
+                    const selectedRoom = rooms.find((r) => r.id === selectedRId);
+                    if (selectedRoom) {
+                      setSection(selectedRoom.name);
+                    }
+                  }}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                >
+                  <option value="">{isPt ? '-- Geral / Sem Divisão --' : '-- General / Unassigned --'}</option>
+                  {rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {isPt ? r.namePt : r.name} {r.floor ? `(${r.floor})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Section / Trade
                 </label>
                 <input
                   type="text"
                   value={section}
                   onChange={(e) => setSection(e.target.value)}
                   placeholder="e.g. Master Bedroom, Preliminaries"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>

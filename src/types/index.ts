@@ -16,9 +16,19 @@ export interface BilingualText {
   pt: string;
 }
 
+export interface Room {
+  id: string;
+  name: string;
+  namePt: string;
+  areaM2?: number;
+  floor?: string;
+}
+
 export interface Task {
   id: string;
-  propertyId?: string; // Property / Project ID to which this task belongs
+  propertyId?: string; // Property ID
+  roomId?: string; // Assigned Room ID
+  phaseId?: string; // Assigned Project Plan Phase ID
   categoryId: string;
   section: string;
   sectionPt?: string;
@@ -62,12 +72,51 @@ export interface Property {
   clientPhoneNumber: string;
   currency: string;
   currencySymbol: string;
+  totalSize?: number; // Total property area in m2 or sq ft
+  sizeUnit?: 'm²' | 'sq ft';
+  floorplanUrl?: string; // Uploaded floorplan image or PDF url
+  floorplanName?: string;
+  rooms?: Room[]; // Defined rooms for this property
+  startDate?: string; // Estimated project start date
   createdAt?: string;
   isDefault?: boolean;
   notes?: string;
 }
 
 export type ProjectDetails = Property;
+
+export interface ProjectPlanPhase {
+  id: string;
+  phaseNumber: number;
+  name: string;
+  namePt: string;
+  description: string;
+  descriptionPt: string;
+  trades: string[];
+  tradesPt: string[];
+  startWeek: number;
+  endWeek: number;
+  durationWeeks: number;
+  startDate: string;
+  endDate: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  milestone: string;
+  milestonePt: string;
+  dependencies: string[];
+  taskIds: string[];
+}
+
+export interface ProjectPlan {
+  id: string;
+  propertyId: string;
+  title: string;
+  totalEstimatedWeeks: number;
+  startDate: string;
+  targetCompletionDate: string;
+  totalSquareMeters: number;
+  roomCount: number;
+  phases: ProjectPlanPhase[];
+}
 
 export interface AdminSettings {
   adminCode: string; // The secret PIN / passkey to unlock Admin Mode
