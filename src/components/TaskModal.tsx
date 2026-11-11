@@ -1,7 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Check } from 'lucide-react';
+import {
+  X,
+  Check,
+  Edit2,
+  Eye,
+  DollarSign,
+  ExternalLink,
+  Paperclip,
+  MapPin,
+  Tag,
+  User,
+  Layers,
+  ArrowRight,
+  TrendingDown,
+  TrendingUp,
+  FileText
+} from 'lucide-react';
 import { Task, Category, TaskStatus, Room } from '../types';
+import { formatCurrency } from '../services/calculationService';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -11,6 +28,9 @@ interface TaskModalProps {
   categories: Category[];
   initialCategoryId?: string;
   rooms?: Room[];
+  initialMode?: 'display' | 'edit';
+  currencySymbol?: string;
+  onOpenAttachments?: (task: Task) => void;
 }
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -21,9 +41,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   categories,
   initialCategoryId = 'build',
   rooms = [],
+  initialMode = 'display',
+  currencySymbol = '€',
+  onOpenAttachments,
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
+
+  // Mode: 'display' (read-only inspect) or 'edit' (form inputs)
+  const [isEditMode, setIsEditMode] = useState<boolean>(initialMode === 'edit' || !taskToEdit);
 
   const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [section, setSection] = useState('General');
@@ -62,6 +88,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setProductCode(taskToEdit.productCode || '');
       setProductBrand(taskToEdit.productBrand || '');
       setFinish(taskToEdit.finish || '');
+      setIsEditMode(initialMode === 'edit');
     } else {
       setCategoryId(initialCategoryId);
       setSection('General');
@@ -80,8 +107,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setProductCode('');
       setProductBrand('');
       setFinish('');
+      setIsEditMode(true);
     }
-  }, [taskToEdit, initialCategoryId, isOpen]);
+  }, [taskToEdit, initialCategoryId, isOpen, initialMode]);
 
   if (!isOpen) return null;
 
@@ -126,289 +154,580 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     onClose();
   };
 
+  const activeCategory = categories.find((c) => c.id === categoryId);
+  const assignedRoom = rooms.find((r) => r.id === (taskToEdit ? taskToEdit.roomId : roomId));
+
+  const estBudgetVal = parseFloat(estimatedBudget) || 0;
+  const actCostVal = parseFloat(actualCost) || 0;
+  const variance = estBudgetVal - actCostVal;
+
+  const getStatusBadge = (st?: TaskStatus) => {
+    switch (st) {
+      case 'Completed':
+        return (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            {t('completed')}
+          </span>
+        );
+      case 'In Progress':
+        return (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+            {t('inProgress')}
+          </span>
+        );
+      case 'Ordered':
+        return (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200">
+            {t('ordered')}
+          </span>
+        );
+      case 'Delivered':
+        return (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200">
+            {t('delivered')}
+          </span>
+        );
+      default:
+        return (
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            {t('notStarted')}
+          </span>
+        );
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
         <div
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
           onClick={onClose}
         />
 
-        <div className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-slate-200">
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/70">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              {taskToEdit ? t('editTask') : t('addTask')}
-            </h3>
-            <button
-              onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/80">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              {getStatusBadge(status)}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Category
-                </label>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                  {taskToEdit
+                    ? isPt
+                      ? taskToEdit.taskName.pt || taskToEdit.taskName.en
+                      : taskToEdit.taskName.en
+                    : t('addTask')}
+                </h3>
+                <div className="flex items-center gap-2 text-2xs text-slate-500">
+                  <span>{isPt ? activeCategory?.namePt : activeCategory?.name}</span>
+                  {assignedRoom && (
+                    <>
+                      <span>•</span>
+                      <span className="text-indigo-600 font-medium">
+                        📍 {isPt ? assignedRoom.namePt : assignedRoom.name}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Swap between Display Mode and Edit Mode */}
+              {taskToEdit && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditMode((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-xs ${
+                    isEditMode
+                      ? 'bg-slate-200 hover:bg-slate-300 text-slate-700'
+                      : 'bg-blue-600 hover:bg-blue-700 text-white'
+                  }`}
                 >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {isPt ? c.namePt : c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  {isEditMode ? (
+                    <>
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{isPt ? 'Modo Visualização' : 'View Mode'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>{isPt ? 'Editar Tarefa' : 'Edit Task'}</span>
+                    </>
+                  )}
+                </button>
+              )}
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {isPt ? 'Atribuir a Divisão' : 'Assign to Room'}
-                </label>
-                <select
-                  value={roomId}
-                  onChange={(e) => {
-                    const selectedRId = e.target.value;
-                    setRoomId(selectedRId);
-                    const selectedRoom = rooms.find((r) => r.id === selectedRId);
-                    if (selectedRoom) {
-                      setSection(selectedRoom.name);
-                    }
-                  }}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
-                >
-                  <option value="">{isPt ? '-- Geral / Sem Divisão --' : '-- General / Unassigned --'}</option>
-                  {rooms.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {isPt ? r.namePt : r.name} {r.floor ? `(${r.floor})` : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Section / Trade
-                </label>
-                <input
-                  type="text"
-                  value={section}
-                  onChange={(e) => setSection(e.target.value)}
-                  placeholder="e.g. Master Bedroom, Preliminaries"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Task Name (EN) *
-                </label>
-                <input
-                  type="text"
-                  value={taskNameEn}
-                  onChange={(e) => setTaskNameEn(e.target.value)}
-                  placeholder="e.g. Double Vanity Unit"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Task Name (PT)
-                </label>
-                <input
-                  type="text"
-                  value={taskNamePt}
-                  onChange={(e) => setTaskNamePt(e.target.value)}
-                  placeholder="ex: Móvel Lavatório Duplo"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Scope (EN)
-                </label>
-                <textarea
-                  rows={2}
-                  value={scopeEn}
-                  onChange={(e) => setScopeEn(e.target.value)}
-                  placeholder="Scope of works or item specifications"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Scope (PT)
-                </label>
-                <textarea
-                  rows={2}
-                  value={scopePt}
-                  onChange={(e) => setScopePt(e.target.value)}
-                  placeholder="Âmbito dos trabalhos ou especificações"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t('contractor')}
-                </label>
-                <input
-                  type="text"
-                  value={contractorName}
-                  onChange={(e) => setContractorName(e.target.value)}
-                  placeholder="Company or Tradesperson"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t('budget')} (€)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={estimatedBudget}
-                  onChange={(e) => setEstimatedBudget(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t('actual')} (€)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={actualCost}
-                  onChange={(e) => setActualCost(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t('status')}
-                </label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
-                >
-                  <option value="Not Started">{t('notStarted')}</option>
-                  <option value="In Progress">{t('inProgress')}</option>
-                  <option value="Ordered">{t('ordered')}</option>
-                  <option value="Delivered">{t('delivered')}</option>
-                  <option value="Completed">{t('completed')}</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t('qty')}
-                </label>
-                <input
-                  type="number"
-                  step="1"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t('unitPrice')} (€)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={unitPrice}
-                  onChange={(e) => setUnitPrice(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              <div>
-                <label className="block text-xs text-slate-500 mb-1">{t('drawingRef')}</label>
-                <input
-                  type="text"
-                  value={drawingRef}
-                  onChange={(e) => setDrawingRef(e.target.value)}
-                  placeholder="e.g. A-102"
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-slate-500 mb-1">{t('productCode')}</label>
-                <input
-                  type="text"
-                  value={productCode}
-                  onChange={(e) => setProductCode(e.target.value)}
-                  placeholder="e.g. BP-204"
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-slate-500 mb-1">{t('productBrand')}</label>
-                <input
-                  type="text"
-                  value={productBrand}
-                  onChange={(e) => setProductBrand(e.target.value)}
-                  placeholder="e.g. Grohe"
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-slate-500 mb-1">{t('finish')}</label>
-                <input
-                  type="text"
-                  value={finish}
-                  onChange={(e) => setFinish(e.target.value)}
-                  placeholder="e.g. Brass"
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors"
               >
-                {t('cancel')}
-              </button>
-              <button
-                type="submit"
-                className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2 text-xs sm:text-sm font-medium text-white hover:bg-blue-700 shadow-sm"
-              >
-                <Check className="w-4 h-4" />
-                <span>{t('save')}</span>
+                <X className="w-5 h-5" />
               </button>
             </div>
-          </form>
+          </div>
+
+          {/* ========================================================= */}
+          {/* 1. DISPLAY MODE (Read-only inspect)                       */}
+          {/* ========================================================= */}
+          {!isEditMode && taskToEdit ? (
+            <div className="p-6 space-y-5">
+              {/* Scope of Work */}
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
+                <span className="text-2xs font-bold uppercase tracking-wider text-slate-400">
+                  {t('scope')}
+                </span>
+                <p className="text-sm text-slate-800 leading-relaxed">
+                  {isPt ? taskToEdit.scope.pt || taskToEdit.scope.en : taskToEdit.scope.en}
+                </p>
+                {taskToEdit.scope.pt && taskToEdit.scope.en && taskToEdit.scope.pt !== taskToEdit.scope.en && (
+                  <p className="text-xs text-slate-500 italic pt-1 border-t border-slate-200/60 mt-1">
+                    {isPt ? taskToEdit.scope.en : taskToEdit.scope.pt}
+                  </p>
+                )}
+              </div>
+
+              {/* Financial Metrics Cards */}
+              <div>
+                <span className="text-2xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                  {isPt ? 'Valores e Custos' : 'Financial Breakdown'}
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                    <span className="text-2xs font-semibold uppercase text-slate-400 block">
+                      {t('budget')}
+                    </span>
+                    <span className="text-sm sm:text-base font-bold font-mono text-slate-800">
+                      {formatCurrency(taskToEdit.estimatedBudget, currencySymbol)}
+                    </span>
+                  </div>
+
+                  <div className="bg-blue-50/70 p-3 rounded-xl border border-blue-200/70">
+                    <span className="text-2xs font-semibold uppercase text-blue-600 block">
+                      {t('actual')}
+                    </span>
+                    <span className="text-sm sm:text-base font-bold font-mono text-blue-900">
+                      {formatCurrency(taskToEdit.actualCost, currencySymbol)}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`p-3 rounded-xl border ${
+                      variance >= 0
+                        ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
+                        : 'bg-rose-50/70 border-rose-200 text-rose-800'
+                    }`}
+                  >
+                    <span className="text-2xs font-semibold uppercase block opacity-80">
+                      {variance >= 0 ? (isPt ? 'Saldo Positivo' : 'Under Budget') : isPt ? 'Excesso' : 'Over Budget'}
+                    </span>
+                    <span className="text-sm sm:text-base font-bold font-mono">
+                      {formatCurrency(Math.abs(variance), currencySymbol)}
+                    </span>
+                  </div>
+
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                    <span className="text-2xs font-semibold uppercase text-slate-400 block">
+                      {isPt ? 'Qtd / Preço Unit.' : 'Qty / Unit Price'}
+                    </span>
+                    <span className="text-xs sm:text-sm font-semibold font-mono text-slate-700">
+                      {taskToEdit.quantity || 1} × {formatCurrency(taskToEdit.unitPrice || taskToEdit.actualCost, currencySymbol)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Specifications & Trade Info */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{t('contractor')}:</span>
+                    <strong className="text-slate-900 font-semibold">
+                      {taskToEdit.contractorName || '—'}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Seção / Trade' : 'Section'}:</span>
+                    <strong className="text-slate-900 font-semibold">
+                      {isPt ? taskToEdit.sectionPt || taskToEdit.section : taskToEdit.section}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Divisão' : 'Room'}:</span>
+                    <strong className="text-indigo-600 font-semibold">
+                      {assignedRoom ? (isPt ? assignedRoom.namePt : assignedRoom.name) : (isPt ? 'Geral' : 'General')}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Ref. Desenho' : 'Drawing Ref'}:</span>
+                    <span className="text-slate-900 font-mono font-semibold">
+                      {taskToEdit.drawingRef || '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Código / Marca' : 'Code / Brand'}:</span>
+                    <span className="text-slate-900 font-medium">
+                      {taskToEdit.productCode || taskToEdit.productBrand
+                        ? `${taskToEdit.productCode || ''} ${taskToEdit.productBrand ? `(${taskToEdit.productBrand})` : ''}`
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Acabamento' : 'Finish'}:</span>
+                    <span className="text-slate-900 font-medium">
+                      {taskToEdit.finish || '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Attachments & Links Drawer Shortcut */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-blue-100 text-blue-700">
+                    <Paperclip className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h5 className="text-xs font-bold text-slate-800">
+                      {isPt ? 'Orçamentos, Faturas & Links' : 'Quotes, Receipts & Specs'}
+                    </h5>
+                    <p className="text-2xs text-slate-500">
+                      {taskToEdit.attachments?.length || 0} {isPt ? 'anexos' : 'attachments'} •{' '}
+                      {taskToEdit.externalUrls?.length || 0} {isPt ? 'links externos' : 'links'}
+                    </p>
+                  </div>
+                </div>
+
+                {onOpenAttachments && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAttachments(taskToEdit);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-blue-600 text-xs font-semibold shadow-2xs transition-colors"
+                  >
+                    <span>{isPt ? 'Ver Anexos' : 'Open Drawer'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Display Mode Footer Buttons */}
+              <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition-colors"
+                >
+                  {t('close')}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsEditMode(true)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>{isPt ? 'Editar Esta Tarefa' : 'Edit This Task'}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* ========================================================= */
+            /* 2. EDIT MODE (Editable Form)                              */
+            /* ========================================================= */
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {isPt ? c.namePt : c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isPt ? 'Atribuir a Divisão' : 'Assign to Room'}
+                  </label>
+                  <select
+                    value={roomId}
+                    onChange={(e) => {
+                      const selectedRId = e.target.value;
+                      setRoomId(selectedRId);
+                      const selectedRoom = rooms.find((r) => r.id === selectedRId);
+                      if (selectedRoom) {
+                        setSection(selectedRoom.name);
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="">{isPt ? '-- Geral / Sem Divisão --' : '-- General / Unassigned --'}</option>
+                    {rooms.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {isPt ? r.namePt : r.name} {r.floor ? `(${r.floor})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Section / Trade
+                  </label>
+                  <input
+                    type="text"
+                    value={section}
+                    onChange={(e) => setSection(e.target.value)}
+                    placeholder="e.g. Master Bedroom, Preliminaries"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Task Name (EN) *
+                  </label>
+                  <input
+                    type="text"
+                    value={taskNameEn}
+                    onChange={(e) => setTaskNameEn(e.target.value)}
+                    placeholder="e.g. Double Vanity Unit"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Task Name (PT)
+                  </label>
+                  <input
+                    type="text"
+                    value={taskNamePt}
+                    onChange={(e) => setTaskNamePt(e.target.value)}
+                    placeholder="ex: Móvel Lavatório Duplo"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Scope (EN)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={scopeEn}
+                    onChange={(e) => setScopeEn(e.target.value)}
+                    placeholder="Scope of works or item specifications"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Scope (PT)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={scopePt}
+                    onChange={(e) => setScopePt(e.target.value)}
+                    placeholder="Âmbito dos trabalhos ou especificações"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t('contractor')}
+                  </label>
+                  <input
+                    type="text"
+                    value={contractorName}
+                    onChange={(e) => setContractorName(e.target.value)}
+                    placeholder="Contractor / Supplier"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t('status')}
+                  </label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as TaskStatus)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="Not Started">{t('notStarted')}</option>
+                    <option value="In Progress">{t('inProgress')}</option>
+                    <option value="Ordered">{t('ordered')}</option>
+                    <option value="Delivered">{t('delivered')}</option>
+                    <option value="Completed">{t('completed')}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Drawing Ref
+                  </label>
+                  <input
+                    type="text"
+                    value={drawingRef}
+                    onChange={(e) => setDrawingRef(e.target.value)}
+                    placeholder="e.g. 05-A-101"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              {/* Financial Inputs */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                <div>
+                  <label className="block text-2xs font-semibold uppercase text-slate-500 mb-1">
+                    {t('budget')} ({currencySymbol})
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={estimatedBudget}
+                    onChange={(e) => setEstimatedBudget(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold focus:border-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-2xs font-semibold uppercase text-slate-500 mb-1">
+                    {t('actual')} ({currencySymbol})
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={actualCost}
+                    onChange={(e) => setActualCost(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-bold text-blue-700 focus:border-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-2xs font-semibold uppercase text-slate-500 mb-1">
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-2xs font-semibold uppercase text-slate-500 mb-1">
+                    Unit Price ({currencySymbol})
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={unitPrice}
+                    onChange={(e) => setUnitPrice(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* Specs & Product Brand */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-2xs font-semibold text-slate-600 mb-1">
+                    Product Code
+                  </label>
+                  <input
+                    type="text"
+                    value={productCode}
+                    onChange={(e) => setProductCode(e.target.value)}
+                    placeholder="e.g. T48291"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-2xs font-semibold text-slate-600 mb-1">
+                    Brand / Manufacturer
+                  </label>
+                  <input
+                    type="text"
+                    value={productBrand}
+                    onChange={(e) => setProductBrand(e.target.value)}
+                    placeholder="e.g. Flos, Hansgrohe"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-2xs font-semibold text-slate-600 mb-1">
+                    Finish / Color
+                  </label>
+                  <input
+                    type="text"
+                    value={finish}
+                    onChange={(e) => setFinish(e.target.value)}
+                    placeholder="e.g. Brushed Brass"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Form Buttons */}
+              <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+                {taskToEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditMode(false)}
+                    className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200"
+                  >
+                    {isPt ? '← Cancelar e Ver Detalhes' : '← Cancel & View Details'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  >
+                    {t('cancel')}
+                  </button>
+                )}
+
+                <button
+                  type="submit"
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-all"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>{taskToEdit ? t('save') : t('createTask')}</span>
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

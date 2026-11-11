@@ -30,7 +30,7 @@ interface ScheduleViewProps {
   onSelectCategory: (id: string) => void;
   onOpenAttachments: (task: Task) => void;
   onAddTask: () => void;
-  onEditTask: (task: Task) => void;
+  onEditTask: (task: Task, mode?: 'display' | 'edit') => void;
   onDeleteTask: (taskId: string) => void;
   project: ProjectDetails;
 }
@@ -353,7 +353,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   const scopeDesc = isPt ? task.scope.pt || task.scope.en : task.scope.en;
 
                   return (
-                    <tr key={task.id} className="hover:bg-slate-50/80 transition-colors group">
+                    <tr
+                      key={task.id}
+                      onClick={() => onEditTask(task, 'display')}
+                      className="hover:bg-blue-50/50 cursor-pointer transition-colors group"
+                      title={isPt ? 'Clique para ver detalhes da tarefa' : 'Click row to view task details'}
+                    >
                       <td className="py-3.5 px-4">{getStatusBadge(task.status)}</td>
                       <td className="py-3.5 px-4 font-semibold text-slate-900 max-w-[200px]">
                         <div className="truncate" title={taskTitle}>
@@ -400,7 +405,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         <button
-                          onClick={() => onOpenAttachments(task)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenAttachments(task);
+                          }}
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                             attachmentsCount > 0 || urlsCount > 0
                               ? 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
@@ -421,14 +429,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
-                            onClick={() => onEditTask(task)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditTask(task, 'edit');
+                            }}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
                             title={t('editTask')}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => onDeleteTask(task.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteTask(task.id);
+                            }}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                             title={t('deleteTask')}
                           >
@@ -487,7 +501,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               const urlsCount = task.externalUrls?.length || 0;
 
               return (
-                <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-md space-y-4">
+                <div
+                  onClick={() => onEditTask(task, 'display')}
+                  className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-md space-y-4 cursor-pointer hover:border-blue-400 transition-all"
+                  title={isPt ? 'Toque para ver detalhes da tarefa' : 'Tap to view task details'}
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
@@ -546,7 +564,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   {/* Actions & Attachments */}
                   <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                     <button
-                      onClick={() => onOpenAttachments(task)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenAttachments(task);
+                      }}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs"
                     >
                       <Paperclip className="w-3.5 h-3.5" />
@@ -555,14 +576,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
                     <div className="flex items-center gap-1">
                       <button
-                        onClick={() => onEditTask(task)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEditTask(task, 'edit');
+                        }}
                         className="p-2 rounded-xl text-slate-500 hover:bg-slate-100"
                         title={t('editTask')}
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => onDeleteTask(task.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteTask(task.id);
+                        }}
                         className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50"
                         title={t('deleteTask')}
                       >

@@ -53,6 +53,7 @@ export function App() {
 
   const [modalTask, setModalTask] = useState<Task | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [taskModalMode, setTaskModalMode] = useState<'display' | 'edit'>('display');
 
   // Load properties, admin settings, and categories on mount
   useEffect(() => {
@@ -139,11 +140,13 @@ export function App() {
   // Add / Edit Task Modal handlers
   const handleOpenAddTask = () => {
     setModalTask(null);
+    setTaskModalMode('edit');
     setIsModalOpen(true);
   };
 
-  const handleOpenEditTask = (task: Task) => {
+  const handleOpenEditTask = (task: Task, mode: 'display' | 'edit' = 'display') => {
     setModalTask(task);
+    setTaskModalMode(mode);
     setIsModalOpen(true);
   };
 
@@ -264,7 +267,7 @@ export function App() {
         onTaskUpdated={handleTaskUpdated}
       />
 
-      {/* Task Modal (Add/Edit) */}
+      {/* Task Modal (Display / Edit) */}
       <TaskModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -273,6 +276,9 @@ export function App() {
         categories={categories}
         initialCategoryId={selectedCategoryId}
         rooms={activeProperty.rooms || []}
+        initialMode={taskModalMode}
+        currencySymbol={activeProperty.currencySymbol}
+        onOpenAttachments={handleOpenAttachments}
       />
 
       {/* Admin Mode Modal (Passkey, Multi-Properties & Settings) */}
