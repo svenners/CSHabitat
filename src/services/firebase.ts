@@ -59,6 +59,7 @@ const LOCAL_STORAGE_KEY_CATEGORIES = 'cshabitat_categories_v1';
 const LOCAL_STORAGE_KEY_TASKS = 'cshabitat_tasks_v2';
 const LOCAL_STORAGE_KEY_PROPERTIES = 'cshabitat_properties_v2';
 const LOCAL_STORAGE_KEY_ADMIN_SETTINGS = 'cshabitat_admin_settings_v1';
+export const LOCAL_STORAGE_KEY_DEFAULTS_LOADED = 'cshabitat_default_entries_loaded_v1';
 
 // Default Properties
 export const DEFAULT_PROPERTY_ID = 'prop-villa-bellatrix';
@@ -217,32 +218,21 @@ export async function fetchProperties(): Promise<Property[]> {
     }
   }
 
+  const defaultsLoaded = localStorage.getItem(LOCAL_STORAGE_KEY_DEFAULTS_LOADED) === 'true';
+  const defaultPropIds = new Set(initialDefaultProperties.map((p) => p.id));
   const stored = localStorage.getItem(LOCAL_STORAGE_KEY_PROPERTIES);
+
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        let modified = false;
-        // Merge missing default properties like Mirante da Guanabara
-        for (const defProp of initialDefaultProperties) {
-          const idx = parsed.findIndex((p: Property) => p.id === defProp.id);
-          if (idx === -1) {
-            parsed.push(defProp);
-            modified = true;
-          } else {
-            // Update floorplanUrl if it was pointing to an obsolete unsplash photo
-            if (
-              !parsed[idx].floorplanUrl ||
-              parsed[idx].floorplanUrl.includes('images.unsplash.com')
-            ) {
-              parsed[idx].floorplanUrl = defProp.floorplanUrl;
-              parsed[idx].floorplanName = defProp.floorplanName;
-              modified = true;
-            }
+      if (Array.isArray(parsed)) {
+        if (!defaultsLoaded) {
+          // If default entries should not be loaded, filter them out and keep only custom user properties
+          const customOnly = parsed.filter((p: Property) => !defaultPropIds.has(p.id));
+          if (customOnly.length !== parsed.length) {
+            localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(customOnly));
           }
-        }
-        if (modified) {
-          localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(parsed));
+          return customOnly;
         }
         return parsed;
       }
@@ -251,8 +241,13 @@ export async function fetchProperties(): Promise<Property[]> {
     }
   }
 
-  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(initialDefaultProperties));
-  return initialDefaultProperties;
+  // When starting the app, default entries should NOT be loaded
+  if (defaultsLoaded) {
+    localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(initialDefaultProperties));
+    return initialDefaultProperties;
+  }
+
+  return [];
 }
 
 export async function saveProperty(property: Property): Promise<void> {
@@ -450,11 +445,24 @@ export async function fetchAllTasks(): Promise<Task[]> {
     }
   }
 
+  const defaultsLoaded = localStorage.getItem(LOCAL_STORAGE_KEY_DEFAULTS_LOADED) === 'true';
+  const defaultPropIds = new Set(initialDefaultProperties.map((p) => p.id));
   const stored = localStorage.getItem(LOCAL_STORAGE_KEY_TASKS);
+
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
+        if (!defaultsLoaded) {
+          // If default entries should not be loaded, filter out tasks belonging to default properties
+          const customTasks = parsed.filter(
+            (t: Task) => !defaultPropIds.has(t.propertyId || DEFAULT_PROPERTY_ID)
+          );
+          if (customTasks.length !== parsed.length) {
+            localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(customTasks));
+          }
+          return customTasks;
+        }
         return parsed.map((t) => ({
           ...t,
           propertyId: t.propertyId || DEFAULT_PROPERTY_ID,
@@ -465,8 +473,13 @@ export async function fetchAllTasks(): Promise<Task[]> {
     }
   }
 
-  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(preparedSeedTasks));
-  return preparedSeedTasks;
+  // When starting the app, default entries should NOT be loaded
+  if (defaultsLoaded) {
+    localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(preparedSeedTasks));
+    return preparedSeedTasks;
+  }
+
+  return [];
 }
 
 // Fetch tasks for a specific property
@@ -687,12 +700,52 @@ export async function saveProjectPlan(plan: any): Promise<void> {
   localStorage.setItem(`${LOCAL_STORAGE_KEY_PLANS}_${plan.propertyId}`, JSON.stringify(plan));
 }
 
-// Reset everything to base seed data
-export async function resetToSeedData(): Promise<{
+// Load default sample entries (Villa Bellatrix, Mirante, Ciata, Porto + standard trade schedules)
+export async function loadDefaultEntries(): Promise<{
   properties: Property[];
   categories: Category[];
   tasks: Task[];
 }> {
+  localStorage.setItem(LOCAL_STORAGE_KEY_DEFAULTS_LOADED, 'true');
+
+  // Merge default properties with any existing user custom properties
+  const existingStoredProps = localStorage.getItem(LOCAL_STORAGE_KEY_PROPERTIES);
+  let propsToSave: Property[] = [...initialDefaultProperties];
+  if (existingStoredProps) {
+    try {
+      const parsed = JSON.parse(existingStoredProps);
+      if (Array.isArray(parsed)) {
+        const customProps = parsed.filter(
+          (p: Property) => !initialDefaultProperties.some((dp) => dp.id === p.id)
+        );
+        propsToSave = [...customProps, ...initialDefaultProperties];
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // Merge default tasks with any existing user custom tasks
+  const existingStoredTasks = localStorage.getItem(LOCAL_STORAGE_KEY_TASKS);
+  let tasksToSave: Task[] = [...preparedSeedTasks];
+  if (existingStoredTasks) {
+    try {
+      const parsed = JSON.parse(existingStoredTasks);
+      if (Array.isArray(parsed)) {
+        const customTasks = parsed.filter(
+          (t: Task) => !preparedSeedTasks.some((st) => st.id === t.id)
+        );
+        tasksToSave = [...customTasks, ...preparedSeedTasks];
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  localStorage.setItem(LOCAL_STORAGE_KEY_CATEGORIES, JSON.stringify(initialSeedData.categories));
+  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(propsToSave));
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(tasksToSave));
+
   if (isConfiguredWithRealFirebase && db) {
     try {
       const batch = writeBatch(db);
@@ -705,24 +758,35 @@ export async function resetToSeedData(): Promise<{
       for (const task of preparedSeedTasks) {
         batch.set(doc(db, 'tasks', task.id), task);
       }
-      batch.set(doc(db, 'settings', 'general'), defaultAdminSettings);
       await batch.commit();
-      console.info('[Firebase] Reset to seed data committed to Firestore');
+      console.info('[Firebase] Default entries committed to Firestore');
     } catch (e) {
-      console.warn('[Firebase] Firestore batch reset failed:', e);
+      console.warn('[Firebase] Firestore batch load defaults failed:', e);
     }
   }
 
-  localStorage.setItem(LOCAL_STORAGE_KEY_CATEGORIES, JSON.stringify(initialSeedData.categories));
-  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(initialDefaultProperties));
-  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(preparedSeedTasks));
-  localStorage.setItem(LOCAL_STORAGE_KEY_ADMIN_SETTINGS, JSON.stringify(defaultAdminSettings));
-
   return {
-    properties: initialDefaultProperties,
+    properties: propsToSave,
     categories: initialSeedData.categories,
-    tasks: preparedSeedTasks,
+    tasks: tasksToSave,
   };
+}
+
+// Clear all entries to start fresh with a clean slate
+export async function clearAllEntries(): Promise<void> {
+  localStorage.setItem(LOCAL_STORAGE_KEY_DEFAULTS_LOADED, 'false');
+  localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify([]));
+  localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify([]));
+  localStorage.removeItem('cshabitat_active_property_id');
+}
+
+// Reset everything to base seed data
+export async function resetToSeedData(): Promise<{
+  properties: Property[];
+  categories: Category[];
+  tasks: Task[];
+}> {
+  return loadDefaultEntries();
 }
 
 function readFileAsDataURL(file: File): Promise<string> {

@@ -9,6 +9,8 @@ import {
   addTaskExternalUrl,
   removeTaskExternalUrl,
   resetToSeedData,
+  loadDefaultEntries,
+  clearAllEntries,
   fetchProperties,
   createNewProperty,
   deleteProperty,
@@ -171,5 +173,26 @@ describe('Firebase & Data Service CRUD and Upload Handlers', () => {
     const finalTasks = await fetchTasks();
     const finalTask = finalTasks.find((t) => t.id === taskId);
     expect(finalTask?.attachments.some((a) => a.id === attachment.id)).toBe(false);
+  });
+
+  it('does not load default entries on clean startup until explicitly requested', async () => {
+    // Clear all entries and simulate fresh start
+    await clearAllEntries();
+
+    const freshProperties = await fetchProperties();
+    const freshTasks = await fetchTasks();
+
+    expect(freshProperties).toEqual([]);
+    expect(freshTasks).toEqual([]);
+
+    // Now explicitly load default entries
+    const loaded = await loadDefaultEntries();
+    expect(loaded.properties.length).toBeGreaterThanOrEqual(4);
+    expect(loaded.tasks.length).toBeGreaterThanOrEqual(140);
+
+    const reloadedProperties = await fetchProperties();
+    const reloadedTasks = await fetchTasks();
+    expect(reloadedProperties.length).toBeGreaterThanOrEqual(4);
+    expect(reloadedTasks.length).toBeGreaterThanOrEqual(140);
   });
 });

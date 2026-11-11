@@ -12,6 +12,8 @@ import {
   saveTask,
   removeTask,
   resetToSeedData,
+  loadDefaultEntries,
+  clearAllEntries,
   initialSeedData,
   fetchProperties,
   initialDefaultProperties,
@@ -20,6 +22,7 @@ import {
   defaultAdminSettings,
 } from './services/firebase';
 import { calculateHubMetrics } from './services/calculationService';
+import { Building2, Plus, RotateCcw } from 'lucide-react';
 
 // Lazy loaded components for code splitting & bundle performance
 const AdminModal = React.lazy(() =>
@@ -54,10 +57,10 @@ export function App() {
     }
   }, [isDarkMode]);
 
-  // Multi-Property State
-  const [properties, setProperties] = useState<Property[]>(initialDefaultProperties);
+  // Multi-Property State (Default entries are NOT loaded on startup)
+  const [properties, setProperties] = useState<Property[]>([]);
   const [activePropertyId, setActivePropertyId] = useState<string>(() => {
-    return localStorage.getItem('cshabitat_active_property_id') || DEFAULT_PROPERTY_ID;
+    return localStorage.getItem('cshabitat_active_property_id') || '';
   });
 
   // Admin Mode & Settings State
@@ -122,14 +125,19 @@ export function App() {
         setAdminSettings(loadedSettings);
         setCategories(loadedCats);
 
-        // Ensure active property exists
-        const exists = loadedProps.some((p) => p.id === activePropertyId);
-        const resolvedId = exists ? activePropertyId : (loadedProps[0]?.id || DEFAULT_PROPERTY_ID);
-        setActivePropertyId(resolvedId);
+        // If properties exist, ensure active property is set and load its tasks
+        if (loadedProps.length > 0) {
+          const exists = loadedProps.some((p) => p.id === activePropertyId);
+          const resolvedId = exists ? activePropertyId : loadedProps[0].id;
+          setActivePropertyId(resolvedId);
+          localStorage.setItem('cshabitat_active_property_id', resolvedId);
 
-        // Load tasks scoped to active property
-        const loadedTasks = await fetchTasks(resolvedId);
-        setTasks(loadedTasks);
+          const loadedTasks = await fetchTasks(resolvedId);
+          setTasks(loadedTasks);
+        } else {
+          setActivePropertyId('');
+          setTasks([]);
+        }
       } catch (err) {
         console.error('Failed to load initial data:', err);
       } finally {
@@ -156,9 +164,10 @@ export function App() {
     }
   };
 
-  // Active property object
+  // Active property object (null if no properties exist)
   const activeProperty = useMemo(() => {
-    return properties.find((p) => p.id === activePropertyId) || properties[0] || initialDefaultProperties[0];
+    if (properties.length === 0) return null;
+    return properties.find((p) => p.id === activePropertyId) || properties[0] || null;
   }, [properties, activePropertyId]);
 
   // Reactive calculation service scoped to active property's tasks
@@ -250,21 +259,52 @@ export function App() {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  // Reset to seed data
-  const handleResetSeed = async () => {
-    if (!window.confirm(t('resetSeed') + '?')) return;
+  // Load default sample entries (option in settings / empty state)
+  const handleLoadDefaultEntries = async () => {
     setIsResetting(true);
     try {
-      const data = await resetToSeedData();
+      const data = await loadDefaultEntries();
       setProperties(data.properties);
       setCategories(data.categories);
-      setActivePropertyId(DEFAULT_PROPERTY_ID);
-      const activeTasks = data.tasks.filter((t) => (t.propertyId || DEFAULT_PROPERTY_ID) === DEFAULT_PROPERTY_ID);
+      const defId = data.properties[0]?.id || DEFAULT_PROPERTY_ID;
+      setActivePropertyId(defId);
+      localStorage.setItem('cshabitat_active_property_id', defId);
+      const activeTasks = await fetchTasks(defId);
       setTasks(activeTasks);
-      setNotification(t('seedResetSuccess'));
+      setNotification(
+        isPt
+          ? '✓ Entradas padrão de demonstração carregadas com sucesso!'
+          : '✓ Default demo properties and tasks loaded successfully!'
+      );
       setTimeout(() => setNotification(null), 4000);
     } catch (err) {
       console.error('Reset error:', err);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  // Clear all properties and tasks
+  const handleClearAllEntries = async () => {
+    const confirmMsg = isPt
+      ? 'Tem a certeza que deseja limpar todas as entradas e começar do zero?'
+      : 'Are you sure you want to clear all properties and tasks to start fresh?';
+    if (!window.confirm(confirmMsg)) return;
+
+    setIsResetting(true);
+    try {
+      await clearAllEntries();
+      setProperties([]);
+      setTasks([]);
+      setActivePropertyId('');
+      setNotification(
+        isPt
+          ? 'Todas as propriedades e tarefas foram limpas.'
+          : 'All properties and tasks cleared.'
+      );
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to clear entries:', err);
     } finally {
       setIsResetting(false);
     }
@@ -275,7 +315,7 @@ export function App() {
       <Header
         currentView={currentView}
         onViewChange={setCurrentView}
-        onResetSeed={handleResetSeed}
+        onResetSeed={handleLoadDefaultEntries}
         isResetting={isResetting}
         properties={properties}
         activePropertyId={activePropertyId}
@@ -301,6 +341,43 @@ export function App() {
             <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
               Initializing renovation metrics and trade schedules...
             </p>
+          </div>
+        ) : !activeProperty ? (
+          /* Empty State when no properties are loaded on app startup */
+          <div className="max-w-2xl mx-auto py-16 sm:py-24 px-4 text-center">
+            <div className="w-16 h-16 rounded-3xl bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center shadow-xs mb-5">
+              <Building2 className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {isPt ? 'Bem-vindo ao CSHabitat' : 'Welcome to CSHabitat'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-md mx-auto">
+              {isPt
+                ? 'Nenhuma propriedade de renovação está carregada. Comece criando a sua primeira obra ou carregue os projetos padrão de demonstração através das definições.'
+                : 'No renovation properties are currently loaded. Create your first property from scratch or load the default demo projects anytime via Settings.'}
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+              <button
+                onClick={() => {
+                  setIsAdminUnlocked(true);
+                  setIsAdminModalOpen(true);
+                }}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{isPt ? 'Criar Nova Propriedade' : 'Create New Property'}</span>
+              </button>
+
+              <button
+                onClick={handleLoadDefaultEntries}
+                disabled={isResetting}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 shadow-xs transition-all flex items-center justify-center gap-2"
+              >
+                <RotateCcw className={`w-4 h-4 text-blue-600 ${isResetting ? 'animate-spin' : ''}`} />
+                <span>{isPt ? 'Carregar Entradas Padrão' : 'Load Default Entries'}</span>
+              </button>
+            </div>
           </div>
         ) : currentView === 'dashboard' ? (
           <DashboardView
@@ -360,9 +437,9 @@ export function App() {
         taskToEdit={modalTask}
         categories={categories}
         initialCategoryId={selectedCategoryId}
-        rooms={activeProperty.rooms || []}
+        rooms={activeProperty ? (activeProperty.rooms || []) : []}
         initialMode={taskModalMode}
-        currencySymbol={activeProperty.currencySymbol}
+        currencySymbol={activeProperty ? activeProperty.currencySymbol : '€'}
         onOpenAttachments={handleOpenAttachments}
       />
 
@@ -381,6 +458,8 @@ export function App() {
             categories={categories}
             adminSettings={adminSettings}
             onAdminSettingsUpdated={setAdminSettings}
+            onLoadDefaultEntries={handleLoadDefaultEntries}
+            onClearAllEntries={handleClearAllEntries}
           />
         )}
       </Suspense>

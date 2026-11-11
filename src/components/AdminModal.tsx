@@ -23,6 +23,8 @@ import {
   Sparkles,
   CheckCircle2,
   UploadCloud,
+  Database,
+  RotateCcw,
 } from 'lucide-react';
 import { Property, AdminSettings, Category, Room } from '../types';
 import { isPdfDocument } from './FloorplanViewer';
@@ -50,6 +52,8 @@ interface AdminModalProps {
   categories: Category[];
   adminSettings: AdminSettings;
   onAdminSettingsUpdated: (settings: AdminSettings) => void;
+  onLoadDefaultEntries?: () => Promise<void>;
+  onClearAllEntries?: () => Promise<void>;
 }
 
 export const AdminModal: React.FC<AdminModalProps> = ({
@@ -64,6 +68,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   categories,
   adminSettings,
   onAdminSettingsUpdated,
+  onLoadDefaultEntries,
+  onClearAllEntries,
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
@@ -98,6 +104,34 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [newAdminCode, setNewAdminCode] = useState(adminSettings.adminCode);
   const [companyName, setCompanyName] = useState(adminSettings.companyName);
   const [settingsSuccess, setSettingsSuccess] = useState<string | null>(null);
+  const [isLoadingDefaults, setIsLoadingDefaults] = useState(false);
+
+  const handleLoadDefaults = async () => {
+    if (!onLoadDefaultEntries) return;
+    setIsLoadingDefaults(true);
+    try {
+      await onLoadDefaultEntries();
+      setSettingsSuccess(
+        isPt
+          ? 'Entradas padrão carregadas com sucesso!'
+          : 'Default entries loaded successfully!'
+      );
+      setTimeout(() => setSettingsSuccess(null), 4000);
+    } finally {
+      setIsLoadingDefaults(false);
+    }
+  };
+
+  const handleClearEntries = async () => {
+    if (!onClearAllEntries) return;
+    await onClearAllEntries();
+    setSettingsSuccess(
+      isPt
+        ? 'Todas as entradas foram limpas.'
+        : 'All entries cleared successfully.'
+    );
+    setTimeout(() => setSettingsSuccess(null), 4000);
+  };
 
   // Escape key listener to close modal
   useEffect(() => {
@@ -957,6 +991,46 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
                     {/* Properties List Cards */}
                     <div className="space-y-3">
+                      {properties.length === 0 && !showAddProperty && (
+                        <div className="p-8 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-3">
+                          <Building className="w-10 h-10 text-slate-400 mx-auto" />
+                          <div className="space-y-1">
+                            <h5 className="text-sm font-bold text-slate-900 dark:text-white">
+                              {isPt ? 'Nenhuma propriedade registada' : 'No properties registered yet'}
+                            </h5>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                              {isPt
+                                ? 'Comece por criar uma nova obra ou carregue os projetos padrão de demonstração.'
+                                : 'Start by adding a new renovation property from scratch or load the default sample projects.'}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingProperty(null);
+                                setShowAddProperty(true);
+                              }}
+                              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>{isPt ? 'Criar Nova Propriedade' : 'Add New Property'}</span>
+                            </button>
+                            {onLoadDefaultEntries && (
+                              <button
+                                type="button"
+                                onClick={handleLoadDefaults}
+                                disabled={isLoadingDefaults}
+                                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs flex items-center gap-1.5"
+                              >
+                                <Database className="w-3.5 h-3.5 text-blue-600" />
+                                <span>{isPt ? 'Carregar Entradas Padrão' : 'Load Default Entries'}</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       {properties.map((prop) => {
                         const isActive = prop.id === activePropertyId;
 
@@ -1118,6 +1192,53 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         <Check className="w-4 h-4" />
                         <span>{isPt ? 'Guardar Definições' : 'Save System Settings'}</span>
                       </button>
+                    </div>
+
+                    {/* SECTION: DEFAULT SAMPLE ENTRIES & RESET */}
+                    <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 space-y-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                          <Database className="w-4 h-4 text-blue-600" />
+                          <span>{isPt ? 'Entradas Predefinidas e Demonstração' : 'Default Entries & Sample Data'}</span>
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          {isPt
+                            ? 'Carregue as 4 obras padrão de demonstração (Villa Bellatrix, Mirante da Guanabara, Ciata Residencial e Ribeira Duplex) e as 146 tarefas completas de especialidades.'
+                            : 'Load standard demo renovation properties (Villa Bellatrix, Mirante da Guanabara, Ciata Residencial, Ribeira Duplex) and all 146 trade schedule tasks.'}
+                        </p>
+                      </div>
+
+                      <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                          {onLoadDefaultEntries && (
+                            <button
+                              type="button"
+                              onClick={handleLoadDefaults}
+                              disabled={isLoadingDefaults}
+                              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all"
+                            >
+                              <RotateCcw className={`w-3.5 h-3.5 ${isLoadingDefaults ? 'animate-spin' : ''}`} />
+                              <span>{isPt ? 'Carregar Entradas Padrão' : 'Load Default Entries'}</span>
+                            </button>
+                          )}
+
+                          {onClearAllEntries && properties.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={handleClearEntries}
+                              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{isPt ? 'Limpar Todas as Entradas' : 'Clear All Entries'}</span>
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-2xs text-slate-400">
+                          {isPt
+                            ? 'Ao iniciar a aplicação, as entradas padrão não são carregadas automaticamente. Use esta opção a qualquer momento para carregar os dados de exemplo.'
+                            : 'When starting the app, default entries are not loaded automatically. Use this option anytime to load the sample renovation data.'}
+                        </p>
+                      </div>
                     </div>
                   </form>
                 )}

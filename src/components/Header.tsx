@@ -14,6 +14,8 @@ import {
   ChevronDown,
   Sun,
   Moon,
+  Sliders,
+  Settings,
 } from 'lucide-react';
 import { Property } from '../types';
 
@@ -74,21 +76,35 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               {/* Multi-Property Switcher Dropdown */}
-              <div className="relative flex items-center gap-1.5 mt-0.5">
-                <select
-                  value={activePropertyId}
-                  onChange={(e) => onSelectProperty(e.target.value)}
-                  className="text-xs font-bold text-slate-800 bg-transparent hover:text-blue-700 cursor-pointer focus:outline-none truncate max-w-[160px] sm:max-w-xs"
-                  title="Switch Property"
-                >
-                  {properties.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.projectName}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none -ml-1 shrink-0" />
-              </div>
+              {properties.length > 0 ? (
+                <div className="relative flex items-center gap-1.5 mt-0.5">
+                  <select
+                    value={activePropertyId}
+                    onChange={(e) => onSelectProperty(e.target.value)}
+                    className="text-xs font-bold text-slate-800 dark:text-slate-200 bg-transparent hover:text-blue-700 cursor-pointer focus:outline-none truncate max-w-[160px] sm:max-w-xs"
+                    title="Switch Property"
+                  >
+                    {properties.map((p) => (
+                      <option key={p.id} value={p.id} className="dark:bg-slate-800 dark:text-slate-200">
+                        {p.projectName}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none -ml-1 shrink-0" />
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-2xs sm:text-xs text-slate-400 dark:text-slate-500 italic">
+                    {isPt ? 'Sem propriedades' : 'No properties'}
+                  </span>
+                  <button
+                    onClick={onOpenAdmin}
+                    className="text-2xs sm:text-xs font-semibold text-blue-600 hover:text-blue-500 hover:underline"
+                  >
+                    + {isPt ? 'Adicionar' : 'Add'}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -134,27 +150,18 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Right actions: Admin Mode Button, Language Switcher, Reset */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            {/* Admin Mode Passkey Protected Button */}
+            {/* Settings & Admin Mode Button */}
             <button
               onClick={onOpenAdmin}
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                 isAdminUnlocked
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs hover:bg-emerald-100'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
-              title={isAdminUnlocked ? 'Admin Mode Unlocked' : 'Enter Admin Passkey'}
+              title={isAdminUnlocked ? (isPt ? 'Definições do Sistema (Admin Desbloqueado)' : 'Settings & Admin Unlocked') : (isPt ? 'Definições do Sistema' : 'System Settings')}
             >
-              {isAdminUnlocked ? (
-                <>
-                  <Unlock className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="hidden md:inline">Admin Mode</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden md:inline">Admin PIN</span>
-                </>
-              )}
+              <Sliders className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+              <span className="hidden md:inline">{isPt ? 'Definições' : 'Settings'}</span>
             </button>
 
             {/* Dark Mode Toggle */}
