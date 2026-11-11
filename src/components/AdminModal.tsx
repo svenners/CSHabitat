@@ -300,7 +300,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       <div className="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
-        <div className="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-slate-200">
+        <div className="relative transform overflow-hidden rounded-3xl bg-white text-slate-900 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-slate-200">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-900 text-white">
             <div className="flex items-center gap-3">
@@ -375,7 +375,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       value={inputCode}
                       onChange={(e) => setInputCode(e.target.value)}
                       placeholder="••••"
-                      className="w-full text-center text-2xl font-mono tracking-widest py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all bg-slate-50 hover:bg-white"
+                      className="w-full text-center text-2xl font-mono tracking-widest py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all bg-slate-50 hover:bg-white text-slate-900"
                     />
                   </div>
 
@@ -516,7 +516,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               value={newPropName}
                               onChange={(e) => setNewPropName(e.target.value)}
                               placeholder="ex: Quinta do Lago Villa"
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                               required
                             />
                           </div>
@@ -530,7 +530,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               value={newPropAddress}
                               onChange={(e) => setNewPropAddress(e.target.value)}
                               placeholder="ex: Rua do Mar 12, Cascais"
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                             />
                           </div>
                         </div>
@@ -545,7 +545,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               value={newPropClient}
                               onChange={(e) => setNewPropClient(e.target.value)}
                               placeholder="ex: Eng. Tiago Mendes"
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                             />
                           </div>
 
@@ -558,7 +558,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               value={newPropClientAddr}
                               onChange={(e) => setNewPropClientAddr(e.target.value)}
                               placeholder="ex: Lisboa"
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                             />
                           </div>
 
@@ -571,7 +571,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               value={newPropClientPhone}
                               onChange={(e) => setNewPropClientPhone(e.target.value)}
                               placeholder="ex: +351 912 000 000"
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                             />
                           </div>
                         </div>
@@ -590,7 +590,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 else if (e.target.value === 'GBP') setNewPropCurrencySymbol('£');
                                 else if (e.target.value === 'USD') setNewPropCurrencySymbol('$');
                               }}
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                             >
                               <option value="EUR">EUR (€)</option>
                               <option value="BRL">BRL (R$)</option>
@@ -609,12 +609,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 value={newPropTotalSize}
                                 onChange={(e) => setNewPropTotalSize(e.target.value)}
                                 placeholder="350"
-                                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                               />
                               <select
                                 value={newPropSizeUnit}
                                 onChange={(e) => setNewPropSizeUnit(e.target.value as 'm²' | 'sq ft')}
-                                className="rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white"
+                                className="rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white text-slate-900"
                               >
                                 <option value="m²">m²</option>
                                 <option value="sq ft">sq ft</option>
@@ -630,7 +630,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               type="date"
                               value={newPropStartDate}
                               onChange={(e) => setNewPropStartDate(e.target.value)}
-                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
                             />
                           </div>
                         </div>
@@ -1061,7 +1061,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           type="text"
                           value={companyName}
                           onChange={(e) => setCompanyName(e.target.value)}
-                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white text-slate-900"
                         />
                       </div>
 
@@ -1083,7 +1083,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               defaultCurrencySymbol: sym,
                             });
                           }}
-                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white text-slate-900"
                         >
                           <option value="EUR">EUR (€)</option>
                           <option value="BRL">BRL (R$)</option>
@@ -1105,7 +1105,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           type="text"
                           value={newAdminCode}
                           onChange={(e) => setNewAdminCode(e.target.value)}
-                          className="w-48 font-mono text-sm font-bold tracking-widest rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-48 font-mono text-sm font-bold tracking-widest rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                       </div>
                     </div>

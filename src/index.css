@@ -7,6 +7,22 @@
     @apply bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900 dark:bg-slate-900 dark:text-slate-100;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* Ensure inputs always have high-contrast text color against their background */
+  input, select, textarea {
+    color: #0f172a; /* slate-900 */
+  }
+
+  /* Inputs on light/white containers or with bg-white class must have dark text even if dark mode is active */
+  input.bg-white, select.bg-white, textarea.bg-white,
+  .bg-white input, .bg-white select, .bg-white textarea,
+  .bg-slate-50 input, .bg-slate-50 select, .bg-slate-50 textarea {
+    color: #0f172a !important;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #94a3b8; /* slate-400 */
+  }
 }
 
 /* Custom scrollbar */
