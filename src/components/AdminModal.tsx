@@ -19,10 +19,13 @@ import {
   User,
   Phone,
   AlertTriangle,
-  FileText
+  FileText,
+  Sparkles,
+  CheckCircle2
 } from 'lucide-react';
 import { Property, AdminSettings, Category, Room } from '../types';
 import { isPdfDocument } from './FloorplanViewer';
+import { processFloorplanUpload } from '../services/floorplanAiParser';
 import {
   verifyAdminCode,
   saveAdminSettings,
@@ -81,8 +84,11 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [newPropFloorplanUrl, setNewPropFloorplanUrl] = useState('');
   const [newPropFloorplanName, setNewPropFloorplanName] = useState('');
   const [newPropRooms, setNewPropRooms] = useState<Room[]>([]);
+  const [newPropNotes, setNewPropNotes] = useState('');
   const [newRoomName, setNewRoomName] = useState('');
   const [cloneTemplate, setCloneTemplate] = useState(true);
+  const [isScanningFloorplan, setIsScanningFloorplan] = useState(false);
+  const [floorplanAiSummary, setFloorplanAiSummary] = useState<string | null>(null);
 
   // Admin Settings Form State
   const [newAdminCode, setNewAdminCode] = useState(adminSettings.adminCode);
@@ -135,6 +141,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         floorplanUrl: newPropFloorplanUrl || undefined,
         floorplanName: newPropFloorplanName || undefined,
         rooms: newPropRooms,
+        notes: newPropNotes.trim() || undefined,
       };
       await saveProperty(updated);
       const nextProps = properties.map((p) => (p.id === updated.id ? updated : p));
@@ -157,6 +164,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
           floorplanUrl: newPropFloorplanUrl || undefined,
           floorplanName: newPropFloorplanName || undefined,
           rooms: newPropRooms,
+          notes: newPropNotes.trim() || undefined,
         },
         cloneTemplate
       );
@@ -174,6 +182,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     setNewPropFloorplanUrl('');
     setNewPropFloorplanName('');
     setNewPropRooms([]);
+    setNewPropNotes('');
+    setFloorplanAiSummary(null);
   };
 
   // Start editing a property
@@ -192,6 +202,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     setNewPropFloorplanUrl(prop.floorplanUrl || '');
     setNewPropFloorplanName(prop.floorplanName || '');
     setNewPropRooms(prop.rooms || []);
+    setNewPropNotes(prop.notes || '');
+    setFloorplanAiSummary(null);
     setShowAddProperty(true);
   };
 
@@ -574,23 +586,36 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           </div>
 
                           {newPropFloorplanUrl ? (
-                            <div className="relative rounded-xl overflow-hidden border border-slate-200 h-28 bg-slate-900/5 group flex items-center justify-center">
-                              {isPdfDocument(newPropFloorplanUrl, newPropFloorplanName) ? (
-                                <div className="flex flex-col items-center justify-center text-slate-600 gap-1.5 p-3">
-                                  <FileText className="w-8 h-8 text-blue-600" />
-                                  <span className="text-2xs font-bold text-slate-700">
-                                    {isPt ? 'Documento PDF Anexado' : 'PDF Blueprint Attached'}
-                                  </span>
+                            <div className="space-y-2">
+                              <div className="relative rounded-xl overflow-hidden border border-slate-200 h-28 bg-slate-900/5 group flex items-center justify-center">
+                                {isPdfDocument(newPropFloorplanUrl, newPropFloorplanName) ? (
+                                  <div className="flex flex-col items-center justify-center text-slate-600 gap-1.5 p-3">
+                                    <FileText className="w-8 h-8 text-blue-600" />
+                                    <span className="text-2xs font-bold text-slate-700">
+                                      {isPt ? 'Documento PDF Anexado' : 'PDF Blueprint Attached'}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <img
+                                    src={newPropFloorplanUrl}
+                                    alt="Property Floorplan"
+                                    className="w-full h-full object-cover"
+                                  />
+                                )}
+                                <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-2xs backdrop-blur-xs font-mono truncate max-w-xs">
+                                  {newPropFloorplanName || 'Floorplan_Uploaded'}
                                 </div>
-                              ) : (
-                                <img
-                                  src={newPropFloorplanUrl}
-                                  alt="Property Floorplan"
-                                  className="w-full h-full object-cover"
-                                />
-                              )}
-                              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-2xs backdrop-blur-xs font-mono truncate max-w-xs">
-                                {newPropFloorplanName || 'Floorplan_Uploaded'}
+                              </div>
+
+                              {/* Re-process floorplan button */}
+                              <div className="flex items-center justify-between text-2xs text-slate-500 pt-1">
+                                <span>{isPt ? 'Planta associada ao projeto' : 'Blueprint linked to property'}</span>
+                                {isScanningFloorplan && (
+                                  <span className="text-blue-600 font-semibold flex items-center gap-1">
+                                    <Sparkles className="w-3 h-3 animate-spin" />
+                                    <span>{isPt ? 'A processar...' : 'Processing...'}</span>
+                                  </span>
+                                )}
                               </div>
                             </div>
                           ) : (
@@ -607,17 +632,109 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                       setNewPropFloorplanUrl(reader.result as string);
                                     };
                                     reader.readAsDataURL(file);
+
+                                    // Process Floorplan & Auto-Populate Property Details
+                                    setIsScanningFloorplan(true);
+                                    setFloorplanAiSummary(null);
+
+                                    processFloorplanUpload(file, file.name)
+                                      .then((extracted) => {
+                                        if (extracted.projectName) {
+                                          setNewPropName(extracted.projectName);
+                                        }
+                                        if (extracted.projectAddress) {
+                                          setNewPropAddress(extracted.projectAddress);
+                                        }
+                                        if (extracted.clientName) {
+                                          setNewPropClient(extracted.clientName);
+                                        }
+                                        if (extracted.currency) {
+                                          setNewPropCurrency(extracted.currency);
+                                          setNewPropCurrencySymbol(extracted.currencySymbol || '€');
+                                        }
+                                        if (extracted.totalSize && extracted.totalSize > 0) {
+                                          setNewPropTotalSize(extracted.totalSize.toString());
+                                        }
+                                        if (extracted.rooms && extracted.rooms.length > 0) {
+                                          setNewPropRooms(extracted.rooms);
+                                        }
+                                        if (extracted.detectedNotes && extracted.detectedNotes.length > 0) {
+                                          setNewPropNotes((prev) => {
+                                            const added = extracted.detectedNotes.join('. ');
+                                            return prev ? `${prev} | ${added}` : added;
+                                          });
+                                        }
+
+                                        setFloorplanAiSummary(
+                                          isPt
+                                            ? `✓ Planta processada: ${extracted.projectName || file.name} (${extracted.rooms.length} divisões identificadas, ${extracted.totalSize} ${extracted.sizeUnit}, Moeda: ${extracted.currency})`
+                                            : `✓ Blueprint processed: ${extracted.projectName || file.name} (${extracted.rooms.length} rooms mapped, ${extracted.totalSize} ${extracted.sizeUnit}, Currency: ${extracted.currency})`
+                                        );
+                                      })
+                                      .catch((err) => {
+                                        console.warn('Floorplan processing error:', err);
+                                      })
+                                      .finally(() => {
+                                        setIsScanningFloorplan(false);
+                                      });
                                   }
                                 }}
                                 className="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
                               />
                               <p className="text-2xs text-slate-400 mt-1">
                                 {isPt
-                                  ? 'Carregue planta arquitetónica (PNG, JPG, PDF) para otimização do plano de trabalhos.'
-                                  : 'Upload architectural floorplan (PNG, JPG, PDF) for spatial pacing and phasing.'}
+                                  ? 'Carregue planta arquitetónica (PDF ou imagem). O sistema extrairá automaticamente divisões, área, morada e especificações.'
+                                  : 'Upload architectural floorplan (PDF or image). The system will automatically extract rooms, area, address, and specs.'}
                               </p>
                             </div>
                           )}
+
+                          {/* Scanner Loading State */}
+                          {isScanningFloorplan && (
+                            <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700 animate-pulse">
+                              <Sparkles className="w-4 h-4 text-blue-600 animate-spin" />
+                              <span>
+                                {isPt
+                                  ? 'A processar planta arquitetónica e extrair divisões e especificações...'
+                                  : 'Processing architectural floorplan and extracting rooms, area, and specs...'}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Scanner Success Banner */}
+                          {floorplanAiSummary && (
+                            <div className="flex items-center justify-between gap-2 px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800">
+                              <div className="flex items-center gap-2">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <span className="font-medium">{floorplanAiSummary}</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setFloorplanAiSummary(null)}
+                                className="text-2xs text-emerald-600 hover:text-emerald-800"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Architectural Notes & Specs */}
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Notas Técnicas & Especificações da Planta' : 'Architectural Notes & Blueprint Specs'}
+                          </label>
+                          <textarea
+                            value={newPropNotes}
+                            onChange={(e) => setNewPropNotes(e.target.value)}
+                            placeholder={
+                              isPt
+                                ? 'Notas extraídas da planta, alvenaria estrutural, forro de gesso, climatização...'
+                                : 'Notes extracted from floorplan, structural system, ceiling, HVAC...'
+                            }
+                            rows={2}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                          />
                         </div>
 
                         {/* Room Management */}
