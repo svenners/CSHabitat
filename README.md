@@ -26,11 +26,17 @@ A cloud-ready multi-property renovation management web application replicating *
   - **146 Structured Tasks:** bilingual `taskName` (`en`/`pt`), bilingual `scope` (`en`/`pt`), contractor, budget, actual cost, drawing references, codes, external URLs, and attachments.
 - **Reactive Calculation Engine:** Total Proposed Budget, Total Actual Cost, % Budget Used, Cost Difference, Biggest Cost Area, and interactive Focus Area drilldown.
 
-### 5. UI & Bilingual Engine (`en` / `pt`)
-- Real-time language toggling via the header switch (`EN 🇬🇧` / `PT 🇵🇹`).
-- **Dashboard View:** Project details, spreadsheet navigation grid with `GO →` buttons, metric cards, overall summary table, and room/trade breakdown tabs.
-- **Schedule View:** Desktop high-density table and mobile swipeable cards with carousel navigation.
-- **Attachments Drawer:** Add supplier URLs, drag-and-drop quotes/receipts (PDFs/images up to 25MB) with upload progress and thumbnail galleries.
+### 5. Data Portability, Reporting & Charts
+- **1-Click CSV Export:** Export category or property-wide renovation schedules directly to spreadsheet CSV with RFC 4180 escaping and UTF-8 BOM for Microsoft Excel.
+- **Full Project Backup & Restore:** Export complete property projects to `.json` backup files and restore/import them on any workstation.
+- **Interactive Budget Analytics:** Responsive SVG Proposed vs. Actual comparison bars and Cost Distribution Donut charts.
+- **Printable Executive Summary:** `@media print` optimized layout for site meetings or saving clean one-page reports to PDF.
+
+### 6. Workflow, Security & Theming
+- **Bulk Task Operations:** Multi-select checkboxes to bulk-update status (Not Started, In Progress, Ordered, Delivered, Completed) or bulk delete.
+- **Cost Overrun & Savings Badges:** Real-time visual variance tags (`+€X / +Y% over` or `-€X saved`) and sorting by highest cost overrun.
+- **Hashed Security & Rate Limiting:** SHA-256 passkey verification, rate limiting lockout protection (5 failed attempts), and 15-minute session auto-lock.
+- **Dark Mode & Accessibility:** System-aware theme toggle with full Tailwind dark styling, and Escape key dismissal across all modals and drawers.
 
 ---
 
@@ -70,7 +76,7 @@ npm run dev
 ```
 Open [http://localhost:5173](http://localhost:5173).
 
-### Run Automated Unit Tests (14 tests)
+### Run Automated Unit Tests (33 tests in 6 suites)
 ```powershell
 npm test
 ```

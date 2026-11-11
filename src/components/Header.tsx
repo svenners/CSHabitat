@@ -11,7 +11,9 @@ import {
   Lock,
   Unlock,
   Shield,
-  ChevronDown
+  ChevronDown,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { Property } from '../types';
 
@@ -25,6 +27,8 @@ interface HeaderProps {
   onSelectProperty: (propertyId: string) => void;
   isAdminUnlocked: boolean;
   onOpenAdmin: () => void;
+  isDarkMode?: boolean;
+  onToggleDarkMode?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -37,6 +41,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectProperty,
   isAdminUnlocked,
   onOpenAdmin,
+  isDarkMode = false,
+  onToggleDarkMode,
 }) => {
   const { t, i18n } = useTranslation();
 
@@ -150,6 +156,22 @@ export const Header: React.FC<HeaderProps> = ({
                 </>
               )}
             </button>
+
+            {/* Dark Mode Toggle */}
+            {onToggleDarkMode && (
+              <button
+                onClick={onToggleDarkMode}
+                className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors shadow-2xs"
+                title={isDarkMode ? (isPt ? 'Modo Claro' : 'Light Mode') : (isPt ? 'Modo Escuro' : 'Dark Mode')}
+                aria-label="Toggle Dark Mode"
+              >
+                {isDarkMode ? (
+                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 text-slate-600" />
+                )}
+              </button>
+            )}
 
             {/* Language Switcher */}
             <button

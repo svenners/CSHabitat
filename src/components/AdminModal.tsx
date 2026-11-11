@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ShieldCheck,
@@ -21,7 +21,8 @@ import {
   AlertTriangle,
   FileText,
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  UploadCloud,
 } from 'lucide-react';
 import { Property, AdminSettings, Category, Room } from '../types';
 import { isPdfDocument } from './FloorplanViewer';
@@ -32,7 +33,10 @@ import {
   createNewProperty,
   saveProperty,
   deleteProperty,
+  fetchAllTasks,
 } from '../services/firebase';
+import { verifyAdminPin } from '../services/securityService';
+import { parseProjectBackup } from '../services/exportService';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -95,20 +99,70 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [companyName, setCompanyName] = useState(adminSettings.companyName);
   const [settingsSuccess, setSettingsSuccess] = useState<string | null>(null);
 
+  // Escape key listener to close modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  // Verify PIN submission
+  // Verify PIN submission with rate limiting and lockout protection
   const handleVerifyPin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
 
-    const isValid = await verifyAdminCode(inputCode);
-    if (isValid) {
+    const { success, rateLimit } = await verifyAdminPin(inputCode);
+    if (success) {
       onSetAdminUnlocked(true);
       setInputCode('');
     } else {
-      setAuthError(isPt ? 'Código incorreto. Tente novamente.' : 'Incorrect access code. Please try again.');
+      if (!rateLimit.allowed) {
+        setAuthError(
+          isPt
+            ? `Bloqueio de segurança temporário! Aguarde ${rateLimit.lockoutSecondsRemaining}s devido a tentativas incorretas.`
+            : `Too many failed attempts! Security lockout active for ${rateLimit.lockoutSecondsRemaining}s.`
+        );
+      } else {
+        setAuthError(
+          isPt
+            ? `Código incorreto. Restam ${rateLimit.remainingAttempts} tentativas antes do bloqueio.`
+            : `Incorrect access code. ${rateLimit.remainingAttempts} attempt(s) remaining before temporary lockout.`
+        );
+      }
     }
+  };
+
+  // Import Project JSON Backup Handler
+  const handleImportBackupFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const { property, tasks } = parseProjectBackup(text);
+      await saveProperty(property);
+      const allTasks = await fetchAllTasks();
+      const existingFiltered = allTasks.filter((t) => t.propertyId !== property.id);
+      const combined = [...existingFiltered, ...tasks];
+      localStorage.setItem('cshabitat_tasks_v2', JSON.stringify(combined));
+
+      const updatedProps = [...properties.filter((p) => p.id !== property.id), property];
+      onPropertiesUpdated(updatedProps);
+      onSelectProperty(property.id);
+      alert(
+        isPt
+          ? `Projeto "${property.projectName}" e suas tarefas foram importados com sucesso!`
+          : `Project "${property.projectName}" and its tasks imported successfully!`
+      );
+    } catch (err: any) {
+      alert(`Import error: ${err.message}`);
+    }
+    e.target.value = '';
   };
 
   // Lock Admin Mode
@@ -394,21 +448,37 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       </div>
 
                       {!showAddProperty && (
-                        <button
-                          onClick={() => {
-                            setEditingProperty(null);
-                            setNewPropName('');
-                            setNewPropAddress('');
-                            setNewPropClient('');
-                            setNewPropClientAddr('');
-                            setNewPropClientPhone('');
-                            setShowAddProperty(true);
-                          }}
-                          className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-xs flex items-center gap-1.5 transition-all"
-                        >
-                          <Plus className="w-4 h-4" />
-                          <span>{isPt ? 'Nova Propriedade' : 'Add Property'}</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <label
+                            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer border border-slate-200"
+                            title={isPt ? 'Importar arquivo de backup .json' : 'Import .json project backup file'}
+                          >
+                            <UploadCloud className="w-4 h-4 text-blue-600" />
+                            <span>{isPt ? 'Importar (JSON)' : 'Import (JSON)'}</span>
+                            <input
+                              type="file"
+                              accept=".json"
+                              onChange={handleImportBackupFile}
+                              className="hidden"
+                            />
+                          </label>
+
+                          <button
+                            onClick={() => {
+                              setEditingProperty(null);
+                              setNewPropName('');
+                              setNewPropAddress('');
+                              setNewPropClient('');
+                              setNewPropClientAddr('');
+                              setNewPropClientPhone('');
+                              setShowAddProperty(true);
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-xs flex items-center gap-1.5 transition-all"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>{isPt ? 'Nova Propriedade' : 'Add Property'}</span>
+                          </button>
+                        </div>
                       )}
                     </div>
 

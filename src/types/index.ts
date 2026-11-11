@@ -48,6 +48,9 @@ export interface Task {
   itemStatus?: string;
   externalUrls: string[];
   attachments: Attachment[];
+  startDate?: string;
+  targetDate?: string;
+  priority?: 'low' | 'medium' | 'high' | 'critical';
 }
 
 export type CategoryGroup = 'General' | 'FF&E and Furniture' | 'Finishes';

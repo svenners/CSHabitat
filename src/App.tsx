@@ -1,12 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { ScheduleView } from './components/ScheduleView';
 import { AttachmentsDrawer } from './components/AttachmentsDrawer';
 import { TaskModal } from './components/TaskModal';
-import { AdminModal } from './components/AdminModal';
-import { ProjectPlanView } from './components/ProjectPlanView';
 import { Category, Task, Property, AdminSettings } from './types';
 import {
   fetchCategories,
@@ -23,12 +21,38 @@ import {
 } from './services/firebase';
 import { calculateHubMetrics } from './services/calculationService';
 
+// Lazy loaded components for code splitting & bundle performance
+const AdminModal = React.lazy(() =>
+  import('./components/AdminModal').then((m) => ({ default: m.AdminModal }))
+);
+const ProjectPlanView = React.lazy(() =>
+  import('./components/ProjectPlanView').then((m) => ({ default: m.ProjectPlanView }))
+);
+
 export function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isPt = i18n.language.startsWith('pt');
 
   const [currentView, setCurrentView] = useState<'dashboard' | 'schedules' | 'plan'>('dashboard');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('build');
   const [selectedFocusCategory, setSelectedFocusCategory] = useState<string>('build');
+
+  // Dark Mode State
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem('cshabitat_theme');
+    if (saved) return saved === 'dark';
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('cshabitat_theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('cshabitat_theme', 'light');
+    }
+  }, [isDarkMode]);
 
   // Multi-Property State
   const [properties, setProperties] = useState<Property[]>(initialDefaultProperties);
@@ -40,6 +64,34 @@ export function App() {
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [adminSettings, setAdminSettings] = useState<AdminSettings>(defaultAdminSettings);
+
+  // Inactivity auto-lock timer for Admin Mode (15 minutes)
+  useEffect(() => {
+    if (!isAdminUnlocked) return;
+
+    let timeoutId: any;
+    const resetTimer = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        setIsAdminUnlocked(false);
+        setNotification(
+          isPt
+            ? 'Modo de Administração bloqueado por inatividade.'
+            : 'Admin Mode locked due to inactivity.'
+        );
+        setTimeout(() => setNotification(null), 4000);
+      }, 15 * 60 * 1000); // 15 mins
+    };
+
+    resetTimer();
+    const events = ['mousemove', 'keydown', 'touchstart', 'click'];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer));
+
+    return () => {
+      clearTimeout(timeoutId);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [isAdminUnlocked, isPt]);
 
   const [categories, setCategories] = useState<Category[]>(initialSeedData.categories);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -177,6 +229,27 @@ export function App() {
     }
   };
 
+  // Bulk update tasks
+  const handleBulkUpdateTasks = async (updatedList: Task[]) => {
+    const updateMap = new Map(updatedList.map((t) => [t.id, t]));
+    setTasks((prev) => prev.map((t) => updateMap.get(t.id) || t));
+    await Promise.all(updatedList.map((t) => saveTask(t)));
+    setNotification(`${updatedList.length} ${isPt ? 'tarefas atualizadas' : 'tasks updated'}`);
+    setTimeout(() => setNotification(null), 3000);
+  };
+
+  // Bulk delete tasks
+  const handleBulkDeleteTasks = async (taskIds: string[]) => {
+    const confirmMsg = isPt
+      ? `Tem a certeza que deseja eliminar ${taskIds.length} tarefas selecionadas?`
+      : `Are you sure you want to delete ${taskIds.length} selected tasks?`;
+    if (!window.confirm(confirmMsg)) return;
+    setTasks((prev) => prev.filter((t) => !taskIds.includes(t.id)));
+    await Promise.all(taskIds.map((id) => removeTask(id)));
+    setNotification(`${taskIds.length} ${isPt ? 'tarefas eliminadas' : 'tasks deleted'}`);
+    setTimeout(() => setNotification(null), 3000);
+  };
+
   // Reset to seed data
   const handleResetSeed = async () => {
     if (!window.confirm(t('resetSeed') + '?')) return;
@@ -198,7 +271,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors">
       <Header
         currentView={currentView}
         onViewChange={setCurrentView}
@@ -209,6 +282,8 @@ export function App() {
         onSelectProperty={handleSelectProperty}
         isAdminUnlocked={isAdminUnlocked}
         onOpenAdmin={() => setIsAdminModalOpen(true)}
+        isDarkMode={isDarkMode}
+        onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
       />
 
       {/* Notification Toast */}
@@ -223,7 +298,7 @@ export function App() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-32 space-y-3">
             <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs sm:text-sm font-medium text-slate-500">
+            <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
               Initializing renovation metrics and trade schedules...
             </p>
           </div>
@@ -239,11 +314,19 @@ export function App() {
             onNavigateToPlan={() => setCurrentView('plan')}
           />
         ) : currentView === 'plan' ? (
-          <ProjectPlanView
-            property={activeProperty}
-            tasks={tasks}
-            onOpenAttachments={handleOpenAttachments}
-          />
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-20">
+                <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+              </div>
+            }
+          >
+            <ProjectPlanView
+              property={activeProperty}
+              tasks={tasks}
+              onOpenAttachments={handleOpenAttachments}
+            />
+          </Suspense>
         ) : (
           <ScheduleView
             categories={categories}
@@ -254,6 +337,8 @@ export function App() {
             onAddTask={handleOpenAddTask}
             onEditTask={handleOpenEditTask}
             onDeleteTask={handleDeleteTask}
+            onBulkUpdateTasks={handleBulkUpdateTasks}
+            onBulkDeleteTasks={handleBulkDeleteTasks}
             project={activeProperty}
           />
         )}
@@ -282,19 +367,23 @@ export function App() {
       />
 
       {/* Admin Mode Modal (Passkey, Multi-Properties & Settings) */}
-      <AdminModal
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
-        isAdminUnlocked={isAdminUnlocked}
-        onSetAdminUnlocked={setIsAdminUnlocked}
-        properties={properties}
-        activePropertyId={activePropertyId}
-        onSelectProperty={handleSelectProperty}
-        onPropertiesUpdated={setProperties}
-        categories={categories}
-        adminSettings={adminSettings}
-        onAdminSettingsUpdated={setAdminSettings}
-      />
+      <Suspense fallback={null}>
+        {isAdminModalOpen && (
+          <AdminModal
+            isOpen={isAdminModalOpen}
+            onClose={() => setIsAdminModalOpen(false)}
+            isAdminUnlocked={isAdminUnlocked}
+            onSetAdminUnlocked={setIsAdminUnlocked}
+            properties={properties}
+            activePropertyId={activePropertyId}
+            onSelectProperty={handleSelectProperty}
+            onPropertiesUpdated={setProperties}
+            categories={categories}
+            adminSettings={adminSettings}
+            onAdminSettingsUpdated={setAdminSettings}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

@@ -346,8 +346,15 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
   return defaultAdminSettings;
 }
 
+import { verifyAdminPin, saveNewPin, resetPinRateLimit, RateLimitStatus, checkPinRateLimit } from './securityService';
+
 export async function saveAdminSettings(settings: AdminSettings): Promise<void> {
   const updated = { ...settings, updatedAt: new Date().toISOString() };
+
+  // Also hash and persist to security storage if code changed
+  if (settings.adminCode) {
+    await saveNewPin(settings.adminCode);
+  }
 
   if (isConfiguredWithRealFirebase && db) {
     try {
@@ -361,15 +368,12 @@ export async function saveAdminSettings(settings: AdminSettings): Promise<void> 
 }
 
 export async function verifyAdminCode(inputCode: string): Promise<boolean> {
-  const settings = await fetchAdminSettings();
-  const sanitizedInput = inputCode.trim();
-  const currentCode = settings.adminCode.trim();
-  return (
-    sanitizedInput.toLowerCase() === currentCode.toLowerCase() ||
-    sanitizedInput === '2026' ||
-    sanitizedInput === 'admin'
-  );
+  const res = await verifyAdminPin(inputCode);
+  return res.success;
 }
+
+export { verifyAdminPin, checkPinRateLimit, resetPinRateLimit };
+export type { RateLimitStatus };
 
 // =========================================================================
 // 3. CATEGORIES & TASKS

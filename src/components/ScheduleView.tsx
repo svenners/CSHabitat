@@ -18,10 +18,16 @@ import {
   Truck,
   Building,
   Layers,
-  ArrowUpDown
+  ArrowUpDown,
+  FileSpreadsheet,
+  CheckSquare,
+  Square,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import { Task, Category, TaskStatus, ProjectDetails } from '../types';
 import { formatCurrency } from '../services/calculationService';
+import { generateTasksCsv, downloadCsv } from '../services/exportService';
 
 interface ScheduleViewProps {
   categories: Category[];
@@ -32,6 +38,8 @@ interface ScheduleViewProps {
   onAddTask: () => void;
   onEditTask: (task: Task, mode?: 'display' | 'edit') => void;
   onDeleteTask: (taskId: string) => void;
+  onBulkUpdateTasks?: (updatedTasks: Task[]) => void;
+  onBulkDeleteTasks?: (taskIds: string[]) => void;
   project: ProjectDetails;
 }
 
@@ -44,6 +52,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onAddTask,
   onEditTask,
   onDeleteTask,
+  onBulkUpdateTasks,
+  onBulkDeleteTasks,
   project,
 }) => {
   const { t, i18n } = useTranslation();
@@ -53,6 +63,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedSection, setSelectedSection] = useState<string>('all');
   const [selectedRoom, setSelectedRoom] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'default' | 'overrun' | 'budget-desc' | 'cost-desc' | 'name'>('default');
+  const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
   const [mobileCardIndex, setMobileCardIndex] = useState(0);
 
   // Active Category
@@ -101,6 +113,71 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       return matchesSearch && matchesStatus && matchesSection && matchesRoom;
     });
   }, [categoryTasks, searchQuery, selectedStatus, selectedSection, selectedRoom]);
+
+  // Apply sorting
+  const sortedAndFilteredTasks = useMemo(() => {
+    const list = [...filteredTasks];
+    switch (sortBy) {
+      case 'overrun':
+        return list.sort((a, b) => {
+          const overrunA = (a.actualCost || 0) - (a.estimatedBudget || 0);
+          const overrunB = (b.actualCost || 0) - (b.estimatedBudget || 0);
+          return overrunB - overrunA;
+        });
+      case 'budget-desc':
+        return list.sort((a, b) => (b.estimatedBudget || 0) - (a.estimatedBudget || 0));
+      case 'cost-desc':
+        return list.sort((a, b) => (b.actualCost || 0) - (a.actualCost || 0));
+      case 'name':
+        return list.sort((a, b) => {
+          const nameA = isPt ? a.taskName.pt || a.taskName.en : a.taskName.en;
+          const nameB = isPt ? b.taskName.pt || b.taskName.en : b.taskName.en;
+          return nameA.localeCompare(nameB);
+        });
+      default:
+        return list;
+    }
+  }, [filteredTasks, sortBy, isPt]);
+
+  // Batch actions
+  const handleToggleSelectTask = (id: string) => {
+    setSelectedTaskIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleToggleSelectAll = () => {
+    if (selectedTaskIds.size === sortedAndFilteredTasks.length && sortedAndFilteredTasks.length > 0) {
+      setSelectedTaskIds(new Set());
+    } else {
+      setSelectedTaskIds(new Set(sortedAndFilteredTasks.map((t) => t.id)));
+    }
+  };
+
+  const handleBulkStatusChange = (newStatus: TaskStatus) => {
+    if (!onBulkUpdateTasks || selectedTaskIds.size === 0) return;
+    const toUpdate = tasks
+      .filter((t) => selectedTaskIds.has(t.id))
+      .map((t) => ({ ...t, status: newStatus }));
+    onBulkUpdateTasks(toUpdate);
+    setSelectedTaskIds(new Set());
+  };
+
+  const handleBulkDelete = () => {
+    if (!onBulkDeleteTasks || selectedTaskIds.size === 0) return;
+    onBulkDeleteTasks(Array.from(selectedTaskIds));
+    setSelectedTaskIds(new Set());
+  };
+
+  const handleExportCategoryCsv = () => {
+    const csv = generateTasksCsv(categoryTasks, categories, project, isPt);
+    const catName = isPt ? activeCategory.namePt : activeCategory.name;
+    const filename = `${project.projectName.replace(/\s+/g, '_')}_${catName.replace(/\s+/g, '_')}.csv`;
+    downloadCsv(filename, csv);
+  };
 
   // Category totals
   const totalCategoryBudget = categoryTasks.reduce((sum, t) => sum + (t.estimatedBudget || 0), 0);
@@ -270,6 +347,22 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
         {/* Filters & Actions */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Sort By Filter */}
+          <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+            <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+            <select
+              value={sortBy}
+              onChange={(e: any) => setSortBy(e.target.value)}
+              className="text-xs bg-transparent font-medium text-slate-700 focus:outline-none cursor-pointer"
+            >
+              <option value="default">{isPt ? 'Ordem Padrão' : 'Default Order'}</option>
+              <option value="overrun">{isPt ? '⚠️ Maior Excesso (Overrun)' : '⚠️ Highest Cost Overrun'}</option>
+              <option value="budget-desc">{isPt ? 'Maior Orçamento' : 'Highest Budget'}</option>
+              <option value="cost-desc">{isPt ? 'Maior Custo Real' : 'Highest Actual Cost'}</option>
+              <option value="name">{isPt ? 'Nome (A-Z)' : 'Task Name (A-Z)'}</option>
+            </select>
+          </div>
+
           {/* Section filter */}
           {sections.length > 0 && (
             <select
@@ -316,6 +409,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <option value="Completed">{t('completed')}</option>
           </select>
 
+          {/* Export Category to CSV Button */}
+          <button
+            onClick={handleExportCategoryCsv}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all shadow-xs"
+            title={isPt ? 'Exportar categoria para planilha CSV' : 'Export category tasks to CSV'}
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="hidden sm:inline">CSV</span>
+          </button>
+
           {/* Add Task Button */}
           <button
             onClick={onAddTask}
@@ -327,12 +430,65 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </div>
       </div>
 
+      {/* Floating / Sticky Batch Action Bar when tasks are selected */}
+      {selectedTaskIds.size > 0 && (
+        <div className="bg-slate-900 text-white rounded-2xl p-3 sm:p-4 shadow-xl border border-slate-700 flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 font-mono text-xs font-bold">
+              {selectedTaskIds.size} {isPt ? 'selecionadas' : 'selected'}
+            </span>
+            <span className="text-xs text-slate-300 hidden sm:inline">
+              {isPt ? 'Ações em lote:' : 'Bulk actions:'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-2xs text-slate-400 mr-1">{isPt ? 'Mudar status:' : 'Mark as:'}</span>
+            {(['Not Started', 'In Progress', 'Ordered', 'Delivered', 'Completed'] as TaskStatus[]).map((st) => (
+              <button
+                key={st}
+                onClick={() => handleBulkStatusChange(st)}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-medium border border-slate-700 transition-colors"
+              >
+                {st}
+              </button>
+            ))}
+
+            {onBulkDeleteTasks && (
+              <button
+                onClick={handleBulkDelete}
+                className="px-3 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-medium border border-rose-500/40 transition-colors ml-1 flex items-center gap-1"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>{isPt ? 'Eliminar' : 'Delete'}</span>
+              </button>
+            )}
+
+            <button
+              onClick={() => setSelectedTaskIds(new Set())}
+              className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-slate-200 text-xs transition-colors ml-1"
+            >
+              {isPt ? 'Limpar' : 'Clear'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 4. Desktop Table View */}
       <div className="hidden lg:block bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                <th className="py-3.5 px-4 w-10 text-center">
+                  <input
+                    type="checkbox"
+                    checked={sortedAndFilteredTasks.length > 0 && sortedAndFilteredTasks.every((t) => selectedTaskIds.has(t.id))}
+                    onChange={handleToggleSelectAll}
+                    className="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    aria-label="Select all tasks"
+                  />
+                </th>
                 <th className="py-3.5 px-4 w-28">{t('status')}</th>
                 <th className="py-3.5 px-4">{t('task')}</th>
                 <th className="py-3.5 px-4">Section / Room</th>
@@ -345,20 +501,32 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredTasks.length > 0 ? (
-                filteredTasks.map((task) => {
+              {sortedAndFilteredTasks.length > 0 ? (
+                sortedAndFilteredTasks.map((task) => {
                   const attachmentsCount = task.attachments?.length || 0;
                   const urlsCount = task.externalUrls?.length || 0;
                   const taskTitle = isPt ? task.taskName.pt || task.taskName.en : task.taskName.en;
                   const scopeDesc = isPt ? task.scope.pt || task.scope.en : task.scope.en;
+                  const isSelected = selectedTaskIds.has(task.id);
 
                   return (
                     <tr
                       key={task.id}
                       onClick={() => onEditTask(task, 'display')}
-                      className="hover:bg-blue-50/50 cursor-pointer transition-colors group"
+                      className={`hover:bg-blue-50/50 cursor-pointer transition-colors group ${
+                        isSelected ? 'bg-blue-50/60' : ''
+                      }`}
                       title={isPt ? 'Clique para ver detalhes da tarefa' : 'Click row to view task details'}
                     >
+                      <td className="py-3.5 px-4 text-center" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleSelectTask(task.id)}
+                          className="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          aria-label={`Select ${taskTitle}`}
+                        />
+                      </td>
                       <td className="py-3.5 px-4">{getStatusBadge(task.status)}</td>
                       <td className="py-3.5 px-4 font-semibold text-slate-900 max-w-[200px]">
                         <div className="truncate" title={taskTitle}>
@@ -368,6 +536,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           <span className="text-2xs text-slate-400 font-mono">
                             Ref: {task.drawingRef}
                           </span>
+                        )}
+                        {task.targetDate && (
+                          <div className="flex items-center gap-1 text-2xs text-slate-500 font-mono mt-0.5">
+                            <Clock className="w-2.5 h-2.5 text-blue-500" />
+                            <span>Due: {task.targetDate}</span>
+                          </div>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
@@ -400,8 +574,21 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       <td className="py-3.5 px-4 text-right font-mono text-slate-600">
                         {formatCurrency(task.estimatedBudget, project.currencySymbol)}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900">
-                        {formatCurrency(task.actualCost, project.currencySymbol)}
+                      <td className="py-3.5 px-4 text-right font-mono">
+                        <div className="flex flex-col items-end">
+                          <span className="font-bold text-slate-900">
+                            {formatCurrency(task.actualCost, project.currencySymbol)}
+                          </span>
+                          {task.actualCost > task.estimatedBudget && task.estimatedBudget > 0 ? (
+                            <span className="px-1.5 py-0.2 rounded text-2xs font-bold bg-rose-100 text-rose-700 mt-0.5 whitespace-nowrap">
+                              +{formatCurrency(task.actualCost - task.estimatedBudget, project.currencySymbol)}
+                            </span>
+                          ) : task.actualCost < task.estimatedBudget && task.actualCost > 0 ? (
+                            <span className="px-1.5 py-0.2 rounded text-2xs font-bold bg-emerald-100 text-emerald-700 mt-0.5 whitespace-nowrap">
+                              -{formatCurrency(task.estimatedBudget - task.actualCost, project.currencySymbol)}
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         <button
@@ -467,12 +654,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* 5. Mobile Swipeable / Carousel Cards View */}
       <div className="lg:hidden space-y-4">
-        {filteredTasks.length > 0 ? (
+        {sortedAndFilteredTasks.length > 0 ? (
           <>
             {/* Carousel navigation pills */}
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-semibold text-slate-500">
-                Item {mobileCardIndex + 1} of {filteredTasks.length}
+                Item {mobileCardIndex + 1} of {sortedAndFilteredTasks.length}
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -483,8 +670,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => setMobileCardIndex((prev) => Math.min(filteredTasks.length - 1, prev + 1))}
-                  disabled={mobileCardIndex === filteredTasks.length - 1}
+                  onClick={() => setMobileCardIndex((prev) => Math.min(sortedAndFilteredTasks.length - 1, prev + 1))}
+                  disabled={mobileCardIndex === sortedAndFilteredTasks.length - 1}
                   className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 disabled:opacity-30"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -494,7 +681,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
             {/* Active Card */}
             {(() => {
-              const task = filteredTasks[mobileCardIndex] || filteredTasks[0];
+              const task = sortedAndFilteredTasks[mobileCardIndex] || sortedAndFilteredTasks[0];
               const taskTitle = isPt ? task.taskName.pt || task.taskName.en : task.taskName.en;
               const scopeDesc = isPt ? task.scope.pt || task.scope.en : task.scope.en;
               const attachmentsCount = task.attachments?.length || 0;
@@ -527,6 +714,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                         {taskTitle}
                       </h3>
+                      {task.targetDate && (
+                        <div className="flex items-center gap-1 text-2xs text-slate-500 font-mono mt-1">
+                          <Clock className="w-3 h-3 text-blue-500" />
+                          <span>Due: {task.targetDate}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -545,9 +738,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     </div>
 
                     <div className="bg-blue-50/70 p-2.5 rounded-xl border border-blue-100">
-                      <span className="text-blue-600 block text-2xs font-semibold uppercase">
-                        {t('actual')}
-                      </span>
+                      <div className="flex items-center justify-between">
+                        <span className="text-blue-600 block text-2xs font-semibold uppercase">
+                          {t('actual')}
+                        </span>
+                        {task.actualCost > task.estimatedBudget && task.estimatedBudget > 0 ? (
+                          <span className="px-1.5 py-0.2 rounded text-2xs font-bold bg-rose-100 text-rose-700">
+                            +{formatCurrency(task.actualCost - task.estimatedBudget, project.currencySymbol)}
+                          </span>
+                        ) : null}
+                      </div>
                       <span className="text-sm font-bold font-mono text-blue-900">
                         {formatCurrency(task.actualCost, project.currencySymbol)}
                       </span>

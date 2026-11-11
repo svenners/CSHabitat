@@ -68,6 +68,19 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [productCode, setProductCode] = useState('');
   const [productBrand, setProductBrand] = useState('');
   const [finish, setFinish] = useState('');
+  const [targetDate, setTargetDate] = useState('');
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
+
+  // Escape key listener to close modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (taskToEdit) {
@@ -88,6 +101,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setProductCode(taskToEdit.productCode || '');
       setProductBrand(taskToEdit.productBrand || '');
       setFinish(taskToEdit.finish || '');
+      setTargetDate(taskToEdit.targetDate || '');
+      setPriority(taskToEdit.priority || 'medium');
       setIsEditMode(initialMode === 'edit');
     } else {
       setCategoryId(initialCategoryId);
@@ -107,6 +122,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setProductCode('');
       setProductBrand('');
       setFinish('');
+      setTargetDate('');
+      setPriority('medium');
       setIsEditMode(true);
     }
   }, [taskToEdit, initialCategoryId, isOpen, initialMode]);
@@ -146,6 +163,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       productCode: productCode.trim() || undefined,
       productBrand: productBrand.trim() || undefined,
       finish: finish.trim() || undefined,
+      targetDate: targetDate || undefined,
+      priority,
       externalUrls: taskToEdit?.externalUrls || [],
       attachments: taskToEdit?.attachments || [],
     };
@@ -598,6 +617,34 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     placeholder="e.g. 05-A-101"
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isPt ? 'Data Limite (Due Date)' : 'Target Due Date'}
+                  </label>
+                  <input
+                    type="date"
+                    value={targetDate}
+                    onChange={(e) => setTargetDate(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isPt ? 'Prioridade' : 'Priority'}
+                  </label>
+                  <select
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value as any)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="low">{isPt ? 'Baixa' : 'Low'}</option>
+                    <option value="medium">{isPt ? 'Média' : 'Medium'}</option>
+                    <option value="high">{isPt ? 'Alta' : 'High'}</option>
+                    <option value="critical">{isPt ? 'Crítica / Rota Crítica' : 'Critical Path'}</option>
+                  </select>
                 </div>
               </div>
 
