@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Category, Task, ProjectDetails, HubSummaryMetrics } from '../types';
 import { MetricCard } from './MetricCard';
+import { FloorplanViewer } from './FloorplanViewer';
 import { formatCurrency } from '../services/calculationService';
 
 interface DashboardViewProps {
@@ -605,58 +606,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={project.floorplanUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                  title={isPt ? 'Abrir imagem em nova aba' : 'Open image in new tab'}
-                >
-                  <Maximize2 className="w-4 h-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setIsFloorplanModalOpen(false)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                  title={isPt ? 'Fechar' : 'Close'}
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsFloorplanModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                title={isPt ? 'Fechar' : 'Close'}
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
-            {/* Blueprint Image Preview */}
-            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 flex items-center justify-center max-h-[65vh]">
-              <img
-                src={project.floorplanUrl}
-                alt={project.floorplanName || 'Architectural Floorplan'}
-                className="w-full h-full object-contain max-h-[63vh]"
-              />
-            </div>
-
-            {/* Room List in Property */}
-            {project.rooms && project.rooms.length > 0 && (
-              <div className="pt-2">
-                <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-                  {isPt ? 'Cômodos Mapeados no Imóvel' : 'Configured Rooms in Property'}
-                </h5>
-                <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto">
-                  {project.rooms.map((r) => (
-                    <span
-                      key={r.id}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-xs font-medium flex items-center gap-1.5"
-                    >
-                      <Home className="w-3.5 h-3.5 text-blue-600" />
-                      <span>{isPt ? r.namePt : r.name}</span>
-                      {r.areaM2 && (
-                        <strong className="text-slate-500 font-mono">({r.areaM2} m²)</strong>
-                      )}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* Robust Floorplan Viewer Supporting Both PDF Documents & High-Res Images */}
+            <FloorplanViewer
+              url={project.floorplanUrl}
+              name={project.floorplanName}
+              projectName={project.projectName}
+              totalSize={project.totalSize}
+              sizeUnit={project.sizeUnit}
+              rooms={project.rooms}
+              isPt={isPt}
+              maxHeight="max-h-[62vh]"
+            />
           </div>
         </div>
       )}

@@ -90,13 +90,41 @@ export const initialDefaultProperties: Property[] = [
     currencySymbol: '€',
     totalSize: 350,
     sizeUnit: 'm²',
-    floorplanUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200',
-    floorplanName: 'Villa_Bellatrix_Main_Floorplan_RevC.pdf',
+    floorplanUrl: '/floorplans/mirante_da_guanabara.png',
+    floorplanName: 'Villa_Bellatrix_Main_Floorplan_RevC.png',
     rooms: defaultRoomsVillaBellatrix,
     startDate: '2026-11-01',
     createdAt: '2026-10-01T08:00:00Z',
     isDefault: true,
     notes: 'Luxury residential villa gut-renovation and interior architecture.',
+  },
+  {
+    id: 'prop-mirante-guanabara',
+    projectName: 'Mirante da Guanabara - Apto Tipo',
+    projectAddress: 'Avenida Oscar Niemeyer, 2300 - Santo Cristo, Rio de Janeiro / RJ',
+    clientName: 'Construtora Cury / Família Oliveira',
+    clientAddress: 'Avenida Oscar Niemeyer, 2300 - Santo Cristo, Rio de Janeiro / RJ',
+    clientPhoneNumber: '+55 21 3850-2000',
+    currency: 'BRL',
+    currencySymbol: 'R$',
+    totalSize: 58,
+    sizeUnit: 'm²',
+    floorplanUrl: '/floorplans/mirante_da_guanabara.png',
+    floorplanName: 'Mirante_da_Guanabara_Planta_Tipo.pdf',
+    rooms: [
+      { id: 'rio-dorm-1', name: 'Master Bedroom (Dorm. 01)', namePt: 'Dormitório 01 (Suíte)', areaM2: 12, floor: 'Pavimento Tipo' },
+      { id: 'rio-dorm-2', name: 'Bedroom 2 (Dorm. 02)', namePt: 'Dormitório 02', areaM2: 10, floor: 'Pavimento Tipo' },
+      { id: 'rio-banho-1', name: 'Bathroom 1 (Banho 1)', namePt: 'Banheiro 01', areaM2: 4, floor: 'Pavimento Tipo' },
+      { id: 'rio-banho-2', name: 'Bathroom 2 (Banho 2)', namePt: 'Banheiro 02', areaM2: 4, floor: 'Pavimento Tipo' },
+      { id: 'rio-sala', name: 'Living & Dining Room', namePt: 'Sala de Estar / Jantar', areaM2: 15, floor: 'Pavimento Tipo' },
+      { id: 'rio-cozinha', name: 'Kitchen', namePt: 'Cozinha', areaM2: 8, floor: 'Pavimento Tipo' },
+      { id: 'rio-as', name: 'Service Area / Laundry (A.S.)', namePt: 'Área de Serviço (A.S.)', areaM2: 3, floor: 'Pavimento Tipo' },
+      { id: 'rio-varanda', name: 'Balcony (Varanda)', namePt: 'Varanda', areaM2: 5, floor: 'Pavimento Tipo' },
+    ],
+    startDate: '2026-11-15',
+    createdAt: '2026-11-01T09:00:00Z',
+    isDefault: false,
+    notes: 'Apartamento Tipo (2º ao 22º Pavimento) - Coluna 09. Forro de gesso e alvenaria estrutural.',
   },
   {
     id: 'prop-porto-duplex',
@@ -109,8 +137,8 @@ export const initialDefaultProperties: Property[] = [
     currencySymbol: '€',
     totalSize: 185,
     sizeUnit: 'm²',
-    floorplanUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200',
-    floorplanName: 'Ribeira_Duplex_Architectural_Layout.pdf',
+    floorplanUrl: '/floorplans/mirante_da_guanabara.png',
+    floorplanName: 'Ribeira_Duplex_Architectural_Layout.png',
     rooms: [
       { id: 'porto-r1', name: 'Open Living & Kitchen', namePt: 'Sala e Cozinha em Open Space', areaM2: 55, floor: 'Piso 1' },
       { id: 'porto-r2', name: 'Master Suite', namePt: 'Suíte Principal', areaM2: 28, floor: 'Piso 2' },
@@ -167,7 +195,31 @@ export async function fetchProperties(): Promise<Property[]> {
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        let modified = false;
+        // Merge missing default properties like Mirante da Guanabara
+        for (const defProp of initialDefaultProperties) {
+          const idx = parsed.findIndex((p: Property) => p.id === defProp.id);
+          if (idx === -1) {
+            parsed.push(defProp);
+            modified = true;
+          } else {
+            // Update floorplanUrl if it was pointing to an obsolete unsplash photo
+            if (
+              !parsed[idx].floorplanUrl ||
+              parsed[idx].floorplanUrl.includes('images.unsplash.com')
+            ) {
+              parsed[idx].floorplanUrl = defProp.floorplanUrl;
+              parsed[idx].floorplanName = defProp.floorplanName;
+              modified = true;
+            }
+          }
+        }
+        if (modified) {
+          localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(parsed));
+        }
+        return parsed;
+      }
     } catch {
       // ignore
     }

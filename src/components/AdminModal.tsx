@@ -18,9 +18,11 @@ import {
   MapPin,
   User,
   Phone,
-  AlertTriangle
+  AlertTriangle,
+  FileText
 } from 'lucide-react';
 import { Property, AdminSettings, Category, Room } from '../types';
+import { isPdfDocument } from './FloorplanViewer';
 import {
   verifyAdminCode,
   saveAdminSettings,
@@ -573,11 +575,20 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
                           {newPropFloorplanUrl ? (
                             <div className="relative rounded-xl overflow-hidden border border-slate-200 h-28 bg-slate-900/5 group flex items-center justify-center">
-                              <img
-                                src={newPropFloorplanUrl}
-                                alt="Property Floorplan"
-                                className="w-full h-full object-cover"
-                              />
+                              {isPdfDocument(newPropFloorplanUrl, newPropFloorplanName) ? (
+                                <div className="flex flex-col items-center justify-center text-slate-600 gap-1.5 p-3">
+                                  <FileText className="w-8 h-8 text-blue-600" />
+                                  <span className="text-2xs font-bold text-slate-700">
+                                    {isPt ? 'Documento PDF Anexado' : 'PDF Blueprint Attached'}
+                                  </span>
+                                </div>
+                              ) : (
+                                <img
+                                  src={newPropFloorplanUrl}
+                                  alt="Property Floorplan"
+                                  className="w-full h-full object-cover"
+                                />
+                              )}
                               <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-2xs backdrop-blur-xs font-mono truncate max-w-xs">
                                 {newPropFloorplanName || 'Floorplan_Uploaded'}
                               </div>

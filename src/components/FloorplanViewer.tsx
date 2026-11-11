@@ -1,0 +1,246 @@
+import React, { useState } from 'react';
+import {
+  ZoomIn,
+  ZoomOut,
+  RotateCw,
+  Maximize2,
+  ExternalLink,
+  Download,
+  FileText,
+  AlertCircle,
+  RefreshCw,
+  Home
+} from 'lucide-react';
+import { Room } from '../types';
+
+interface FloorplanViewerProps {
+  url: string;
+  name?: string;
+  projectName?: string;
+  totalSize?: number;
+  sizeUnit?: string;
+  rooms?: Room[];
+  isPt?: boolean;
+  className?: string;
+  maxHeight?: string;
+  showRoomsList?: boolean;
+}
+
+export const isPdfDocument = (url?: string, name?: string): boolean => {
+  if (!url) return false;
+  const lowerUrl = url.toLowerCase();
+  const lowerName = (name || '').toLowerCase();
+  return (
+    lowerUrl.startsWith('data:application/pdf') ||
+    lowerUrl.endsWith('.pdf') ||
+    lowerUrl.includes('.pdf?') ||
+    lowerName.endsWith('.pdf')
+  );
+};
+
+export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
+  url,
+  name,
+  projectName,
+  totalSize,
+  sizeUnit = 'm²',
+  rooms = [],
+  isPt = false,
+  className = '',
+  maxHeight = 'max-h-[65vh]',
+  showRoomsList = true,
+}) => {
+  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [rotation, setRotation] = useState<number>(0);
+  const [imageError, setImageError] = useState<boolean>(false);
+
+  const isPdf = isPdfDocument(url, name);
+
+  const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 3));
+  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
+  const handleResetZoom = () => {
+    setZoomLevel(1);
+    setRotation(0);
+  };
+  const handleRotate = () => setRotation((prev) => (prev + 90) % 360);
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      {/* Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700/80">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono text-2xs uppercase tracking-wider font-semibold">
+            {isPdf ? 'PDF Blueprint' : 'Architectural Image'}
+          </span>
+          <span className="truncate max-w-[200px] sm:max-w-xs text-slate-300 font-medium text-2xs sm:text-xs">
+            {name || (isPdf ? 'Blueprint.pdf' : 'Floorplan_View')}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 ml-auto">
+          {!isPdf && (
+            <>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors"
+                title={isPt ? 'Aumentar Zoom' : 'Zoom In'}
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors"
+                title={isPt ? 'Diminuir Zoom' : 'Zoom Out'}
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRotate}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors"
+                title={isPt ? 'Girar 90°' : 'Rotate 90°'}
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleResetZoom}
+                className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-2xs font-mono transition-colors"
+              >
+                {Math.round(zoomLevel * 100)}%
+              </button>
+            </>
+          )}
+
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-2xs transition-all shadow-xs"
+            title={isPt ? 'Abrir em nova aba' : 'Open in new tab'}
+          >
+            <ExternalLink className="w-3 h-3" />
+            <span>{isPt ? 'Nova Aba' : 'Full Tab'}</span>
+          </a>
+
+          <a
+            href={url}
+            download={name || 'Floorplan'}
+            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors"
+            title={isPt ? 'Baixar Arquivo' : 'Download File'}
+          >
+            <Download className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+
+      {/* Blueprint Canvas / PDF Container */}
+      <div
+        className={`relative rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 flex items-center justify-center min-h-[380px] sm:min-h-[460px] ${maxHeight}`}
+      >
+        {isPdf ? (
+          /* Robust PDF Rendering: Native object with iframe fallback */
+          <div className="w-full h-full min-h-[460px] flex flex-col items-center justify-center bg-slate-900">
+            <object
+              data={`${url}#toolbar=1&navpanes=0`}
+              type="application/pdf"
+              className="w-full h-full min-h-[460px] border-0 rounded-2xl"
+            >
+              <iframe
+                src={`${url}#toolbar=1&navpanes=0`}
+                className="w-full h-full min-h-[460px] border-0 rounded-2xl"
+                title={name || 'Architectural Floorplan PDF'}
+              >
+                <div className="p-8 text-center text-slate-300 space-y-3">
+                  <FileText className="w-12 h-12 text-blue-400 mx-auto" />
+                  <p className="text-sm font-semibold">
+                    {isPt
+                      ? 'Este navegador não suporta a visualização direta de PDFs embutidos.'
+                      : 'Your browser does not support embedded PDF preview.'}
+                  </p>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>{isPt ? 'Abrir PDF em Nova Aba' : 'Open PDF in New Window'}</span>
+                  </a>
+                </div>
+              </iframe>
+            </object>
+          </div>
+        ) : imageError ? (
+          /* Error State Fallback */
+          <div className="p-8 text-center text-slate-400 space-y-3">
+            <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
+            <p className="text-xs sm:text-sm font-medium">
+              {isPt
+                ? 'Não foi possível carregar a imagem da planta.'
+                : 'Unable to render the floorplan image.'}
+            </p>
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setImageError(false)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>{isPt ? 'Tentar Novamente' : 'Retry'}</span>
+              </button>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>{isPt ? 'Abrir Link Direto' : 'Open Direct Link'}</span>
+              </a>
+            </div>
+          </div>
+        ) : (
+          /* High-Res Image View with Smooth Pan & Zoom */
+          <div className="w-full h-full overflow-auto flex items-center justify-center p-2 scrollbar-thin">
+            <img
+              src={url}
+              alt={name || projectName || 'Architectural Floorplan'}
+              onError={() => setImageError(true)}
+              style={{
+                transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
+                transition: 'transform 0.15s ease-out',
+                maxHeight: zoomLevel <= 1 ? '100%' : 'none',
+                maxWidth: zoomLevel <= 1 ? '100%' : 'none',
+              }}
+              className="object-contain cursor-grab active:cursor-grabbing select-none"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Room Badges List */}
+      {showRoomsList && rooms && rooms.length > 0 && (
+        <div className="pt-1">
+          <h5 className="text-2xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+            {isPt ? 'Cômodos Mapeados no Imóvel' : 'Configured Rooms in Property'} ({rooms.length})
+          </h5>
+          <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin">
+            {rooms.map((r) => (
+              <span
+                key={r.id}
+                className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-2xs font-medium flex items-center gap-1"
+              >
+                <Home className="w-3 h-3 text-blue-600" />
+                <span>{isPt ? r.namePt : r.name}</span>
+                {r.areaM2 && <strong className="text-slate-500 font-mono">({r.areaM2} m²)</strong>}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
