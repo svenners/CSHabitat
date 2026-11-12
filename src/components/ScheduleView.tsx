@@ -28,6 +28,7 @@ import {
 import { Task, Category, TaskStatus, ProjectDetails } from '../types';
 import { formatCurrency } from '../services/calculationService';
 import { generateTasksCsv, downloadCsv } from '../services/exportService';
+import { SupplierModal } from './SupplierModal';
 
 interface ScheduleViewProps {
   categories: Category[];
@@ -66,6 +67,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [sortBy, setSortBy] = useState<'default' | 'overrun' | 'budget-desc' | 'cost-desc' | 'name'>('default');
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
   const [mobileCardIndex, setMobileCardIndex] = useState(0);
+  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
 
   // Active Category
   const activeCategory = categories.find((c) => c.id === selectedCategoryId) || categories[0];
@@ -417,6 +419,17 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
             <span className="hidden sm:inline">CSV</span>
+          </button>
+
+          {/* Manage Suppliers Button */}
+          <button
+            type="button"
+            onClick={() => setIsSupplierModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all shadow-xs"
+            title={isPt ? 'Gerir fornecedores' : 'Manage suppliers'}
+          >
+            <Truck className="w-3.5 h-3.5 text-blue-600" />
+            <span className="hidden sm:inline">{t('suppliers')}</span>
           </button>
 
           {/* Add Task Button */}
@@ -824,6 +837,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Configurable Supplier Management Modal */}
+      <SupplierModal
+        isOpen={isSupplierModalOpen}
+        onClose={() => setIsSupplierModalOpen(false)}
+        tasks={tasks}
+      />
     </div>
   );
 };

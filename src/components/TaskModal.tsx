@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   X,
@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { Task, Category, TaskStatus, Room } from '../types';
 import { formatCurrency } from '../services/calculationService';
+import { SupplierModal } from './SupplierModal';
+import { getSuppliers } from '../services/supplierService';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -31,6 +33,7 @@ interface TaskModalProps {
   initialMode?: 'display' | 'edit';
   currencySymbol?: string;
   onOpenAttachments?: (task: Task) => void;
+  tasks?: Task[];
 }
 
 export const TaskModal: React.FC<TaskModalProps> = ({
@@ -44,6 +47,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   initialMode = 'display',
   currencySymbol = '€',
   onOpenAttachments,
+  tasks = [],
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
@@ -70,6 +74,33 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [finish, setFinish] = useState('');
   const [targetDate, setTargetDate] = useState('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
+  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
+  const [suppliersList, setSuppliersList] = useState<string[]>(() => getSuppliers(tasks));
+
+  useEffect(() => {
+    if (isOpen) {
+      setSuppliersList(getSuppliers(tasks));
+    }
+  }, [isOpen, tasks]);
+
+  useEffect(() => {
+    const handleUpdate = (e: any) => {
+      if (e.detail && Array.isArray(e.detail)) {
+        setSuppliersList(e.detail);
+      }
+    };
+    window.addEventListener('cshabitat_suppliers_updated', handleUpdate);
+    return () => window.removeEventListener('cshabitat_suppliers_updated', handleUpdate);
+  }, []);
+
+  const activeSuppliers = useMemo(() => {
+    const list = [...suppliersList];
+    if (contractorName && !list.includes(contractorName)) {
+      list.push(contractorName);
+      list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    }
+    return list;
+  }, [suppliersList, contractorName]);
 
   // Escape key listener to close modal
   useEffect(() => {
@@ -153,7 +184,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         en: scopeEn.trim(),
         pt: scopePt.trim() || scopeEn.trim(),
       },
-      contractorName: contractorName.trim() || 'Contractor',
+      contractorName: contractorName.trim() || (isPt ? 'Fornecedor' : 'Supplier'),
       estimatedBudget: estBudgetNum,
       actualCost: actCostNum,
       quantity: qtyNum,
@@ -577,16 +608,40 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {t('contractor')}
-                  </label>
-                  <input
-                    type="text"
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {t('contractor')}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setIsSupplierModalOpen(true)}
+                      className="text-2xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+                      title={isPt ? 'Gerir lista de fornecedores' : 'Manage suppliers list'}
+                    >
+                      ⚙️ {isPt ? 'Gerir' : 'Manage'}
+                    </button>
+                  </div>
+                  <select
                     value={contractorName}
-                    onChange={(e) => setContractorName(e.target.value)}
-                    placeholder="Contractor / Supplier"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
-                  />
+                    onChange={(e) => {
+                      if (e.target.value === '__MANAGE__') {
+                        setIsSupplierModalOpen(true);
+                      } else {
+                        setContractorName(e.target.value);
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
+                  >
+                    <option value="">{isPt ? '-- Selecionar Fornecedor --' : '-- Select Supplier --'}</option>
+                    {activeSuppliers.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                    <option value="__MANAGE__" className="font-semibold text-blue-600">
+                      {isPt ? '⚙️ + Gerir / Adicionar Fornecedores...' : '⚙️ + Manage / Add Suppliers...'}
+                    </option>
+                  </select>
                 </div>
 
                 <div>
@@ -777,6 +832,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           )}
         </div>
       </div>
+
+      {/* Configurable Supplier Management Modal */}
+      <SupplierModal
+        isOpen={isSupplierModalOpen}
+        onClose={() => setIsSupplierModalOpen(false)}
+        tasks={tasks}
+        onSelectSupplier={(selected) => setContractorName(selected)}
+        selectedSupplier={contractorName}
+      />
     </div>
   );
 };

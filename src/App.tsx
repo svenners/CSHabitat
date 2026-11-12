@@ -441,6 +441,7 @@ export function App() {
         initialMode={taskModalMode}
         currencySymbol={activeProperty ? activeProperty.currencySymbol : '€'}
         onOpenAttachments={handleOpenAttachments}
+        tasks={tasks}
       />
 
       {/* Admin Mode Modal (Passkey, Multi-Properties & Settings) */}
