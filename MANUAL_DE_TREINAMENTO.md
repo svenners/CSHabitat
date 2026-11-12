@@ -54,7 +54,7 @@ O painel central fornece uma radiografia completa da saúde financeira e da dist
 ### 3.2. Matriz de Navegação da Folha de Cálculo
 Replica a estrutura em 3 colunas presente no ficheiro original:
 1. **Geral (General):** *Construção (Build)*, *Ferragens (Hardware)*, *Iluminação (Lighting)*.
-2. **FF&E e Mobiliário:** *Banheiro FF&E*, *Cozinha FF&E*, *Mobiliário Estar*, *Mobiliário Quartos*.
+2. **Móveis, Utensílios e Equipamentos:** *Banheiro FF&E*, *Cozinha FF&E*, *Mobiliário Estar*, *Mobiliário Quartos*.
 3. **Acabamentos (Finishes):** *Acabamentos Banheiro*, *Acabamentos Cozinha*, *Acabamentos Estar*, *Acabamentos Quartos*.
 
 > Clique em qualquer botão **`IR →`** para navegar diretamente para o mapa de trabalhos dessa especialidade com os filtros já ativados.

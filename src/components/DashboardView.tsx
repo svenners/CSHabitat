@@ -221,7 +221,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* FF&E and Furniture */}
           <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 space-y-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider pb-1 border-b border-slate-200">
-              {isPt ? 'FF&E e Mobiliário' : 'FF&E & Furniture'}
+              {isPt ? 'Móveis, Utensílios e Equipamentos' : 'FF&E & Furniture'}
             </h3>
             {categories.filter(c => c.group === 'FF&E and Furniture').map(cat => (
               <div key={cat.id} className="flex items-center justify-between py-1">
