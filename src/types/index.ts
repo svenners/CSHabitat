@@ -9,6 +9,29 @@ export interface Attachment {
   uploadedAt: string;
 }
 
+export type FinancialDocumentType = 'invoice' | 'receipt' | 'quote';
+export type FinancialDocumentStatus = 'paid' | 'pending' | 'overdue' | 'cancelled';
+
+export interface FinancialDocument {
+  id: string;
+  propertyId: string;
+  taskId?: string;
+  type: FinancialDocumentType;
+  documentNumber: string;
+  supplier: string;
+  amount: number;
+  currency?: string;
+  currencySymbol?: string;
+  issueDate: string;
+  dueDate?: string;
+  status: FinancialDocumentStatus;
+  notes?: string;
+  fileUrl?: string;
+  fileName?: string;
+  fileSize?: string;
+  createdAt: string;
+}
+
 export type TaskStatus = 'Not Started' | 'In Progress' | 'Ordered' | 'Delivered' | 'Completed';
 
 export interface BilingualText {

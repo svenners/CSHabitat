@@ -15,7 +15,8 @@ import {
   ArrowRight,
   TrendingDown,
   TrendingUp,
-  FileText
+  FileText,
+  Receipt,
 } from 'lucide-react';
 import { Task, Category, TaskStatus, Room } from '../types';
 import { formatCurrency } from '../services/calculationService';
@@ -33,6 +34,7 @@ interface TaskModalProps {
   initialMode?: 'display' | 'edit';
   currencySymbol?: string;
   onOpenAttachments?: (task: Task) => void;
+  onOpenInvoices?: (taskId?: string) => void;
   tasks?: Task[];
 }
 
@@ -47,6 +49,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   initialMode = 'display',
   currencySymbol = '€',
   onOpenAttachments,
+  onOpenInvoices,
   tasks = [],
 }) => {
   const { t, i18n } = useTranslation();
@@ -451,19 +454,37 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   </div>
                 </div>
 
-                {onOpenAttachments && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenAttachments(taskToEdit);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-blue-600 text-xs font-semibold shadow-2xs transition-colors"
-                  >
-                    <span>{isPt ? 'Ver Anexos' : 'Open Drawer'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {onOpenInvoices && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenInvoices(taskToEdit.id);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-blue-700 text-xs font-semibold shadow-2xs transition-colors"
+                      title={isPt ? 'Gerir faturas e recibos desta tarefa' : 'Manage invoices and receipts for this task'}
+                    >
+                      <Receipt className="w-3.5 h-3.5 text-blue-600" />
+                      <span className="hidden sm:inline">{isPt ? 'Faturas & Recibos' : 'Invoices & Receipts'}</span>
+                      <span className="sm:hidden">{isPt ? 'Faturas' : 'Invoices'}</span>
+                    </button>
+                  )}
+
+                  {onOpenAttachments && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenAttachments(taskToEdit);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-blue-600 text-xs font-semibold shadow-2xs transition-colors"
+                    >
+                      <span>{isPt ? 'Ver Anexos' : 'Open Drawer'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Display Mode Footer Buttons */}

@@ -16,12 +16,13 @@ import {
   Moon,
   Sliders,
   Settings,
+  Receipt,
 } from 'lucide-react';
 import { Property } from '../types';
 
 interface HeaderProps {
-  currentView: 'dashboard' | 'schedules' | 'plan';
-  onViewChange: (view: 'dashboard' | 'schedules' | 'plan') => void;
+  currentView: 'dashboard' | 'schedules' | 'plan' | 'invoices';
+  onViewChange: (view: 'dashboard' | 'schedules' | 'plan' | 'invoices') => void;
   onResetSeed: () => void;
   isResetting?: boolean;
   properties: Property[];
@@ -145,6 +146,18 @@ export const Header: React.FC<HeaderProps> = ({
               <Calendar className="w-4 h-4" />
               <span className="hidden sm:inline">{isPt ? 'Cronograma' : 'Project Plan'}</span>
               <span className="sm:hidden">Plan</span>
+            </button>
+            <button
+              onClick={() => onViewChange('invoices')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                currentView === 'invoices'
+                  ? 'bg-white text-blue-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Receipt className="w-4 h-4" />
+              <span className="hidden sm:inline">{isPt ? 'Recibos & Faturas' : 'Invoices & Receipts'}</span>
+              <span className="sm:hidden">{isPt ? 'Recibos' : 'Invoices'}</span>
             </button>
           </nav>
 

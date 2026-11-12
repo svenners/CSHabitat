@@ -5,7 +5,7 @@ import { DashboardView } from './components/DashboardView';
 import { ScheduleView } from './components/ScheduleView';
 import { AttachmentsDrawer } from './components/AttachmentsDrawer';
 import { TaskModal } from './components/TaskModal';
-import { Category, Task, Property, AdminSettings } from './types';
+import { Category, Task, Property, AdminSettings, FinancialDocument } from './types';
 import {
   fetchCategories,
   fetchTasks,
@@ -21,6 +21,11 @@ import {
   fetchAdminSettings,
   defaultAdminSettings,
 } from './services/firebase';
+import {
+  fetchFinancialDocuments,
+  saveFinancialDocument,
+  deleteFinancialDocument,
+} from './services/invoiceService';
 import { calculateHubMetrics } from './services/calculationService';
 import { Building2, Plus, RotateCcw } from 'lucide-react';
 
@@ -31,12 +36,16 @@ const AdminModal = React.lazy(() =>
 const ProjectPlanView = React.lazy(() =>
   import('./components/ProjectPlanView').then((m) => ({ default: m.ProjectPlanView }))
 );
+const InvoicesView = React.lazy(() =>
+  import('./components/InvoicesView').then((m) => ({ default: m.InvoicesView }))
+);
 
 export function App() {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
 
-  const [currentView, setCurrentView] = useState<'dashboard' | 'schedules' | 'plan'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'schedules' | 'plan' | 'invoices'>('dashboard');
+  const [financialDocuments, setFinancialDocuments] = useState<FinancialDocument[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('build');
   const [selectedFocusCategory, setSelectedFocusCategory] = useState<string>('build');
 
@@ -115,15 +124,17 @@ export function App() {
     async function initApp() {
       setIsLoading(true);
       try {
-        const [loadedProps, loadedSettings, loadedCats] = await Promise.all([
+        const [loadedProps, loadedSettings, loadedCats, loadedDocs] = await Promise.all([
           fetchProperties(),
           fetchAdminSettings(),
           fetchCategories(),
+          fetchFinancialDocuments(),
         ]);
 
         setProperties(loadedProps);
         setAdminSettings(loadedSettings);
         setCategories(loadedCats);
+        setFinancialDocuments(loadedDocs);
 
         // If properties exist, ensure active property is set and load its tasks
         if (loadedProps.length > 0) {
@@ -310,6 +321,38 @@ export function App() {
     }
   };
 
+  // Save or update financial document (invoice or receipt)
+  const handleSaveFinancialDocument = async (doc: FinancialDocument) => {
+    try {
+      await saveFinancialDocument(doc);
+      setFinancialDocuments((prev) => {
+        const idx = prev.findIndex((d) => d.id === doc.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = doc;
+          return next;
+        }
+        return [doc, ...prev];
+      });
+      setNotification(isPt ? 'Documento guardado com sucesso.' : 'Document saved successfully.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to save financial document:', err);
+    }
+  };
+
+  // Delete financial document
+  const handleDeleteFinancialDocument = async (docId: string) => {
+    try {
+      await deleteFinancialDocument(docId);
+      setFinancialDocuments((prev) => prev.filter((d) => d.id !== docId));
+      setNotification(isPt ? 'Documento removido com sucesso.' : 'Document deleted successfully.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to delete financial document:', err);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors">
       <Header
@@ -404,6 +447,29 @@ export function App() {
               onOpenAttachments={handleOpenAttachments}
             />
           </Suspense>
+        ) : currentView === 'invoices' ? (
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-20">
+                <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+              </div>
+            }
+          >
+            <InvoicesView
+              documents={financialDocuments}
+              properties={properties}
+              activeProperty={activeProperty}
+              tasks={tasks}
+              categories={categories}
+              onSaveDocument={handleSaveFinancialDocument}
+              onDeleteDocument={handleDeleteFinancialDocument}
+              onOpenTaskDetails={(task) => {
+                setModalTask(task);
+                setTaskModalMode('display');
+                setIsModalOpen(true);
+              }}
+            />
+          </Suspense>
         ) : (
           <ScheduleView
             categories={categories}
@@ -441,6 +507,7 @@ export function App() {
         initialMode={taskModalMode}
         currencySymbol={activeProperty ? activeProperty.currencySymbol : '€'}
         onOpenAttachments={handleOpenAttachments}
+        onOpenInvoices={() => setCurrentView('invoices')}
         tasks={tasks}
       />
 
