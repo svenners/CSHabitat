@@ -106,10 +106,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Property Specs Pill: Size, Rooms, Floorplan */}
             <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
               <span className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 border border-white/15">
-                Area: <strong className="text-white font-mono">{project.totalSize || 350} {project.sizeUnit || 'm²'}</strong>
+                {isPt ? 'Área: ' : 'Area: '}<strong className="text-white font-mono">{project.totalSize || 350} {project.sizeUnit || 'm²'}</strong>
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 border border-white/15">
-                Rooms: <strong className="text-white font-mono">{project.rooms?.length || 12}</strong>
+                {isPt ? 'Divisões: ' : 'Rooms: '}<strong className="text-white font-mono">{project.rooms?.length || 12}</strong>
               </span>
               {project.floorplanUrl && (
                 <button
@@ -192,7 +192,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </h2>
           </div>
           <span className="text-xs text-slate-400">
-            Click 'GO' to jump directly to any trade schedule
+            {isPt ? "Clique em 'IR' para aceder ao cronograma da especialidade" : "Click 'GO' to jump directly to any trade schedule"}
           </span>
         </div>
 
@@ -200,7 +200,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* General column */}
           <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 space-y-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider pb-1 border-b border-slate-200">
-              General
+              {isPt ? 'Geral' : 'General'}
             </h3>
             {categories.filter(c => c.group === 'General').map(cat => (
               <div key={cat.id} className="flex items-center justify-between py-1">
@@ -221,7 +221,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* FF&E and Furniture */}
           <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 space-y-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider pb-1 border-b border-slate-200">
-              FF&E & Furniture
+              {isPt ? 'FF&E e Mobiliário' : 'FF&E & Furniture'}
             </h3>
             {categories.filter(c => c.group === 'FF&E and Furniture').map(cat => (
               <div key={cat.id} className="flex items-center justify-between py-1">
@@ -242,7 +242,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Finishes */}
           <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 space-y-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider pb-1 border-b border-slate-200">
-              Finishes
+              {isPt ? 'Acabamentos' : 'Finishes'}
             </h3>
             {categories.filter(c => c.group === 'Finishes').map(cat => (
               <div key={cat.id} className="flex items-center justify-between py-1">
@@ -279,19 +279,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <MetricCard
             title={t('totalBudgetCost')}
             value={formatCurrency(metrics.totalProposedBudget, project.currencySymbol)}
-            subtitle="Combined scope allocations"
+            subtitle={isPt ? "Dotações de âmbito combinadas" : "Combined scope allocations"}
             icon={Wallet}
-            badge={{ text: 'Baseline', variant: 'neutral' }}
+            badge={{ text: isPt ? 'Referência' : 'Baseline', variant: 'neutral' }}
           />
 
           {/* Card 2: Total Actual Cost */}
           <MetricCard
             title={t('totalActualCost')}
             value={formatCurrency(metrics.totalActualCost, project.currencySymbol)}
-            subtitle="Invoiced & committed costs"
+            subtitle={isPt ? "Custos faturados e comprometidos" : "Invoiced & committed costs"}
             icon={DollarSign}
             badge={{
-              text: `${metrics.percentUsed.toFixed(1)}% of budget`,
+              text: `${metrics.percentUsed.toFixed(1)}% ${isPt ? 'do orçamento' : 'of budget'}`,
               variant: metrics.percentUsed > 100 ? 'danger' : 'info',
             }}
           />
@@ -300,7 +300,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <MetricCard
             title={t('costDifference')}
             value={formatCurrency(Math.abs(metrics.costDifference), project.currencySymbol)}
-            subtitle={metrics.isUnderBudget ? 'Remaining surplus' : 'Cost overrun'}
+            subtitle={metrics.isUnderBudget ? (isPt ? 'Excedente restante' : 'Remaining surplus') : (isPt ? 'Excesso de custo' : 'Cost overrun')}
             icon={metrics.isUnderBudget ? TrendingDown : TrendingUp}
             badge={{
               text: metrics.isUnderBudget ? `▼ ${t('underBudget')}` : `▲ ${t('overBudget')}`,
@@ -314,7 +314,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             value={isPt ? metrics.biggestCostArea.namePt : metrics.biggestCostArea.name}
             subtitle={formatCurrency(metrics.biggestCostArea.cost, project.currencySymbol)}
             icon={PieChart}
-            badge={{ text: 'Highest spend', variant: 'warning' }}
+            badge={{ text: isPt ? 'Maior gasto' : 'Highest spend', variant: 'warning' }}
           />
 
           {/* Card 5: Focus Area Cost (Interactive Hub Formula) */}
@@ -368,23 +368,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {t('overallSummary')}
             </h2>
             <p className="text-xs text-slate-500">
-              Category by category comparison of proposed budgets against actual costs
+              {isPt
+                ? "Comparação categoria a categoria dos orçamentos previstos com os custos reais"
+                : "Category by category comparison of proposed budgets against actual costs"}
             </p>
           </div>
 
           {/* Category Filter Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            {['all', 'General', 'FF&E', 'Finishes'].map((chip) => (
+            {[
+              { id: 'all', label: t('allCategories') },
+              { id: 'General', label: isPt ? 'Geral' : 'General' },
+              { id: 'FF&E', label: 'FF&E' },
+              { id: 'Finishes', label: isPt ? 'Acabamentos' : 'Finishes' }
+            ].map((chip) => (
               <button
-                key={chip}
-                onClick={() => setActiveFilterChip(chip)}
+                key={chip.id}
+                onClick={() => setActiveFilterChip(chip.id)}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
-                  activeFilterChip === chip
+                  activeFilterChip === chip.id
                     ? 'bg-blue-600 text-white shadow-2xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                {chip === 'all' ? t('allCategories') : chip}
+                {chip.label}
               </button>
             ))}
           </div>
@@ -394,12 +401,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
-                <th className="py-3 px-4 sm:px-6">Category</th>
+                <th className="py-3 px-4 sm:px-6">{isPt ? 'Categoria' : 'Category'}</th>
                 <th className="py-3 px-4 text-right">{t('proposedBudget')}</th>
                 <th className="py-3 px-4 text-right">{t('totalActualCost')}</th>
                 <th className="py-3 px-4 text-center">{t('budgetUsed')}</th>
                 <th className="py-3 px-4 text-right">{t('remainingBudget')}</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">{isPt ? 'Ações' : 'Actions'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -468,7 +475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </tbody>
             <tfoot>
               <tr className="bg-slate-100/80 font-bold border-t-2 border-slate-300 text-slate-900 text-xs sm:text-sm">
-                <td className="py-3.5 px-4 sm:px-6 uppercase">Grand Total</td>
+                <td className="py-3.5 px-4 sm:px-6 uppercase">{isPt ? 'Total Geral' : 'Grand Total'}</td>
                 <td className="py-3.5 px-4 text-right font-mono">
                   {formatCurrency(metrics.totalProposedBudget, project.currencySymbol)}
                 </td>
@@ -500,7 +507,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {t('categorySummary')}
           </h3>
           <p className="text-xs text-slate-500 mb-4">
-            Aggregated spend across macro procurement categories
+            {isPt ? "Gastos agregados por grandes categorias de aquisição" : "Aggregated spend across macro procurement categories"}
           </p>
           <div className="space-y-3.5">
             {metrics.groupSummaries.map((grp) => {
@@ -533,7 +540,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {t('areaSummary')}
           </h3>
           <p className="text-xs text-slate-500 mb-4">
-            Total capital deployed per physical zone of the property
+            {isPt ? "Capital total alocado por zona física do imóvel" : "Total capital deployed per physical zone of the property"}
           </p>
           <div className="space-y-3.5">
             {metrics.areaSummaries.map((area) => {
@@ -569,7 +576,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {t('roomBreakdowns')}
             </h3>
             <p className="text-xs text-slate-500">
-              Granular cost distribution across rooms and build stages
+              {isPt ? "Distribuição detalhada de custos por divisões e fases de construção" : "Granular cost distribution across rooms and build stages"}
             </p>
           </div>
 
@@ -583,7 +590,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Build (11 Stages)
+              {isPt ? 'Construção (11 Fases)' : 'Build (11 Stages)'}
             </button>
             <button
               onClick={() => setActiveBreakdownTab('ffe')}
@@ -593,7 +600,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              FF&E Rooms
+              {isPt ? 'Divisões FF&E' : 'FF&E Rooms'}
             </button>
             <button
               onClick={() => setActiveBreakdownTab('furniture')}
@@ -603,7 +610,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Furniture Rooms
+              {isPt ? 'Divisões de Mobiliário' : 'Furniture Rooms'}
             </button>
             <button
               onClick={() => setActiveBreakdownTab('finishes')}
@@ -613,7 +620,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Finishes Rooms
+              {isPt ? 'Divisões de Acabamentos' : 'Finishes Rooms'}
             </button>
           </div>
         </div>
@@ -630,7 +637,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {isPt ? item.roomPt : item.room}
                 </p>
                 <span className="text-2xs text-slate-400 uppercase tracking-wide">
-                  Section #{idx + 1}
+                  {isPt ? `Secção #${idx + 1}` : `Section #${idx + 1}`}
                 </span>
               </div>
               <span className="text-xs sm:text-sm font-bold text-slate-900 font-mono shrink-0">
