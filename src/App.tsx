@@ -5,7 +5,17 @@ import { DashboardView } from './components/DashboardView';
 import { ScheduleView } from './components/ScheduleView';
 import { AttachmentsDrawer } from './components/AttachmentsDrawer';
 import { TaskModal } from './components/TaskModal';
-import { Category, Task, Property, AdminSettings, FinancialDocument } from './types';
+import {
+  Category,
+  Task,
+  Property,
+  AdminSettings,
+  FinancialDocument,
+  Tenant,
+  RepairTicket,
+  RentPayment,
+  LandlordActivity,
+} from './types';
 import {
   fetchCategories,
   fetchTasks,
@@ -26,6 +36,20 @@ import {
   saveFinancialDocument,
   deleteFinancialDocument,
 } from './services/invoiceService';
+import {
+  fetchTenants,
+  saveTenant,
+  deleteTenant,
+  fetchRepairTickets,
+  saveRepairTicket,
+  deleteRepairTicket,
+  fetchRentPayments,
+  saveRentPayment,
+  deleteRentPayment,
+  fetchLandlordActivities,
+  saveLandlordActivity,
+  deleteLandlordActivity,
+} from './services/propertyManagementService';
 import { calculateHubMetrics } from './services/calculationService';
 import { Building2, Plus, RotateCcw } from 'lucide-react';
 
@@ -39,13 +63,20 @@ const ProjectPlanView = React.lazy(() =>
 const InvoicesView = React.lazy(() =>
   import('./components/InvoicesView').then((m) => ({ default: m.InvoicesView }))
 );
+const PropertyManagementView = React.lazy(() =>
+  import('./components/PropertyManagementView').then((m) => ({ default: m.PropertyManagementView }))
+);
 
 export function App() {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
 
-  const [currentView, setCurrentView] = useState<'dashboard' | 'schedules' | 'plan' | 'invoices'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'schedules' | 'plan' | 'invoices' | 'rentals'>('dashboard');
   const [financialDocuments, setFinancialDocuments] = useState<FinancialDocument[]>([]);
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [repairs, setRepairs] = useState<RepairTicket[]>([]);
+  const [payments, setPayments] = useState<RentPayment[]>([]);
+  const [activities, setActivities] = useState<LandlordActivity[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('build');
   const [selectedFocusCategory, setSelectedFocusCategory] = useState<string>('build');
 
@@ -124,17 +155,34 @@ export function App() {
     async function initApp() {
       setIsLoading(true);
       try {
-        const [loadedProps, loadedSettings, loadedCats, loadedDocs] = await Promise.all([
+        const [
+          loadedProps,
+          loadedSettings,
+          loadedCats,
+          loadedDocs,
+          loadedTenants,
+          loadedRepairs,
+          loadedPayments,
+          loadedActivities,
+        ] = await Promise.all([
           fetchProperties(),
           fetchAdminSettings(),
           fetchCategories(),
           fetchFinancialDocuments(),
+          fetchTenants(),
+          fetchRepairTickets(),
+          fetchRentPayments(),
+          fetchLandlordActivities(),
         ]);
 
         setProperties(loadedProps);
         setAdminSettings(loadedSettings);
         setCategories(loadedCats);
         setFinancialDocuments(loadedDocs);
+        setTenants(loadedTenants);
+        setRepairs(loadedRepairs);
+        setPayments(loadedPayments);
+        setActivities(loadedActivities);
 
         // If properties exist, ensure active property is set and load its tasks
         if (loadedProps.length > 0) {
@@ -353,6 +401,127 @@ export function App() {
     }
   };
 
+  // Property Management Handlers
+  const handleSaveTenant = async (tenant: Tenant) => {
+    try {
+      const saved = await saveTenant(tenant);
+      setTenants((prev) => {
+        const idx = prev.findIndex((t) => t.id === saved.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = saved;
+          return next;
+        }
+        return [saved, ...prev];
+      });
+      setNotification(isPt ? 'Inquilino guardado com sucesso!' : 'Tenant saved successfully!');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to save tenant:', err);
+    }
+  };
+
+  const handleDeleteTenant = async (tenantId: string) => {
+    try {
+      await deleteTenant(tenantId);
+      setTenants((prev) => prev.filter((t) => t.id !== tenantId));
+      setNotification(isPt ? 'Inquilino removido.' : 'Tenant removed.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to delete tenant:', err);
+    }
+  };
+
+  const handleSaveRepair = async (repair: RepairTicket) => {
+    try {
+      const saved = await saveRepairTicket(repair);
+      setRepairs((prev) => {
+        const idx = prev.findIndex((r) => r.id === saved.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = saved;
+          return next;
+        }
+        return [saved, ...prev];
+      });
+      setNotification(isPt ? 'Reparação registada com sucesso!' : 'Repair ticket saved successfully!');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to save repair ticket:', err);
+    }
+  };
+
+  const handleDeleteRepair = async (repairId: string) => {
+    try {
+      await deleteRepairTicket(repairId);
+      setRepairs((prev) => prev.filter((r) => r.id !== repairId));
+      setNotification(isPt ? 'Pedido de reparação removido.' : 'Repair ticket removed.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to delete repair ticket:', err);
+    }
+  };
+
+  const handleSavePayment = async (payment: RentPayment) => {
+    try {
+      const saved = await saveRentPayment(payment);
+      setPayments((prev) => {
+        const idx = prev.findIndex((p) => p.id === saved.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = saved;
+          return next;
+        }
+        return [saved, ...prev];
+      });
+      setNotification(isPt ? 'Pagamento de renda registado com sucesso!' : 'Rent payment logged successfully!');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to save rent payment:', err);
+    }
+  };
+
+  const handleDeletePayment = async (paymentId: string) => {
+    try {
+      await deleteRentPayment(paymentId);
+      setPayments((prev) => prev.filter((p) => p.id !== paymentId));
+      setNotification(isPt ? 'Registo de pagamento removido.' : 'Rent payment removed.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to delete rent payment:', err);
+    }
+  };
+
+  const handleSaveActivity = async (activity: LandlordActivity) => {
+    try {
+      const saved = await saveLandlordActivity(activity);
+      setActivities((prev) => {
+        const idx = prev.findIndex((a) => a.id === saved.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = saved;
+          return next;
+        }
+        return [saved, ...prev];
+      });
+      setNotification(isPt ? 'Agenda atualizada!' : 'Activity updated!');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to save landlord activity:', err);
+    }
+  };
+
+  const handleDeleteActivity = async (activityId: string) => {
+    try {
+      await deleteLandlordActivity(activityId);
+      setActivities((prev) => prev.filter((a) => a.id !== activityId));
+      setNotification(isPt ? 'Atividade removida.' : 'Activity removed.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Failed to delete landlord activity:', err);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors">
       <Header
@@ -468,6 +637,31 @@ export function App() {
                 setTaskModalMode('display');
                 setIsModalOpen(true);
               }}
+            />
+          </Suspense>
+        ) : currentView === 'rentals' ? (
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-20">
+                <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+              </div>
+            }
+          >
+            <PropertyManagementView
+              property={activeProperty}
+              tenants={tenants}
+              repairs={repairs}
+              payments={payments}
+              activities={activities}
+              onSaveTenant={handleSaveTenant}
+              onDeleteTenant={handleDeleteTenant}
+              onSaveRepair={handleSaveRepair}
+              onDeleteRepair={handleDeleteRepair}
+              onSavePayment={handleSavePayment}
+              onDeletePayment={handleDeletePayment}
+              onSaveActivity={handleSaveActivity}
+              onDeleteActivity={handleDeleteActivity}
+              onNavigateToInvoices={() => setCurrentView('invoices')}
             />
           </Suspense>
         ) : (

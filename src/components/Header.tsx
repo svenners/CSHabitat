@@ -17,12 +17,13 @@ import {
   Sliders,
   Settings,
   Receipt,
+  KeyRound,
 } from 'lucide-react';
 import { Property } from '../types';
 
 interface HeaderProps {
-  currentView: 'dashboard' | 'schedules' | 'plan' | 'invoices';
-  onViewChange: (view: 'dashboard' | 'schedules' | 'plan' | 'invoices') => void;
+  currentView: 'dashboard' | 'schedules' | 'plan' | 'invoices' | 'rentals';
+  onViewChange: (view: 'dashboard' | 'schedules' | 'plan' | 'invoices' | 'rentals') => void;
   onResetSeed: () => void;
   isResetting?: boolean;
   properties: Property[];
@@ -158,6 +159,18 @@ export const Header: React.FC<HeaderProps> = ({
               <Receipt className="w-4 h-4" />
               <span className="hidden sm:inline">{isPt ? 'Recibos & Faturas' : 'Invoices & Receipts'}</span>
               <span className="sm:hidden">{isPt ? 'Recibos' : 'Invoices'}</span>
+            </button>
+            <button
+              onClick={() => onViewChange('rentals')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                currentView === 'rentals'
+                  ? 'bg-white text-blue-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <KeyRound className="w-4 h-4" />
+              <span className="hidden sm:inline">{isPt ? 'Gestão de Imóveis' : 'Property Management'}</span>
+              <span className="sm:hidden">{isPt ? 'Gestão' : 'Rentals'}</span>
             </button>
           </nav>
 

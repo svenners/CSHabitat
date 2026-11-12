@@ -99,7 +99,12 @@ export const defaultResources = {
       save: 'Save Changes',
       cancel: 'Cancel',
       close: 'Close',
-      details: 'Details'
+      details: 'Details',
+      propertyManagement: 'Property Management',
+      tenants: 'Tenants & Leases',
+      repairs: 'Repairs & Maintenance',
+      rentRoll: 'Rent Roll & Financials',
+      landlordActivities: 'Landlord Activities'
     }
   },
   pt: {
@@ -198,7 +203,12 @@ export const defaultResources = {
       save: 'Guardar Alterações',
       cancel: 'Cancelar',
       close: 'Fechar',
-      details: 'Detalhes'
+      details: 'Detalhes',
+      propertyManagement: 'Gestão de Imóveis',
+      tenants: 'Inquilinos & Contratos',
+      repairs: 'Reparações & Avarias',
+      rentRoll: 'Rendas & Cobranças',
+      landlordActivities: 'Agenda do Senhorio'
     }
   }
 };
