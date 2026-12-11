@@ -28,6 +28,7 @@ import { generateDefaultProjectPlan } from '../services/projectPlanService';
 import { fetchProjectPlan, saveProjectPlan } from '../services/firebase';
 import { formatCurrency } from '../services/calculationService';
 import { FloorplanViewer } from './FloorplanViewer';
+import { ProjectPlanGantt } from './ProjectPlanGantt';
 
 interface ProjectPlanViewProps {
   property: Property;
@@ -219,6 +220,25 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
         </div>
       </div>
 
+      {/* 1.5 Interactive Gantt Timeline Visualization */}
+      <ProjectPlanGantt
+        plan={plan}
+        tasks={tasks}
+        isPt={isPt}
+        currencySymbol={property.currencySymbol}
+        onSelectPhase={(phaseId) => {
+          setFilterPhaseStatus('all');
+          setExpandedPhases((prev) => ({ ...prev, [phaseId]: true }));
+          setTimeout(() => {
+            document.getElementById(`plan-${phaseId}`)?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            });
+          }, 50);
+        }}
+        onOpenTask={onOpenTask}
+      />
+
       {/* 2. Filter Bar */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -282,6 +302,7 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
           return (
             <div
               key={phase.id}
+              id={`plan-${phase.id}`}
               className={`bg-white rounded-2xl border transition-all shadow-xs overflow-hidden ${
                 phase.status === 'completed'
                   ? 'border-emerald-200'
