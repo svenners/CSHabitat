@@ -554,10 +554,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             Ref: {task.drawingRef}
                           </span>
                         )}
-                        {task.targetDate && (
+                        {(task.startDate || task.targetDate) && (
                           <div className="flex items-center gap-1 text-2xs text-slate-500 font-mono mt-0.5">
-                            <Clock className="w-2.5 h-2.5 text-blue-500" />
-                            <span>Due: {task.targetDate}</span>
+                            <Clock className="w-2.5 h-2.5 text-blue-500 shrink-0" />
+                            <span>
+                              {task.startDate && task.targetDate
+                                ? `${task.startDate} → ${task.targetDate}`
+                                : task.startDate
+                                ? `${isPt ? 'Início' : 'Start'}: ${task.startDate}`
+                                : `${isPt ? 'Limite' : 'Due'}: ${task.targetDate}`}
+                            </span>
                           </div>
                         )}
                       </td>
@@ -750,10 +756,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                         {taskTitle}
                       </h3>
-                      {task.targetDate && (
+                      {(task.startDate || task.targetDate) && (
                         <div className="flex items-center gap-1 text-2xs text-slate-500 font-mono mt-1">
-                          <Clock className="w-3 h-3 text-blue-500" />
-                          <span>Due: {task.targetDate}</span>
+                          <Clock className="w-3 h-3 text-blue-500 shrink-0" />
+                          <span>
+                            {task.startDate && task.targetDate
+                              ? `${task.startDate} → ${task.targetDate}`
+                              : task.startDate
+                              ? `${isPt ? 'Início' : 'Start'}: ${task.startDate}`
+                              : `${isPt ? 'Limite' : 'Due'}: ${task.targetDate}`}
+                          </span>
                         </div>
                       )}
                     </div>

@@ -239,36 +239,55 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       }
     }
 
-    // 2. Renovation Tasks with targetDate or startDate
+    // 2. Renovation Tasks with startDate and/or targetDate
     for (const taskItem of tasks) {
       if (taskItem.status === 'Completed') continue;
-      const dueStr = taskItem.targetDate || taskItem.startDate;
-      const d = parseLocalDate(dueStr);
-      if (!d || !dueStr) continue;
+      const tStart = parseLocalDate(taskItem.startDate);
+      const tEnd = parseLocalDate(taskItem.targetDate);
+      const effectiveStart = tStart || tEnd;
+      const effectiveEnd = tEnd || tStart;
+      if (!effectiveStart || !effectiveEnd) continue;
 
-      const daysDelta = Math.round((d.getTime() - todayStart.getTime()) / MS_PER_DAY);
       const title = isPt
         ? taskItem.taskName?.pt || taskItem.taskName?.en
         : taskItem.taskName?.en || taskItem.taskName?.pt;
       const subtitle = taskItem.contractorName || (isPt ? taskItem.sectionPt || taskItem.section : taskItem.section);
+      const dateLabel =
+        tStart && tEnd && taskItem.startDate !== taskItem.targetDate
+          ? `${formatShortDate(tStart)} – ${formatShortDate(tEnd)}`
+          : formatShortDate(effectiveEnd);
 
-      const item: DashboardActivityItem = {
-        id: `task-${taskItem.id}`,
-        source: 'task',
-        title,
-        subtitle,
-        dueDate: dueStr,
-        dateLabel: formatShortDate(d),
-        daysDelta,
-        linkedCategories: [{ id: taskItem.categoryId, label: getCategoryLabel(taskItem.categoryId) }],
-        onClick: () =>
-          onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
-      };
-
-      if (d < todayStart) {
-        overdue.push(item);
-      } else if (d <= fourWeeksEnd) {
-        upcoming.push(item);
+      if (effectiveEnd < todayStart) {
+        const daysDelta = Math.round((effectiveEnd.getTime() - todayStart.getTime()) / MS_PER_DAY);
+        overdue.push({
+          id: `task-${taskItem.id}`,
+          source: 'task',
+          title,
+          subtitle,
+          dueDate: taskItem.targetDate || taskItem.startDate || '',
+          dateLabel,
+          daysDelta,
+          linkedCategories: [{ id: taskItem.categoryId, label: getCategoryLabel(taskItem.categoryId) }],
+          onClick: () =>
+            onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
+        });
+      } else if (effectiveStart <= fourWeeksEnd && effectiveEnd >= todayStart) {
+        const isActiveNow = Boolean(tStart && tEnd && tStart <= todayStart && tEnd >= todayStart);
+        const refDate = isActiveNow ? effectiveEnd : effectiveStart;
+        const daysDelta = Math.round((refDate.getTime() - todayStart.getTime()) / MS_PER_DAY);
+        upcoming.push({
+          id: `task-${taskItem.id}`,
+          source: 'task',
+          title,
+          subtitle,
+          dueDate: (isActiveNow ? taskItem.targetDate : taskItem.startDate) || taskItem.targetDate || taskItem.startDate || '',
+          dateLabel,
+          daysDelta,
+          isActiveNow,
+          linkedCategories: [{ id: taskItem.categoryId, label: getCategoryLabel(taskItem.categoryId) }],
+          onClick: () =>
+            onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
+        });
       }
     }
 

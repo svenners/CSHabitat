@@ -82,6 +82,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [productCode, setProductCode] = useState('');
   const [productBrand, setProductBrand] = useState('');
   const [finish, setFinish] = useState('');
+  const [startDate, setStartDate] = useState('');
   const [targetDate, setTargetDate] = useState('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
@@ -146,6 +147,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setProductCode(taskToEdit.productCode || '');
       setProductBrand(taskToEdit.productBrand || '');
       setFinish(taskToEdit.finish || '');
+      setStartDate(taskToEdit.startDate || '');
       setTargetDate(taskToEdit.targetDate || '');
       setPriority(taskToEdit.priority || 'medium');
       setIsEditMode(initialMode === 'edit');
@@ -168,6 +170,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setProductCode('');
       setProductBrand('');
       setFinish('');
+      setStartDate('');
       setTargetDate('');
       setPriority('medium');
       setIsEditMode(true);
@@ -210,6 +213,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       productCode: productCode.trim() || undefined,
       productBrand: productBrand.trim() || undefined,
       finish: finish.trim() || undefined,
+      startDate: startDate || undefined,
       targetDate: targetDate || undefined,
       priority,
       externalUrls: taskToEdit?.externalUrls || [],
@@ -463,6 +467,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       {assignedRoom ? (isPt ? assignedRoom.namePt : assignedRoom.name) : (isPt ? 'Geral' : 'General')}
                     </strong>
                   </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Data de Início' : 'Start Date'}:</span>
+                    <span className="text-slate-900 font-mono font-semibold">
+                      {taskToEdit.startDate || '—'}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white space-y-2">
@@ -484,6 +494,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     <span className="text-slate-400 font-medium">{isPt ? 'Acabamento' : 'Finish'}:</span>
                     <span className="text-slate-900 font-medium">
                       {taskToEdit.finish || '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-medium">{isPt ? 'Data Limite' : 'Target Due Date'}:</span>
+                    <span className="text-slate-900 font-mono font-semibold">
+                      {taskToEdit.targetDate || '—'}
                     </span>
                   </div>
                 </div>
@@ -744,6 +760,18 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     onChange={(e) => setDrawingRef(e.target.value)}
                     placeholder="e.g. 05-A-101"
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 placeholder:text-slate-400 font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isPt ? 'Data de Início' : 'Start Date'}
+                  </label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   />
                 </div>
 
