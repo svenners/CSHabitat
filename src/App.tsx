@@ -51,6 +51,7 @@ import {
   deleteLandlordActivity,
 } from './services/propertyManagementService';
 import { calculateHubMetrics } from './services/calculationService';
+import { generateDefaultProjectPlan } from './services/projectPlanService';
 import { Building2, Plus, RotateCcw } from 'lucide-react';
 
 // Lazy loaded components for code splitting & bundle performance
@@ -233,6 +234,12 @@ export function App() {
   const hubMetrics = useMemo(() => {
     return calculateHubMetrics(categories, tasks, selectedFocusCategory);
   }, [categories, tasks, selectedFocusCategory]);
+
+  // Project Plan phases for linking between Project Management, Project Plan, and Trade Schedules
+  const activeProjectPhases = useMemo(() => {
+    if (!activeProperty) return [];
+    return generateDefaultProjectPlan(activeProperty, tasks).phases;
+  }, [activeProperty, tasks]);
 
   // Navigate directly to a trade schedule
   const handleNavigateToCategory = (categoryId: string) => {
@@ -618,7 +625,10 @@ export function App() {
             <ProjectPlanView
               property={activeProperty}
               tasks={tasks}
+              categories={categories}
               onOpenAttachments={handleOpenAttachments}
+              onNavigateToCategory={handleNavigateToCategory}
+              onOpenTask={(task) => handleOpenEditTask(task, 'display')}
             />
           </Suspense>
         ) : currentView === 'invoices' ? (
@@ -682,6 +692,8 @@ export function App() {
             onBulkUpdateTasks={handleBulkUpdateTasks}
             onBulkDeleteTasks={handleBulkDeleteTasks}
             project={activeProperty}
+            phases={activeProjectPhases}
+            onNavigateToPlan={() => setCurrentView('plan')}
           />
         )}
       </main>
@@ -703,10 +715,13 @@ export function App() {
         categories={categories}
         initialCategoryId={selectedCategoryId}
         rooms={activeProperty ? (activeProperty.rooms || []) : []}
+        phases={activeProjectPhases}
         initialMode={taskModalMode}
         currencySymbol={activeProperty ? activeProperty.currencySymbol : '€'}
         onOpenAttachments={handleOpenAttachments}
         onOpenInvoices={() => setCurrentView('invoices')}
+        onNavigateToPlan={() => setCurrentView('plan')}
+        onNavigateToCategory={handleNavigateToCategory}
         tasks={tasks}
       />
 

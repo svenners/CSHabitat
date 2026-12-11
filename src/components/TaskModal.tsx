@@ -18,7 +18,7 @@ import {
   FileText,
   Receipt,
 } from 'lucide-react';
-import { Task, Category, TaskStatus, Room } from '../types';
+import { Task, Category, TaskStatus, Room, ProjectPlanPhase } from '../types';
 import { formatCurrency } from '../services/calculationService';
 import { SupplierModal } from './SupplierModal';
 import { getSuppliers } from '../services/supplierService';
@@ -31,10 +31,13 @@ interface TaskModalProps {
   categories: Category[];
   initialCategoryId?: string;
   rooms?: Room[];
+  phases?: ProjectPlanPhase[];
   initialMode?: 'display' | 'edit';
   currencySymbol?: string;
   onOpenAttachments?: (task: Task) => void;
   onOpenInvoices?: (taskId?: string) => void;
+  onNavigateToPlan?: () => void;
+  onNavigateToCategory?: (categoryId: string) => void;
   tasks?: Task[];
 }
 
@@ -46,10 +49,13 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   categories,
   initialCategoryId = 'build',
   rooms = [],
+  phases = [],
   initialMode = 'display',
   currencySymbol = '€',
   onOpenAttachments,
   onOpenInvoices,
+  onNavigateToPlan,
+  onNavigateToCategory,
   tasks = [],
 }) => {
   const { t, i18n } = useTranslation();
@@ -61,6 +67,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [section, setSection] = useState('General');
   const [roomId, setRoomId] = useState('');
+  const [phaseId, setPhaseId] = useState('');
   const [taskNameEn, setTaskNameEn] = useState('');
   const [taskNamePt, setTaskNamePt] = useState('');
   const [scopeEn, setScopeEn] = useState('');
@@ -121,6 +128,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setCategoryId(taskToEdit.categoryId);
       setSection(taskToEdit.section);
       setRoomId(taskToEdit.roomId || '');
+      const inferredPhase = phases.find(
+        (p) => p.id === taskToEdit.phaseId || (!taskToEdit.phaseId && p.taskIds.includes(taskToEdit.id))
+      );
+      setPhaseId(taskToEdit.phaseId || inferredPhase?.id || '');
       setTaskNameEn(taskToEdit.taskName.en);
       setTaskNamePt(taskToEdit.taskName.pt || taskToEdit.taskName.en);
       setScopeEn(taskToEdit.scope.en);
@@ -142,6 +153,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setCategoryId(initialCategoryId);
       setSection('General');
       setRoomId('');
+      setPhaseId('');
       setTaskNameEn('');
       setTaskNamePt('');
       setScopeEn('');
@@ -177,6 +189,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       id: taskToEdit ? taskToEdit.id : `task-${categoryId}-${Date.now()}`,
       categoryId,
       roomId: roomId || undefined,
+      phaseId: phaseId || undefined,
       section: section.trim() || 'General',
       sectionPt: section.trim() || 'Geral',
       taskName: {
@@ -209,6 +222,11 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   const activeCategory = categories.find((c) => c.id === categoryId);
   const assignedRoom = rooms.find((r) => r.id === (taskToEdit ? taskToEdit.roomId : roomId));
+  const assignedPhase = phases.find(
+    (p) =>
+      p.id === (taskToEdit ? taskToEdit.phaseId || phaseId : phaseId) ||
+      (taskToEdit && !taskToEdit.phaseId && p.taskIds.includes(taskToEdit.id))
+  );
 
   const estBudgetVal = parseFloat(estimatedBudget) || 0;
   const actCostVal = parseFloat(actualCost) || 0;
@@ -325,6 +343,40 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           {/* ========================================================= */}
           {!isEditMode && taskToEdit ? (
             <div className="p-6 space-y-5">
+              {/* Linked Trade Schedule & Project Management Phase Bar */}
+              {(activeCategory || assignedPhase) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeCategory && onNavigateToCategory && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigateToCategory(activeCategory.id);
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition-colors"
+                    >
+                      <span>{isPt ? 'Mapa de Especialidade:' : 'Trade Schedule:'}</span>
+                      <strong>{isPt ? activeCategory.namePt : activeCategory.name}</strong>
+                    </button>
+                  )}
+                  {assignedPhase && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigateToPlan?.();
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-xs font-semibold transition-colors"
+                    >
+                      <span>{isPt ? 'Fase do Projeto:' : 'Project Phase:'}</span>
+                      <strong>
+                        #{assignedPhase.phaseNumber} — {isPt ? assignedPhase.namePt : assignedPhase.name}
+                      </strong>
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Scope of Work */}
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1.5">
                 <span className="text-2xs font-bold uppercase tracking-wider text-slate-400">
@@ -722,6 +774,28 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     <option value="critical">{isPt ? 'Crítica / Rota Crítica' : 'Critical Path'}</option>
                   </select>
                 </div>
+
+                {phases.length > 0 && (
+                  <div className="sm:col-span-3">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {isPt ? 'Fase de Gestão de Projeto (Project Plan)' : 'Linked Project Management Phase'}
+                    </label>
+                    <select
+                      value={phaseId}
+                      onChange={(e) => setPhaseId(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
+                    >
+                      <option value="">
+                        {isPt ? '-- Automático (baseado na especialidade) --' : '-- Auto-linked (by trade/section) --'}
+                      </option>
+                      {phases.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          #{p.phaseNumber}: {isPt ? p.namePt : p.name} ({p.startDate} → {p.endDate})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {/* Financial Inputs */}

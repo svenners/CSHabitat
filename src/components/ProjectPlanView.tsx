@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Calendar,
@@ -23,29 +23,56 @@ import {
   SlidersHorizontal,
   Home
 } from 'lucide-react';
-import { Property, Task, ProjectPlan, ProjectPlanPhase } from '../types';
+import { Property, Task, Category, ProjectPlan, ProjectPlanPhase } from '../types';
 import { generateDefaultProjectPlan } from '../services/projectPlanService';
+import { fetchProjectPlan, saveProjectPlan } from '../services/firebase';
 import { formatCurrency } from '../services/calculationService';
 import { FloorplanViewer } from './FloorplanViewer';
 
 interface ProjectPlanViewProps {
   property: Property;
   tasks: Task[];
+  categories?: Category[];
   onOpenAttachments: (task: Task) => void;
+  onNavigateToCategory?: (categoryId: string) => void;
+  onOpenTask?: (task: Task) => void;
 }
 
 export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
   property,
   tasks,
+  categories = [],
   onOpenAttachments,
+  onNavigateToCategory,
+  onOpenTask,
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
 
-  // Initialize or generate project plan based on property size, rooms, tasks & floorplan
+  // Initialize or load saved project plan based on property size, rooms, tasks & floorplan
   const [plan, setPlan] = useState<ProjectPlan>(() => {
     return generateDefaultProjectPlan(property, tasks);
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadSavedPlan() {
+      try {
+        const saved = await fetchProjectPlan(property.id);
+        if (!cancelled) {
+          setPlan(saved || generateDefaultProjectPlan(property, tasks));
+        }
+      } catch {
+        if (!cancelled) {
+          setPlan(generateDefaultProjectPlan(property, tasks));
+        }
+      }
+    }
+    loadSavedPlan();
+    return () => {
+      cancelled = true;
+    };
+  }, [property.id]);
 
   const [expandedPhases, setExpandedPhases] = useState<Record<string, boolean>>({
     'phase-1': true,
@@ -63,9 +90,10 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
   const handleRegenerate = () => {
     const updated = generateDefaultProjectPlan(property, tasks);
     setPlan(updated);
+    saveProjectPlan(updated).catch(console.warn);
   };
 
-  // Update phase status
+  // Update phase status and persist
   const handleTogglePhaseStatus = (phaseId: string) => {
     setPlan((prev) => {
       const nextPhases = prev.phases.map((p) => {
@@ -74,8 +102,15 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
           p.status === 'completed' ? 'pending' : p.status === 'in_progress' ? 'completed' : 'in_progress';
         return { ...p, status: nextStatus };
       });
-      return { ...prev, phases: nextPhases };
+      const updated = { ...prev, phases: nextPhases };
+      saveProjectPlan(updated).catch(console.warn);
+      return updated;
     });
+  };
+
+  const getCategoryLabel = (catId: string) => {
+    const cat = categories.find((c) => c.id === catId);
+    return cat ? (isPt ? cat.namePt : cat.name) : catId;
   };
 
   const completedPhasesCount = plan.phases.filter((p) => p.status === 'completed').length;
@@ -231,9 +266,18 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
       <div className="space-y-4">
         {filteredPhases.map((phase) => {
           const isExpanded = Boolean(expandedPhases[phase.id]);
-          const phaseTasks = tasks.filter((t) => phase.taskIds.includes(t.id));
+          const phaseTasks = tasks.filter(
+            (t) => t.phaseId === phase.id || (!t.phaseId && phase.taskIds.includes(t.id))
+          );
           const phaseTotalCost = phaseTasks.reduce((sum, t) => sum + (t.actualCost || 0), 0);
           const phaseBudget = phaseTasks.reduce((sum, t) => sum + (t.estimatedBudget || 0), 0);
+          const phaseCategoryIds = Array.from(new Set(phaseTasks.map((t) => t.categoryId)));
+          if (phaseCategoryIds.length === 0) {
+            if (phase.phaseNumber <= 6 || phase.phaseNumber === 10) phaseCategoryIds.push('build');
+            else if (phase.phaseNumber === 7) phaseCategoryIds.push('living-finishes', 'bathroom-finishes');
+            else if (phase.phaseNumber === 8) phaseCategoryIds.push('kitchen-ffe', 'bathroom-ffe', 'hardware');
+            else if (phase.phaseNumber === 9) phaseCategoryIds.push('lighting', 'living-furniture');
+          }
 
           return (
             <div
@@ -357,9 +401,29 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
 
                   {/* Linked Tasks List */}
                   <div>
-                    <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-                      {isPt ? 'Tarefas Executadas Nesta Fase' : 'Work Items Executed in this Phase'} ({phaseTasks.length})
-                    </h4>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        {isPt ? 'Tarefas Executadas Nesta Fase' : 'Work Items Executed in this Phase'} ({phaseTasks.length})
+                      </h4>
+                      {onNavigateToCategory && phaseCategoryIds.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-2xs text-slate-400 font-medium">
+                            {isPt ? 'Mapas de Especialidade:' : 'Trade Schedules:'}
+                          </span>
+                          {phaseCategoryIds.map((catId) => (
+                            <button
+                              key={catId}
+                              type="button"
+                              onClick={() => onNavigateToCategory(catId)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-2xs font-semibold transition-colors shadow-2xs"
+                            >
+                              <span>{getCategoryLabel(catId)}</span>
+                              <ArrowRight className="w-2.5 h-2.5" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
                     {phaseTasks.length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -370,10 +434,27 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                           return (
                             <div
                               key={tItem.id}
-                              className="p-3 rounded-xl bg-white border border-slate-200/80 hover:border-slate-300 transition-colors flex items-center justify-between gap-3 shadow-2xs"
+                              onClick={() => onOpenTask?.(tItem)}
+                              className={`p-3 rounded-xl bg-white border border-slate-200/80 hover:border-blue-300 transition-colors flex items-center justify-between gap-3 shadow-2xs ${
+                                onOpenTask ? 'cursor-pointer' : ''
+                              }`}
                             >
                               <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 mb-0.5">
+                                <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                                  {onNavigateToCategory && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onNavigateToCategory(tItem.categoryId);
+                                      }}
+                                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/70 text-2xs font-semibold transition-colors"
+                                      title={isPt ? 'Abrir no Mapa de Especialidade' : 'Open in Trade Schedule'}
+                                    >
+                                      <span>{getCategoryLabel(tItem.categoryId)}</span>
+                                      <ArrowRight className="w-2.5 h-2.5" />
+                                    </button>
+                                  )}
                                   {roomMatch && (
                                     <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-2xs font-semibold">
                                       {isPt ? roomMatch.namePt : roomMatch.name}
@@ -399,7 +480,10 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => onOpenAttachments(tItem)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpenAttachments(tItem);
+                                  }}
                                   className="text-2xs text-blue-600 hover:underline inline-flex items-center gap-1"
                                 >
                                   <span>Docs ({tItem.attachments?.length || 0})</span>
@@ -411,7 +495,9 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                       </div>
                     ) : (
                       <p className="text-xs text-slate-400 italic py-2">
-                        No specific task assigned to this phase yet.
+                        {isPt
+                          ? 'Nenhuma tarefa específica associada a esta fase ainda.'
+                          : 'No specific task assigned to this phase yet.'}
                       </p>
                     )}
                   </div>

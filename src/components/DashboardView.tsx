@@ -51,6 +51,7 @@ interface DashboardActivityItem {
   dateLabel: string;
   daysDelta: number; // negative = overdue, 0 = today, positive = days ahead
   isActiveNow?: boolean;
+  linkedCategories?: { id: string; label: string }[];
   onClick?: () => void;
 }
 
@@ -171,6 +172,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const overdue: DashboardActivityItem[] = [];
     const upcoming: DashboardActivityItem[] = [];
 
+    const getCategoryLabel = (catId: string) => {
+      const found = categories.find((c) => c.id === catId);
+      if (!found) return catId;
+      return isPt ? found.namePt : found.name;
+    };
+
     // 1. Project Plan Phases
     const phases = projectPlan?.phases || [];
     for (const phase of phases) {
@@ -182,6 +189,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const phaseTitle = isPt ? phase.namePt : phase.name;
       const phaseMilestone = isPt ? phase.milestonePt : phase.milestone;
 
+      // Determine linked trade schedule categories from tasks assigned to this phase
+      const matchedPhaseTasks = tasks.filter(
+        (tItem) =>
+          tItem.phaseId === phase.id || (!tItem.phaseId && phase.taskIds.includes(tItem.id))
+      );
+      const uniqueCatIds = Array.from(new Set(matchedPhaseTasks.map((tItem) => tItem.categoryId)));
+      if (uniqueCatIds.length === 0) {
+        // Fallback mapping by phase number when no tasks are mapped yet
+        if (phase.phaseNumber <= 6 || phase.phaseNumber === 10) uniqueCatIds.push('build');
+        else if (phase.phaseNumber === 7) uniqueCatIds.push('living-finishes', 'bathroom-finishes');
+        else if (phase.phaseNumber === 8) uniqueCatIds.push('kitchen-ffe', 'bathroom-ffe', 'hardware');
+        else if (phase.phaseNumber === 9) uniqueCatIds.push('lighting', 'living-furniture');
+      }
+      const linkedCategories = uniqueCatIds.slice(0, 3).map((id) => ({
+        id,
+        label: getCategoryLabel(id),
+      }));
+
       if (pEnd < todayStart) {
         const daysDelta = Math.round((pEnd.getTime() - todayStart.getTime()) / MS_PER_DAY);
         overdue.push({
@@ -192,6 +217,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           dueDate: phase.endDate,
           dateLabel: formatShortDate(pEnd),
           daysDelta,
+          linkedCategories,
           onClick: onNavigateToPlan,
         });
       } else if (pStart <= fourWeeksEnd && pEnd >= todayStart) {
@@ -207,6 +233,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           dateLabel: `${formatShortDate(pStart)} – ${formatShortDate(pEnd)}`,
           daysDelta,
           isActiveNow,
+          linkedCategories,
           onClick: onNavigateToPlan,
         });
       }
@@ -233,6 +260,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         dueDate: dueStr,
         dateLabel: formatShortDate(d),
         daysDelta,
+        linkedCategories: [{ id: taskItem.categoryId, label: getCategoryLabel(taskItem.categoryId) }],
         onClick: () =>
           onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
       };
@@ -283,7 +311,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       upcomingActivities: upcoming,
       windowRangeLabel: `${formatShortDate(todayStart)} – ${formatShortDate(fourWeeksEnd)}`,
     };
-  }, [projectPlan, tasks, activities, project.id, isPt, onNavigateToPlan, onNavigateToRentals, onOpenTask, onNavigateToCategory]);
+  }, [projectPlan, tasks, categories, activities, project.id, isPt, onNavigateToPlan, onNavigateToRentals, onOpenTask, onNavigateToCategory]);
 
   return (
     <div className="space-y-8 pb-16">
@@ -609,14 +637,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       : 'Property';
 
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
                       onClick={item.onClick}
-                      className="w-full text-left p-2.5 rounded-xl bg-white border border-rose-200/80 hover:border-rose-400 hover:shadow-xs transition-all flex items-center justify-between gap-3"
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          item.onClick?.();
+                        }
+                      }}
+                      className="w-full text-left p-2.5 rounded-xl bg-white border border-rose-200/80 hover:border-rose-400 hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 mb-0.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                           <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold uppercase">
                             {sourceLabel}
                           </span>
@@ -629,9 +664,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {item.subtitle && (
                           <p className="text-2xs text-slate-500 truncate">{item.subtitle}</p>
                         )}
+                        {item.linkedCategories && item.linkedCategories.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                            {item.linkedCategories.map((cat) => (
+                              <button
+                                key={cat.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onNavigateToCategory(cat.id);
+                                }}
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 text-[10px] font-semibold transition-colors"
+                                title={isPt ? `Abrir mapa de ${cat.label}` : `Open ${cat.label} trade schedule`}
+                              >
+                                <span>{cat.label}</span>
+                                <ArrowRight className="w-2.5 h-2.5" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -703,14 +757,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     : `In ${item.daysDelta}d`;
 
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
                       onClick={item.onClick}
-                      className="w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-xs transition-all flex items-center justify-between gap-3"
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          item.onClick?.();
+                        }
+                      }}
+                      className="w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 mb-0.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                               item.source === 'phase'
@@ -735,9 +796,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {item.subtitle && (
                           <p className="text-2xs text-slate-500 truncate">{item.subtitle}</p>
                         )}
+                        {item.linkedCategories && item.linkedCategories.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                            {item.linkedCategories.map((cat) => (
+                              <button
+                                key={cat.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onNavigateToCategory(cat.id);
+                                }}
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 text-[10px] font-semibold transition-colors"
+                                title={isPt ? `Abrir mapa de ${cat.label}` : `Open ${cat.label} trade schedule`}
+                              >
+                                <span>{cat.label}</span>
+                                <ArrowRight className="w-2.5 h-2.5" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                    </button>
+                    </div>
                   );
                 })}
               </div>

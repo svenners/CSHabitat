@@ -25,7 +25,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { Task, Category, TaskStatus, ProjectDetails } from '../types';
+import { Task, Category, TaskStatus, ProjectDetails, ProjectPlanPhase } from '../types';
 import { formatCurrency } from '../services/calculationService';
 import { generateTasksCsv, downloadCsv } from '../services/exportService';
 import { SupplierModal } from './SupplierModal';
@@ -42,6 +42,8 @@ interface ScheduleViewProps {
   onBulkUpdateTasks?: (updatedTasks: Task[]) => void;
   onBulkDeleteTasks?: (taskIds: string[]) => void;
   project: ProjectDetails;
+  phases?: ProjectPlanPhase[];
+  onNavigateToPlan?: () => void;
 }
 
 export const ScheduleView: React.FC<ScheduleViewProps> = ({
@@ -56,6 +58,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onBulkUpdateTasks,
   onBulkDeleteTasks,
   project,
+  phases = [],
+  onNavigateToPlan,
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
@@ -570,6 +574,25 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                 <span>📍</span>
                                 <span>{isPt ? room.namePt : room.name}</span>
                               </span>
+                            );
+                          })()}
+                          {(() => {
+                            const phase = phases.find(
+                              (p) => p.id === task.phaseId || (!task.phaseId && p.taskIds.includes(task.id))
+                            );
+                            if (!phase) return null;
+                            return (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onNavigateToPlan?.();
+                                }}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-semibold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 transition-colors"
+                                title={`${isPt ? 'Fase' : 'Phase'} #${phase.phaseNumber}: ${isPt ? phase.namePt : phase.name}`}
+                              >
+                                <span>{isPt ? 'Fase' : 'Phase'} #{phase.phaseNumber}</span>
+                              </button>
                             );
                           })()}
                         </div>
