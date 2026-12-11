@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import { Task, Category, TaskStatus, Room, ProjectPlanPhase } from '../types';
 import { formatCurrency } from '../services/calculationService';
-import { SupplierModal } from './SupplierModal';
 import { getSuppliers } from '../services/supplierService';
 
 interface TaskModalProps {
@@ -93,7 +92,6 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [isCritical, setIsCritical] = useState<boolean>(false);
   const [predecessorIds, setPredecessorIds] = useState<string[]>([]);
   const [successorIds, setSuccessorIds] = useState<string[]>([]);
-  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [suppliersList, setSuppliersList] = useState<string[]>(() => getSuppliers(tasks));
 
   useEffect(() => {
@@ -787,28 +785,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      {t('contractor')}
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setIsSupplierModalOpen(true)}
-                      className="text-2xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                      title={isPt ? 'Gerir lista de fornecedores' : 'Manage suppliers list'}
-                    >
-                      ⚙️ {isPt ? 'Gerir' : 'Manage'}
-                    </button>
-                  </div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {t('contractor')}
+                  </label>
                   <select
                     value={contractorName}
-                    onChange={(e) => {
-                      if (e.target.value === '__MANAGE__') {
-                        setIsSupplierModalOpen(true);
-                      } else {
-                        setContractorName(e.target.value);
-                      }
-                    }}
+                    onChange={(e) => setContractorName(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   >
                     <option value="">{isPt ? '-- Selecionar Fornecedor --' : '-- Select Supplier --'}</option>
@@ -817,9 +799,6 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                         {s}
                       </option>
                     ))}
-                    <option value="__MANAGE__" className="font-semibold text-blue-600">
-                      {isPt ? '⚙️ + Gerir / Adicionar Fornecedores...' : '⚙️ + Manage / Add Suppliers...'}
-                    </option>
                   </select>
                 </div>
 
@@ -1194,15 +1173,6 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           )}
         </div>
       </div>
-
-      {/* Configurable Supplier Management Modal */}
-      <SupplierModal
-        isOpen={isSupplierModalOpen}
-        onClose={() => setIsSupplierModalOpen(false)}
-        tasks={tasks}
-        onSelectSupplier={(selected) => setContractorName(selected)}
-        selectedSupplier={contractorName}
-      />
     </div>
   );
 };

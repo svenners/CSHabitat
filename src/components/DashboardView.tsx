@@ -32,11 +32,13 @@ import {
   Plus,
   Receipt,
   KeyRound,
+  Truck,
 } from 'lucide-react';
 import { Category, Task, ProjectDetails, HubSummaryMetrics, LandlordActivity, ProjectPlan } from '../types';
 import { MetricCard } from './MetricCard';
 import { FloorplanViewer } from './FloorplanViewer';
 import { BudgetCharts } from './BudgetCharts';
+import { SupplierModal } from './SupplierModal';
 import { formatCurrency } from '../services/calculationService';
 import { generateTasksCsv, downloadCsv, generateProjectBackup, downloadJson } from '../services/exportService';
 import { fetchProjectPlan } from '../services/firebase';
@@ -92,6 +94,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [activeBreakdownTab, setActiveBreakdownTab] = useState<'ffe' | 'furniture' | 'finishes' | 'build'>('build');
   const [activeFilterChip, setActiveFilterChip] = useState<string>('all');
   const [isFloorplanModalOpen, setIsFloorplanModalOpen] = useState(false);
+  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
 
   const handleExportCsv = () => {
     const csv = generateTasksCsv(tasks, categories, project, isPt);
@@ -470,6 +473,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <span>{isPt ? 'Nova Tarefa' : 'Add Task'}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setIsSupplierModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all"
+              title={isPt ? 'Gerir lista de fornecedores' : 'Manage suppliers directory'}
+            >
+              <Truck className="w-3.5 h-3.5 text-blue-600" />
+              <span>{t('suppliers')}</span>
+            </button>
             {onNavigateToPlan && (
               <button
                 type="button"
@@ -1361,6 +1373,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Standalone Suppliers Directory Modal */}
+      <SupplierModal
+        isOpen={isSupplierModalOpen}
+        onClose={() => setIsSupplierModalOpen(false)}
+        tasks={tasks}
+      />
     </div>
   );
 };
