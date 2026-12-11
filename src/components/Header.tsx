@@ -5,17 +5,12 @@ import {
   CalendarDays,
   Calendar,
   RotateCcw,
-  Cloud,
   Building2,
   Globe,
-  Lock,
-  Unlock,
-  Shield,
   ChevronDown,
   Sun,
   Moon,
   Sliders,
-  Settings,
   Receipt,
   KeyRound,
 } from 'lucide-react';
@@ -56,52 +51,51 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const isPt = i18n.language.startsWith('pt');
-  const activeProperty = properties.find((p) => p.id === activePropertyId) || properties[0];
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
+        <div className="flex items-center justify-between h-16 gap-3">
           {/* Logo & Property Dropdown Selector */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0 shrink">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900 tracking-tight text-base sm:text-lg">
+            <div className="flex flex-col justify-center min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-bold text-slate-900 tracking-tight text-base sm:text-lg leading-tight whitespace-nowrap">
                   CSHabitat
                 </span>
-                <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap shrink-0">
                   {t('renovationHub')}
                 </span>
               </div>
 
               {/* Multi-Property Switcher Dropdown */}
               {properties.length > 0 ? (
-                <div className="relative flex items-center gap-1.5 mt-0.5">
+                <div className="relative inline-flex items-center mt-0.5 max-w-[140px] sm:max-w-[180px] xl:max-w-[220px]">
                   <select
                     value={activePropertyId}
                     onChange={(e) => onSelectProperty(e.target.value)}
-                    className="text-xs font-bold text-slate-800 dark:text-slate-200 bg-transparent hover:text-blue-700 cursor-pointer focus:outline-none truncate max-w-[160px] sm:max-w-xs"
+                    className="appearance-none w-full text-xs font-semibold text-slate-700 bg-transparent hover:text-blue-700 cursor-pointer focus:outline-none truncate pr-5 py-0.5 leading-tight"
                     title="Switch Property"
                   >
                     {properties.map((p) => (
-                      <option key={p.id} value={p.id} className="dark:bg-slate-800 dark:text-slate-200">
+                      <option key={p.id} value={p.id}>
                         {p.projectName}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none -ml-1 shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 shrink-0" />
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-2xs sm:text-xs text-slate-400 dark:text-slate-500 italic">
+                  <span className="text-2xs sm:text-xs text-slate-400 italic whitespace-nowrap">
                     {isPt ? 'Sem propriedades' : 'No properties'}
                   </span>
                   <button
                     onClick={onOpenAdmin}
-                    className="text-2xs sm:text-xs font-semibold text-blue-600 hover:text-blue-500 hover:underline"
+                    className="text-2xs sm:text-xs font-semibold text-blue-600 hover:text-blue-500 hover:underline whitespace-nowrap"
                   >
                     + {isPt ? 'Adicionar' : 'Add'}
                   </button>
@@ -110,72 +104,76 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Navigation Tabs (Dashboard vs Schedules) */}
-          <nav className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200/80 shrink-0">
+          {/* Navigation Tabs */}
+          <nav className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200/80 min-w-0 overflow-x-auto">
             <button
               onClick={() => onViewChange('dashboard')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
                 currentView === 'dashboard'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              title={t('dashboard')}
             >
-              <LayoutDashboard className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('dashboard')}</span>
-              <span className="sm:hidden">Hub</span>
+              <LayoutDashboard className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">{t('dashboard')}</span>
             </button>
             <button
               onClick={() => onViewChange('schedules')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
                 currentView === 'schedules'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              title={t('schedules')}
             >
-              <CalendarDays className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('schedules')}</span>
-              <span className="sm:hidden">Trades</span>
+              <CalendarDays className="w-4 h-4 shrink-0" />
+              <span className="hidden xl:inline">{t('schedules')}</span>
+              <span className="hidden md:inline xl:hidden">{isPt ? 'Especialidades' : 'Trades'}</span>
             </button>
             <button
               onClick={() => onViewChange('plan')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
                 currentView === 'plan'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              title={isPt ? 'Cronograma' : 'Project Plan'}
             >
-              <Calendar className="w-4 h-4" />
-              <span className="hidden sm:inline">{isPt ? 'Cronograma' : 'Project Plan'}</span>
-              <span className="sm:hidden">Plan</span>
+              <Calendar className="w-4 h-4 shrink-0" />
+              <span className="hidden xl:inline">{isPt ? 'Cronograma' : 'Project Plan'}</span>
+              <span className="hidden md:inline xl:hidden">{isPt ? 'Plano' : 'Plan'}</span>
             </button>
             <button
               onClick={() => onViewChange('invoices')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
                 currentView === 'invoices'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              title={isPt ? 'Recibos & Faturas' : 'Invoices & Receipts'}
             >
-              <Receipt className="w-4 h-4" />
-              <span className="hidden sm:inline">{isPt ? 'Recibos & Faturas' : 'Invoices & Receipts'}</span>
-              <span className="sm:hidden">{isPt ? 'Recibos' : 'Invoices'}</span>
+              <Receipt className="w-4 h-4 shrink-0" />
+              <span className="hidden xl:inline">{isPt ? 'Recibos & Faturas' : 'Invoices & Receipts'}</span>
+              <span className="hidden md:inline xl:hidden">{isPt ? 'Recibos' : 'Invoices'}</span>
             </button>
             <button
               onClick={() => onViewChange('rentals')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
                 currentView === 'rentals'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
+              title={isPt ? 'Gestão de Imóveis' : 'Property Management'}
             >
-              <KeyRound className="w-4 h-4" />
-              <span className="hidden sm:inline">{isPt ? 'Gestão de Imóveis' : 'Property Management'}</span>
-              <span className="sm:hidden">{isPt ? 'Gestão' : 'Rentals'}</span>
+              <KeyRound className="w-4 h-4 shrink-0" />
+              <span className="hidden xl:inline">{isPt ? 'Gestão de Imóveis' : 'Property Management'}</span>
+              <span className="hidden md:inline xl:hidden">{isPt ? 'Imóveis' : 'Rentals'}</span>
             </button>
           </nav>
 
-          {/* Right actions: Admin Mode Button, Language Switcher, Reset */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Right actions: Settings, Dark Mode, Language Switcher, Reset */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {/* Settings & Admin Mode Button */}
             <button
               onClick={onOpenAdmin}
