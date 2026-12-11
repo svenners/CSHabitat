@@ -24,6 +24,14 @@ import {
   Download,
   Printer,
   FileSpreadsheet,
+  ClipboardList,
+  Clock,
+  Package,
+  AlertTriangle,
+  Calendar,
+  Plus,
+  Receipt,
+  KeyRound,
 } from 'lucide-react';
 import { Category, Task, ProjectDetails, HubSummaryMetrics } from '../types';
 import { MetricCard } from './MetricCard';
@@ -41,6 +49,10 @@ interface DashboardViewProps {
   selectedFocusCategory: string;
   onFocusCategoryChange: (categoryId: string) => void;
   onNavigateToPlan?: () => void;
+  onNavigateToInvoices?: () => void;
+  onNavigateToRentals?: () => void;
+  onAddTask?: () => void;
+  onOpenTask?: (task: Task) => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -52,6 +64,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   selectedFocusCategory,
   onFocusCategoryChange,
   onNavigateToPlan,
+  onNavigateToInvoices,
+  onNavigateToRentals,
+  onAddTask,
+  onOpenTask,
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
@@ -82,6 +98,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         const cat = categories.find(catItem => catItem.id === c.id);
         return cat?.group.toLowerCase().includes(activeFilterChip.toLowerCase());
       });
+
+  // Project Management live metrics
+  const totalTasksCount = tasks.length;
+  const completedCount = tasks.filter((tItem) => tItem.status === 'Completed').length;
+  const inProgressCount = tasks.filter((tItem) => tItem.status === 'In Progress').length;
+  const orderedDeliveredCount = tasks.filter(
+    (tItem) => tItem.status === 'Ordered' || tItem.status === 'Delivered'
+  ).length;
+  const notStartedCount = tasks.filter((tItem) => tItem.status === 'Not Started').length;
+  const overBudgetTasks = tasks.filter(
+    (tItem) => (tItem.estimatedBudget || 0) > 0 && (tItem.actualCost || 0) > (tItem.estimatedBudget || 0)
+  );
+  const completionPct =
+    totalTasksCount > 0 ? Math.round((completedCount / totalTasksCount) * 100) : 0;
+
+  // Priority tasks: active in-progress or over-budget items
+  const priorityTasks = [
+    ...overBudgetTasks,
+    ...tasks.filter(
+      (tItem) =>
+        tItem.status === 'In Progress' && !overBudgetTasks.some((o) => o.id === tItem.id)
+    ),
+  ].slice(0, 4);
 
   return (
     <div className="space-y-8 pb-16">
@@ -181,6 +220,238 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 1.5 Project Management Overview Section */}
+      <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center shrink-0">
+              <ClipboardList className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                  {isPt ? 'Gestão de Projeto' : 'Project Management'}
+                </h2>
+                {project.startDate && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-2xs font-semibold">
+                    <Calendar className="w-3 h-3 text-slate-400" />
+                    <span>{isPt ? 'Início: ' : 'Start: '}{project.startDate}</span>
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {isPt
+                  ? 'Acompanhamento de execução, estado das tarefas e acessos rápidos de gestão.'
+                  : 'Live execution progress, task status overview, and quick management controls.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Management Actions */}
+          <div className="flex flex-wrap items-center gap-2">
+            {onAddTask && (
+              <button
+                type="button"
+                onClick={onAddTask}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{isPt ? 'Nova Tarefa' : 'Add Task'}</span>
+              </button>
+            )}
+            {onNavigateToPlan && (
+              <button
+                type="button"
+                onClick={onNavigateToPlan}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all"
+              >
+                <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                <span>{isPt ? 'Cronograma' : 'Project Plan'}</span>
+              </button>
+            )}
+            {onNavigateToInvoices && (
+              <button
+                type="button"
+                onClick={onNavigateToInvoices}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all"
+              >
+                <Receipt className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{isPt ? 'Recibos & Faturas' : 'Invoices'}</span>
+              </button>
+            )}
+            {onNavigateToRentals && (
+              <button
+                type="button"
+                onClick={onNavigateToRentals}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
+                <span>{isPt ? 'Gestão de Imóveis' : 'Property Mgmt'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Overall Completion Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700">
+              {isPt ? 'Progresso Geral da Obra' : 'Overall Renovation Completion'}
+            </span>
+            <span className="font-mono font-bold text-slate-900">
+              {completionPct}%{' '}
+              <span className="text-slate-400 font-normal">
+                ({completedCount}/{totalTasksCount} {isPt ? 'tarefas concluídas' : 'tasks completed'})
+              </span>
+            </span>
+          </div>
+          <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-500"
+              style={{ width: `${completionPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Status Summary Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-2xs font-bold uppercase tracking-wider text-emerald-700">
+                {isPt ? 'Concluídas' : 'Completed'}
+              </span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            </div>
+            <p className="text-xl font-extrabold text-emerald-900 mt-1 font-mono">{completedCount}</p>
+          </div>
+
+          <div className="rounded-xl border border-blue-200/80 bg-blue-50/60 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-2xs font-bold uppercase tracking-wider text-blue-700">
+                {isPt ? 'Em Curso' : 'In Progress'}
+              </span>
+              <Clock className="w-3.5 h-3.5 text-blue-600" />
+            </div>
+            <p className="text-xl font-extrabold text-blue-900 mt-1 font-mono">{inProgressCount}</p>
+          </div>
+
+          <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-2xs font-bold uppercase tracking-wider text-amber-700">
+                {isPt ? 'Encomend./Entreg.' : 'Ordered / Deliv.'}
+              </span>
+              <Package className="w-3.5 h-3.5 text-amber-600" />
+            </div>
+            <p className="text-xl font-extrabold text-amber-900 mt-1 font-mono">{orderedDeliveredCount}</p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-2xs font-bold uppercase tracking-wider text-slate-600">
+                {isPt ? 'Por Iniciar' : 'Not Started'}
+              </span>
+              <ClipboardList className="w-3.5 h-3.5 text-slate-500" />
+            </div>
+            <p className="text-xl font-extrabold text-slate-900 mt-1 font-mono">{notStartedCount}</p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-3 col-span-2 sm:col-span-1 ${
+              overBudgetTasks.length > 0
+                ? 'border-rose-200 bg-rose-50/70'
+                : 'border-slate-200 bg-slate-50'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span
+                className={`text-2xs font-bold uppercase tracking-wider ${
+                  overBudgetTasks.length > 0 ? 'text-rose-700' : 'text-slate-600'
+                }`}
+              >
+                {isPt ? 'Acima Orçam.' : 'Over Budget'}
+              </span>
+              <AlertTriangle
+                className={`w-3.5 h-3.5 ${
+                  overBudgetTasks.length > 0 ? 'text-rose-600' : 'text-slate-400'
+                }`}
+              />
+            </div>
+            <p
+              className={`text-xl font-extrabold mt-1 font-mono ${
+                overBudgetTasks.length > 0 ? 'text-rose-900' : 'text-slate-900'
+              }`}
+            >
+              {overBudgetTasks.length}
+            </p>
+          </div>
+        </div>
+
+        {/* Active / Priority Watchlist */}
+        {priorityTasks.length > 0 && (
+          <div className="pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                {isPt ? 'Foco Atual & Alertas' : 'Active Focus & Attention Items'}
+              </h3>
+              <span className="text-2xs text-slate-400">
+                {isPt ? 'Clique para abrir detalhes' : 'Click any item to inspect'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {priorityTasks.map((taskItem) => {
+                const isOver =
+                  (taskItem.estimatedBudget || 0) > 0 &&
+                  (taskItem.actualCost || 0) > (taskItem.estimatedBudget || 0);
+                const taskTitle = isPt
+                  ? taskItem.taskName?.pt || taskItem.taskName?.en
+                  : taskItem.taskName?.en || taskItem.taskName?.pt;
+
+                return (
+                  <button
+                    key={taskItem.id}
+                    type="button"
+                    onClick={() =>
+                      onOpenTask
+                        ? onOpenTask(taskItem)
+                        : onNavigateToCategory(taskItem.categoryId)
+                    }
+                    className={`text-left p-3 rounded-xl border transition-all hover:shadow-xs ${
+                      isOver
+                        ? 'border-rose-200 bg-rose-50/40 hover:border-rose-300'
+                        : 'border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-blue-50/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5 mb-1">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          isOver
+                            ? 'bg-rose-100 text-rose-700'
+                            : 'bg-blue-100 text-blue-700'
+                        }`}
+                      >
+                        {isOver
+                          ? isPt
+                            ? 'Excesso'
+                            : 'Over Budget'
+                          : isPt
+                          ? 'Em Curso'
+                          : 'In Progress'}
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    </div>
+                    <p className="text-xs font-bold text-slate-900 truncate">{taskTitle}</p>
+                    <p className="text-2xs text-slate-500 truncate mt-0.5">
+                      {formatCurrency(taskItem.actualCost || 0, project.currencySymbol)} /{' '}
+                      {formatCurrency(taskItem.estimatedBudget || 0, project.currencySymbol)}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* 2. Spreadsheet Navigation Shortcuts (matching Hub row 12-20) */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">

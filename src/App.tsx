@@ -601,6 +601,10 @@ export function App() {
             selectedFocusCategory={selectedFocusCategory}
             onFocusCategoryChange={setSelectedFocusCategory}
             onNavigateToPlan={() => setCurrentView('plan')}
+            onNavigateToInvoices={() => setCurrentView('invoices')}
+            onNavigateToRentals={() => setCurrentView('rentals')}
+            onAddTask={handleOpenAddTask}
+            onOpenTask={(task) => handleOpenEditTask(task, 'display')}
           />
         ) : currentView === 'plan' ? (
           <Suspense
