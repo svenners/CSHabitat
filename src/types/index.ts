@@ -74,6 +74,9 @@ export interface Task {
   startDate?: string;
   targetDate?: string;
   priority?: 'low' | 'medium' | 'high' | 'critical';
+  isCritical?: boolean;
+  predecessorIds?: string[];
+  successorIds?: string[];
 }
 
 export type CategoryGroup = 'General' | 'FF&E and Furniture' | 'Finishes';

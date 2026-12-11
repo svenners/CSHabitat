@@ -17,6 +17,9 @@ import {
   TrendingUp,
   FileText,
   Receipt,
+  AlertTriangle,
+  GitBranch,
+  ArrowLeft,
 } from 'lucide-react';
 import { Task, Category, TaskStatus, Room, ProjectPlanPhase } from '../types';
 import { formatCurrency } from '../services/calculationService';
@@ -38,6 +41,7 @@ interface TaskModalProps {
   onOpenInvoices?: (taskId?: string) => void;
   onNavigateToPlan?: () => void;
   onNavigateToCategory?: (categoryId: string) => void;
+  onSelectTask?: (task: Task) => void;
   tasks?: Task[];
 }
 
@@ -56,6 +60,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   onOpenInvoices,
   onNavigateToPlan,
   onNavigateToCategory,
+  onSelectTask,
   tasks = [],
 }) => {
   const { t, i18n } = useTranslation();
@@ -85,6 +90,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [startDate, setStartDate] = useState('');
   const [targetDate, setTargetDate] = useState('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
+  const [isCritical, setIsCritical] = useState<boolean>(false);
+  const [predecessorIds, setPredecessorIds] = useState<string[]>([]);
+  const [successorIds, setSuccessorIds] = useState<string[]>([]);
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [suppliersList, setSuppliersList] = useState<string[]>(() => getSuppliers(tasks));
 
@@ -150,6 +158,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setStartDate(taskToEdit.startDate || '');
       setTargetDate(taskToEdit.targetDate || '');
       setPriority(taskToEdit.priority || 'medium');
+      setIsCritical(Boolean(taskToEdit.isCritical || taskToEdit.priority === 'critical'));
+      setPredecessorIds(taskToEdit.predecessorIds || []);
+      setSuccessorIds(taskToEdit.successorIds || []);
       setIsEditMode(initialMode === 'edit');
     } else {
       setCategoryId(initialCategoryId);
@@ -173,6 +184,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setStartDate('');
       setTargetDate('');
       setPriority('medium');
+      setIsCritical(false);
+      setPredecessorIds([]);
+      setSuccessorIds([]);
       setIsEditMode(true);
     }
   }, [taskToEdit, initialCategoryId, isOpen, initialMode]);
@@ -215,7 +229,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       finish: finish.trim() || undefined,
       startDate: startDate || undefined,
       targetDate: targetDate || undefined,
-      priority,
+      priority: isCritical ? 'critical' : priority === 'critical' ? 'high' : priority,
+      isCritical,
+      predecessorIds: predecessorIds.length > 0 ? predecessorIds : undefined,
+      successorIds: successorIds.length > 0 ? successorIds : undefined,
       externalUrls: taskToEdit?.externalUrls || [],
       attachments: taskToEdit?.attachments || [],
     };
@@ -231,6 +248,16 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       p.id === (taskToEdit ? taskToEdit.phaseId || phaseId : phaseId) ||
       (taskToEdit && !taskToEdit.phaseId && p.taskIds.includes(taskToEdit.id))
   );
+
+  const otherTasks = tasks.filter((tItem) => !taskToEdit || tItem.id !== taskToEdit.id);
+  const linkedPredecessors = predecessorIds
+    .map((id) => tasks.find((tItem) => tItem.id === id))
+    .filter((tItem): tItem is Task => Boolean(tItem));
+  const linkedSuccessors = successorIds
+    .map((id) => tasks.find((tItem) => tItem.id === id))
+    .filter((tItem): tItem is Task => Boolean(tItem));
+  const getTaskLabel = (tItem: Task) =>
+    isPt ? tItem.taskName.pt || tItem.taskName.en : tItem.taskName.en || tItem.taskName.pt;
 
   const estBudgetVal = parseFloat(estimatedBudget) || 0;
   const actCostVal = parseFloat(actualCost) || 0;
@@ -284,7 +311,13 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/80">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
               {getStatusBadge(status)}
-              <div>
+              {isCritical && (
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-600 text-white shadow-2xs shrink-0">
+                  <AlertTriangle className="w-3 h-3" />
+                  <span>{isPt ? 'Crítica' : 'Critical'}</span>
+                </span>
+              )}
+              <div className="min-w-0">
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
                   {taskToEdit
                     ? isPt
@@ -504,6 +537,63 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   </div>
                 </div>
               </div>
+
+              {/* Task Dependencies (Predecessors & Successors) in Display Mode */}
+              {(linkedPredecessors.length > 0 || linkedSuccessors.length > 0) && (
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                  <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                    <GitBranch className="w-3.5 h-3.5 text-blue-600" />
+                    <span>{isPt ? 'Dependências de Tarefas' : 'Task Dependencies'}</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <span className="text-2xs font-semibold text-slate-400 uppercase block mb-1.5">
+                        {isPt ? 'Predecessoras (Antes)' : 'Predecessors (Before)'} ({linkedPredecessors.length})
+                      </span>
+                      {linkedPredecessors.length === 0 ? (
+                        <span className="text-2xs text-slate-400 italic">—</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {linkedPredecessors.map((pred) => (
+                            <button
+                              key={pred.id}
+                              type="button"
+                              onClick={() => onSelectTask?.(pred)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-blue-700 text-2xs font-semibold transition-colors max-w-full"
+                            >
+                              <ArrowLeft className="w-3 h-3 text-slate-400 shrink-0" />
+                              <span className="truncate">{getTaskLabel(pred)}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <span className="text-2xs font-semibold text-slate-400 uppercase block mb-1.5">
+                        {isPt ? 'Sucessoras (Depois)' : 'Successors (After)'} ({linkedSuccessors.length})
+                      </span>
+                      {linkedSuccessors.length === 0 ? (
+                        <span className="text-2xs text-slate-400 italic">—</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {linkedSuccessors.map((succ) => (
+                            <button
+                              key={succ.id}
+                              type="button"
+                              onClick={() => onSelectTask?.(succ)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-blue-700 text-2xs font-semibold transition-colors max-w-full"
+                            >
+                              <span className="truncate">{getTaskLabel(succ)}</span>
+                              <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Attachments & Links Drawer Shortcut */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
@@ -793,7 +883,11 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   </label>
                   <select
                     value={priority}
-                    onChange={(e) => setPriority(e.target.value as any)}
+                    onChange={(e) => {
+                      const val = e.target.value as 'low' | 'medium' | 'high' | 'critical';
+                      setPriority(val);
+                      setIsCritical(val === 'critical');
+                    }}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   >
                     <option value="low">{isPt ? 'Baixa' : 'Low'}</option>
@@ -802,6 +896,151 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     <option value="critical">{isPt ? 'Crítica / Rota Crítica' : 'Critical Path'}</option>
                   </select>
                 </div>
+
+                {/* Mark as Critical Task Toggle */}
+                <div className="sm:col-span-3">
+                  <label
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                      isCritical
+                        ? 'bg-rose-50 border-rose-300 text-rose-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <AlertTriangle
+                        className={`w-4 h-4 shrink-0 ${isCritical ? 'text-rose-600' : 'text-slate-400'}`}
+                      />
+                      <div>
+                        <span className="text-xs font-bold block">
+                          {isPt ? 'Marcar como Tarefa Crítica (Rota Crítica)' : 'Mark as Critical Path Task'}
+                        </span>
+                        <span className="text-2xs opacity-75">
+                          {isPt
+                            ? 'Destaca esta tarefa nos mapas de especialidade e no gráfico Gantt.'
+                            : 'Highlights this task across Trade Schedules and the Project Plan Gantt chart.'}
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={isCritical}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setIsCritical(checked);
+                        if (checked) setPriority('critical');
+                        else if (priority === 'critical') setPriority('high');
+                      }}
+                      className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 cursor-pointer"
+                    />
+                  </label>
+                </div>
+
+                {/* Predecessor & Successor Dependencies */}
+                {otherTasks.length > 0 && (
+                  <div className="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200">
+                    {/* Predecessors */}
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                        <ArrowLeft className="w-3.5 h-3.5 text-blue-600" />
+                        <span>{isPt ? 'Tarefas Predecessoras' : 'Predecessor Tasks'}</span>
+                      </label>
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (!id) return;
+                          setPredecessorIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+                          setSuccessorIds((prev) => prev.filter((s) => s !== id));
+                        }}
+                        className="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white text-slate-900 focus:border-blue-500 focus:outline-none"
+                      >
+                        <option value="">
+                          {isPt ? '+ Adicionar tarefa predecessora...' : '+ Add predecessor task...'}
+                        </option>
+                        {otherTasks
+                          .filter((tItem) => !predecessorIds.includes(tItem.id))
+                          .map((tItem) => (
+                            <option key={tItem.id} value={tItem.id}>
+                              {getTaskLabel(tItem)} ({tItem.section})
+                            </option>
+                          ))}
+                      </select>
+                      {linkedPredecessors.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {linkedPredecessors.map((pred) => (
+                            <span
+                              key={pred.id}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-2xs font-semibold text-slate-700 max-w-full"
+                            >
+                              <span className="truncate max-w-[160px]">{getTaskLabel(pred)}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPredecessorIds((prev) => prev.filter((id) => id !== pred.id))
+                                }
+                                className="text-slate-400 hover:text-rose-600"
+                                title={isPt ? 'Remover' : 'Remove'}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Successors */}
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                        <ArrowRight className="w-3.5 h-3.5 text-indigo-600" />
+                        <span>{isPt ? 'Tarefas Sucessoras' : 'Successor Tasks'}</span>
+                      </label>
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (!id) return;
+                          setSuccessorIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+                          setPredecessorIds((prev) => prev.filter((p) => p !== id));
+                        }}
+                        className="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white text-slate-900 focus:border-blue-500 focus:outline-none"
+                      >
+                        <option value="">
+                          {isPt ? '+ Adicionar tarefa sucessora...' : '+ Add successor task...'}
+                        </option>
+                        {otherTasks
+                          .filter((tItem) => !successorIds.includes(tItem.id))
+                          .map((tItem) => (
+                            <option key={tItem.id} value={tItem.id}>
+                              {getTaskLabel(tItem)} ({tItem.section})
+                            </option>
+                          ))}
+                      </select>
+                      {linkedSuccessors.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {linkedSuccessors.map((succ) => (
+                            <span
+                              key={succ.id}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-2xs font-semibold text-slate-700 max-w-full"
+                            >
+                              <span className="truncate max-w-[160px]">{getTaskLabel(succ)}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSuccessorIds((prev) => prev.filter((id) => id !== succ.id))
+                                }
+                                className="text-slate-400 hover:text-rose-600"
+                                title={isPt ? 'Remover' : 'Remove'}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {phases.length > 0 && (
                   <div className="sm:col-span-3">

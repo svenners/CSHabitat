@@ -136,8 +136,8 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
               {isPt ? 'Em Curso' : 'In Progress'}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" />
-              {isPt ? 'Em Atraso' : 'Overdue'}
+              <span className="w-2.5 h-2.5 rounded-sm bg-rose-600 ring-1 ring-rose-300" />
+              {isPt ? 'Crítica / Atraso' : 'Critical / Overdue'}
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-sm bg-slate-400" />
@@ -322,6 +322,9 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                         const tWidth = Math.min(100 - tLeft, Math.max(1.8, (tSpan / totalSpanMs) * 100));
 
                         const tOverdue = tItem.status !== 'Completed' && tEnd < todayStart;
+                        const tCritical = Boolean(tItem.isCritical || tItem.priority === 'critical');
+                        const predCount = tItem.predecessorIds?.length || 0;
+                        const succCount = tItem.successorIds?.length || 0;
                         const tTitle = isPt
                           ? tItem.taskName.pt || tItem.taskName.en
                           : tItem.taskName.en || tItem.taskName.pt;
@@ -329,23 +332,39 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                         const taskColor =
                           tItem.status === 'Completed'
                             ? 'bg-emerald-400/90 hover:bg-emerald-500'
+                            : tCritical
+                            ? 'bg-rose-600 hover:bg-rose-700 ring-1 ring-rose-300'
                             : tOverdue
                             ? 'bg-rose-400/90 hover:bg-rose-500'
                             : tItem.status === 'In Progress'
                             ? 'bg-sky-500/90 hover:bg-sky-600'
                             : 'bg-indigo-400/80 hover:bg-indigo-500';
 
+                        const depTooltip =
+                          predCount > 0 || succCount > 0
+                            ? `\n${isPt ? 'Dependências' : 'Dependencies'}: ${predCount} ${isPt ? 'pred' : 'pred'} / ${succCount} ${isPt ? 'suc' : 'succ'}`
+                            : '';
+
                         return (
                           <div key={tItem.id} className="flex items-center hover:bg-blue-50/30 transition-colors">
                             <button
                               type="button"
                               onClick={() => onOpenTask?.(tItem)}
-                              className="w-56 sm:w-64 shrink-0 pl-10 pr-4 py-1.5 border-r border-slate-100 text-left min-w-0"
+                              className="w-56 sm:w-64 shrink-0 pl-10 pr-4 py-1.5 border-r border-slate-100 text-left min-w-0 flex items-center gap-1.5"
                               title={tTitle}
                             >
-                              <p className="text-[11px] font-medium text-slate-600 truncate hover:text-blue-600">
+                              <p
+                                className={`text-[11px] truncate hover:text-blue-600 ${
+                                  tCritical ? 'font-bold text-rose-700' : 'font-medium text-slate-600'
+                                }`}
+                              >
                                 ↳ {tTitle}
                               </p>
+                              {tCritical && (
+                                <span className="px-1 py-0.2 rounded bg-rose-100 text-rose-700 text-[8px] font-extrabold uppercase shrink-0">
+                                  {isPt ? 'Crít' : 'Crit'}
+                                </span>
+                              )}
                             </button>
                             <div className="flex-1 relative h-7">
                               {monthSegments.map((seg, idx) => (
@@ -366,7 +385,7 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                                 onClick={() => onOpenTask?.(tItem)}
                                 style={{ left: `${tLeft}%`, width: `${tWidth}%` }}
                                 className={`absolute top-1.5 h-4 rounded-md ${taskColor} text-white px-1.5 flex items-center text-[9px] font-semibold shadow-2xs transition-colors cursor-pointer z-10 overflow-hidden`}
-                                title={`${tTitle}\n${formatShort(tStart)} → ${formatShort(tEnd)} (${tItem.status || 'Not Started'})`}
+                                title={`${tTitle}${tCritical ? (isPt ? ' [CRÍTICA]' : ' [CRITICAL]') : ''}\n${formatShort(tStart)} → ${formatShort(tEnd)} (${tItem.status || 'Not Started'})${depTooltip}`}
                               >
                                 <span className="truncate">{tTitle}</span>
                               </button>

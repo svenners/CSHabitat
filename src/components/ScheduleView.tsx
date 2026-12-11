@@ -545,9 +545,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                         />
                       </td>
                       <td className="py-3.5 px-4">{getStatusBadge(task.status)}</td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 max-w-[200px]">
-                        <div className="truncate" title={taskTitle}>
-                          {taskTitle}
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 max-w-[220px]">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="truncate" title={taskTitle}>
+                            {taskTitle}
+                          </span>
+                          {(task.isCritical || task.priority === 'critical') && (
+                            <span
+                              className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold uppercase tracking-wider shrink-0"
+                              title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                            >
+                              {isPt ? 'Crítica' : 'Critical'}
+                            </span>
+                          )}
                         </div>
                         {task.drawingRef && (
                           <span className="text-2xs text-slate-400 font-mono">
@@ -564,6 +574,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                 ? `${isPt ? 'Início' : 'Start'}: ${task.startDate}`
                                 : `${isPt ? 'Limite' : 'Due'}: ${task.targetDate}`}
                             </span>
+                          </div>
+                        )}
+                        {((task.predecessorIds?.length || 0) > 0 || (task.successorIds?.length || 0) > 0) && (
+                          <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-medium mt-0.5">
+                            {(task.predecessorIds?.length || 0) > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                ← {task.predecessorIds?.length} {isPt ? 'pred' : 'pred'}
+                              </span>
+                            )}
+                            {(task.successorIds?.length || 0) > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                {task.successorIds?.length} {isPt ? 'suc' : 'succ'} →
+                              </span>
+                            )}
                           </div>
                         )}
                       </td>

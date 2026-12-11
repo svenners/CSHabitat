@@ -278,17 +278,57 @@ export function App() {
   };
 
   const handleSaveTask = async (taskData: Task) => {
-    const taskWithProp = { ...taskData, propertyId: activePropertyId };
-    await saveTask(taskWithProp);
-    setTasks((prev) => {
-      const idx = prev.findIndex((t) => t.id === taskWithProp.id);
-      if (idx >= 0) {
-        const copy = [...prev];
-        copy[idx] = taskWithProp;
-        return copy;
-      }
-      return [taskWithProp, ...prev];
-    });
+    const taskWithProp: Task = {
+      ...taskData,
+      propertyId: activePropertyId,
+      predecessorIds: Array.from(new Set((taskData.predecessorIds || []).filter((id) => id !== taskData.id))),
+      successorIds: Array.from(new Set((taskData.successorIds || []).filter((id) => id !== taskData.id))),
+    };
+
+    const predSet = new Set(taskWithProp.predecessorIds);
+    const succSet = new Set(taskWithProp.successorIds);
+    const siblingUpdates: Task[] = [];
+
+    const nextTasks = (() => {
+      const exists = tasks.some((t) => t.id === taskWithProp.id);
+      const baseList = exists
+        ? tasks.map((t) => (t.id === taskWithProp.id ? taskWithProp : t))
+        : [taskWithProp, ...tasks];
+
+      return baseList.map((other) => {
+        if (other.id === taskWithProp.id) return other;
+
+        const prevSuccs = other.successorIds || [];
+        const prevPreds = other.predecessorIds || [];
+        const shouldHaveSucc = predSet.has(other.id);
+        const shouldHavePred = succSet.has(other.id);
+
+        const hasSucc = prevSuccs.includes(taskWithProp.id);
+        const hasPred = prevPreds.includes(taskWithProp.id);
+
+        if (shouldHaveSucc === hasSucc && shouldHavePred === hasPred) {
+          return other;
+        }
+
+        const nextSuccs = shouldHaveSucc
+          ? Array.from(new Set([...prevSuccs, taskWithProp.id]))
+          : prevSuccs.filter((id) => id !== taskWithProp.id);
+        const nextPreds = shouldHavePred
+          ? Array.from(new Set([...prevPreds, taskWithProp.id]))
+          : prevPreds.filter((id) => id !== taskWithProp.id);
+
+        const updatedOther: Task = {
+          ...other,
+          successorIds: nextSuccs.length > 0 ? nextSuccs : undefined,
+          predecessorIds: nextPreds.length > 0 ? nextPreds : undefined,
+        };
+        siblingUpdates.push(updatedOther);
+        return updatedOther;
+      });
+    })();
+
+    setTasks(nextTasks);
+    await Promise.all([saveTask(taskWithProp), ...siblingUpdates.map((t) => saveTask(t))]);
     setNotification(t('save'));
     setTimeout(() => setNotification(null), 3000);
   };
@@ -722,6 +762,7 @@ export function App() {
         onOpenInvoices={() => setCurrentView('invoices')}
         onNavigateToPlan={() => setCurrentView('plan')}
         onNavigateToCategory={handleNavigateToCategory}
+        onSelectTask={(task) => handleOpenEditTask(task, 'display')}
         tasks={tasks}
       />
 
