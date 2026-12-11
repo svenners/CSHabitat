@@ -92,6 +92,53 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [dragStart, setDragStart] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [scrollStart, setScrollStart] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [nativeBlobUrl, setNativeBlobUrl] = useState<string | null>(null);
+
+  // Convert data: URIs to Blob URLs so browsers can natively render them in new tabs & <object>
+  const createBlobUrlFromDataUri = (dataUri: string): string | null => {
+    try {
+      const [header, base64Data] = dataUri.split(',');
+      if (!header || !base64Data) return null;
+      const mimeMatch = header.match(/data:([^;]+);base64/i);
+      const mimeType = mimeMatch ? mimeMatch[1] : isPdf ? 'application/pdf' : 'image/png';
+      const binaryStr = atob(base64Data);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: mimeType });
+      return URL.createObjectURL(blob);
+    } catch (err) {
+      console.warn('[FloorplanViewer] Failed to convert data URI to Blob URL:', err);
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    if (!url.startsWith('data:')) {
+      setNativeBlobUrl(null);
+      return;
+    }
+    const created = createBlobUrlFromDataUri(url);
+    setNativeBlobUrl(created);
+    return () => {
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [url, isPdf]);
+
+  const handleOpenFullTab = () => {
+    if (url.startsWith('data:')) {
+      // Create a dedicated Blob URL so closing this modal does not revoke the opened tab's URL
+      const tabBlobUrl = createBlobUrlFromDataUri(url);
+      if (tabBlobUrl) {
+        window.open(tabBlobUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const resolvedNativeUrl = nativeBlobUrl || url;
 
   // Zoom handlers
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 3.5));
@@ -339,20 +386,19 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
           )}
 
           {/* Open in Full Tab */}
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={handleOpenFullTab}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-2xs transition-all shadow-xs"
             title={isPt ? 'Abrir em nova aba' : 'Open in new tab'}
           >
             <ExternalLink className="w-3 h-3" />
             <span className="hidden sm:inline">{isPt ? 'Nova Aba' : 'Full Tab'}</span>
-          </a>
+          </button>
 
           {/* Download */}
           <a
-            href={url}
+            href={resolvedNativeUrl}
             download={name || 'Floorplan'}
             className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors"
             title={isPt ? 'Baixar Arquivo' : 'Download File'}
@@ -386,12 +432,12 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
             /* Native Browser PDF fallback viewer */
             <div className="w-full h-full min-h-[480px] flex flex-col items-center justify-center bg-slate-900">
               <object
-                data={`${url}#toolbar=1&navpanes=0`}
+                data={`${resolvedNativeUrl}#toolbar=1&navpanes=0`}
                 type="application/pdf"
                 className="w-full h-full min-h-[480px] border-0 rounded-2xl"
               >
                 <iframe
-                  src={`${url}#toolbar=1&navpanes=0`}
+                  src={`${resolvedNativeUrl}#toolbar=1&navpanes=0`}
                   className="w-full h-full min-h-[480px] border-0 rounded-2xl"
                   title={name || 'Architectural Floorplan PDF'}
                 >
@@ -402,15 +448,14 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
                         ? 'Visualização de PDF integrada não suportada diretamente pelo navegador.'
                         : 'Your browser does not support embedded PDF preview.'}
                     </p>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={handleOpenFullTab}
                       className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>{isPt ? 'Abrir PDF em Nova Aba' : 'Open PDF in New Window'}</span>
-                    </a>
+                    </button>
                   </div>
                 </iframe>
               </object>
@@ -442,15 +487,14 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{isPt ? 'Tentar Novamente' : 'Retry'}</span>
               </button>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={handleOpenFullTab}
                 className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{isPt ? 'Abrir Link Direto' : 'Open Direct Link'}</span>
-              </a>
+              </button>
             </div>
           </div>
         ) : (
