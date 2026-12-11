@@ -597,6 +597,7 @@ export function App() {
             categories={categories}
             tasks={tasks}
             metrics={hubMetrics}
+            activities={activities}
             onNavigateToCategory={handleNavigateToCategory}
             selectedFocusCategory={selectedFocusCategory}
             onFocusCategoryChange={setSelectedFocusCategory}

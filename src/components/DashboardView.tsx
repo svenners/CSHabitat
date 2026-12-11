@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Wallet,
@@ -33,18 +33,33 @@ import {
   Receipt,
   KeyRound,
 } from 'lucide-react';
-import { Category, Task, ProjectDetails, HubSummaryMetrics } from '../types';
+import { Category, Task, ProjectDetails, HubSummaryMetrics, LandlordActivity, ProjectPlan } from '../types';
 import { MetricCard } from './MetricCard';
 import { FloorplanViewer } from './FloorplanViewer';
 import { BudgetCharts } from './BudgetCharts';
 import { formatCurrency } from '../services/calculationService';
 import { generateTasksCsv, downloadCsv, generateProjectBackup, downloadJson } from '../services/exportService';
+import { fetchProjectPlan } from '../services/firebase';
+import { generateDefaultProjectPlan } from '../services/projectPlanService';
+
+interface DashboardActivityItem {
+  id: string;
+  source: 'phase' | 'task' | 'property';
+  title: string;
+  subtitle?: string;
+  dueDate: string; // YYYY-MM-DD
+  dateLabel: string;
+  daysDelta: number; // negative = overdue, 0 = today, positive = days ahead
+  isActiveNow?: boolean;
+  onClick?: () => void;
+}
 
 interface DashboardViewProps {
   project: ProjectDetails;
   categories: Category[];
   tasks: Task[];
   metrics: HubSummaryMetrics;
+  activities?: LandlordActivity[];
   onNavigateToCategory: (categoryId: string) => void;
   selectedFocusCategory: string;
   onFocusCategoryChange: (categoryId: string) => void;
@@ -60,6 +75,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   categories,
   tasks,
   metrics,
+  activities = [],
   onNavigateToCategory,
   selectedFocusCategory,
   onFocusCategoryChange,
@@ -99,6 +115,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         return cat?.group.toLowerCase().includes(activeFilterChip.toLowerCase());
       });
 
+  const [projectPlan, setProjectPlan] = useState<ProjectPlan | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPlan() {
+      try {
+        const saved = await fetchProjectPlan(project.id);
+        if (!cancelled) {
+          setProjectPlan(saved || generateDefaultProjectPlan(project, tasks));
+        }
+      } catch {
+        if (!cancelled) {
+          setProjectPlan(generateDefaultProjectPlan(project, tasks));
+        }
+      }
+    }
+    loadPlan();
+    return () => {
+      cancelled = true;
+    };
+  }, [project, tasks]);
+
   // Project Management live metrics
   const totalTasksCount = tasks.length;
   const completedCount = tasks.filter((tItem) => tItem.status === 'Completed').length;
@@ -113,14 +151,139 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const completionPct =
     totalTasksCount > 0 ? Math.round((completedCount / totalTasksCount) * 100) : 0;
 
-  // Priority tasks: active in-progress or over-budget items
-  const priorityTasks = [
-    ...overBudgetTasks,
-    ...tasks.filter(
-      (tItem) =>
-        tItem.status === 'In Progress' && !overBudgetTasks.some((o) => o.id === tItem.id)
-    ),
-  ].slice(0, 4);
+  // Build unified Overdue & Next-4-Weeks Activities from Project Plan phases, dated Tasks, and Property Activities
+  const { overdueActivities, upcomingActivities, windowRangeLabel } = useMemo(() => {
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const fourWeeksEnd = new Date(todayStart.getTime() + 28 * MS_PER_DAY);
+
+    const parseLocalDate = (dateStr?: string): Date | null => {
+      if (!dateStr) return null;
+      const parts = dateStr.split('T')[0].split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
+    const formatShortDate = (d: Date) =>
+      d.toLocaleDateString(isPt ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'short' });
+
+    const overdue: DashboardActivityItem[] = [];
+    const upcoming: DashboardActivityItem[] = [];
+
+    // 1. Project Plan Phases
+    const phases = projectPlan?.phases || [];
+    for (const phase of phases) {
+      if (phase.status === 'completed') continue;
+      const pStart = parseLocalDate(phase.startDate);
+      const pEnd = parseLocalDate(phase.endDate);
+      if (!pStart || !pEnd) continue;
+
+      const phaseTitle = isPt ? phase.namePt : phase.name;
+      const phaseMilestone = isPt ? phase.milestonePt : phase.milestone;
+
+      if (pEnd < todayStart) {
+        const daysDelta = Math.round((pEnd.getTime() - todayStart.getTime()) / MS_PER_DAY);
+        overdue.push({
+          id: `phase-${phase.id}`,
+          source: 'phase',
+          title: `${isPt ? 'Fase' : 'Phase'} ${phase.phaseNumber}: ${phaseTitle}`,
+          subtitle: phaseMilestone,
+          dueDate: phase.endDate,
+          dateLabel: formatShortDate(pEnd),
+          daysDelta,
+          onClick: onNavigateToPlan,
+        });
+      } else if (pStart <= fourWeeksEnd && pEnd >= todayStart) {
+        const isActiveNow = pStart <= todayStart && pEnd >= todayStart;
+        const refDate = isActiveNow ? pEnd : pStart;
+        const daysDelta = Math.round((refDate.getTime() - todayStart.getTime()) / MS_PER_DAY);
+        upcoming.push({
+          id: `phase-${phase.id}`,
+          source: 'phase',
+          title: `${isPt ? 'Fase' : 'Phase'} ${phase.phaseNumber}: ${phaseTitle}`,
+          subtitle: phaseMilestone,
+          dueDate: isActiveNow ? phase.endDate : phase.startDate,
+          dateLabel: `${formatShortDate(pStart)} – ${formatShortDate(pEnd)}`,
+          daysDelta,
+          isActiveNow,
+          onClick: onNavigateToPlan,
+        });
+      }
+    }
+
+    // 2. Renovation Tasks with targetDate or startDate
+    for (const taskItem of tasks) {
+      if (taskItem.status === 'Completed') continue;
+      const dueStr = taskItem.targetDate || taskItem.startDate;
+      const d = parseLocalDate(dueStr);
+      if (!d || !dueStr) continue;
+
+      const daysDelta = Math.round((d.getTime() - todayStart.getTime()) / MS_PER_DAY);
+      const title = isPt
+        ? taskItem.taskName?.pt || taskItem.taskName?.en
+        : taskItem.taskName?.en || taskItem.taskName?.pt;
+      const subtitle = taskItem.contractorName || (isPt ? taskItem.sectionPt || taskItem.section : taskItem.section);
+
+      const item: DashboardActivityItem = {
+        id: `task-${taskItem.id}`,
+        source: 'task',
+        title,
+        subtitle,
+        dueDate: dueStr,
+        dateLabel: formatShortDate(d),
+        daysDelta,
+        onClick: () =>
+          onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
+      };
+
+      if (d < todayStart) {
+        overdue.push(item);
+      } else if (d <= fourWeeksEnd) {
+        upcoming.push(item);
+      }
+    }
+
+    // 3. Property Management / Landlord Activities for this property
+    const propActivities = activities.filter((a) => a.propertyId === project.id && !a.completed);
+    for (const act of propActivities) {
+      const d = parseLocalDate(act.dueDate);
+      if (!d) continue;
+      const daysDelta = Math.round((d.getTime() - todayStart.getTime()) / MS_PER_DAY);
+      const title = isPt ? act.titlePt || act.title : act.title || act.titlePt;
+
+      const item: DashboardActivityItem = {
+        id: `prop-${act.id}`,
+        source: 'property',
+        title,
+        subtitle: act.notes,
+        dueDate: act.dueDate,
+        dateLabel: formatShortDate(d),
+        daysDelta,
+        onClick: onNavigateToRentals,
+      };
+
+      if (d < todayStart) {
+        overdue.push(item);
+      } else if (d <= fourWeeksEnd) {
+        upcoming.push(item);
+      }
+    }
+
+    // Sort overdue by most overdue first; upcoming by soonest first (active phases first)
+    overdue.sort((a, b) => a.daysDelta - b.daysDelta);
+    upcoming.sort((a, b) => {
+      if (a.isActiveNow && !b.isActiveNow) return -1;
+      if (!a.isActiveNow && b.isActiveNow) return 1;
+      return a.dueDate.localeCompare(b.dueDate);
+    });
+
+    return {
+      overdueActivities: overdue,
+      upcomingActivities: upcoming,
+      windowRangeLabel: `${formatShortDate(todayStart)} – ${formatShortDate(fourWeeksEnd)}`,
+    };
+  }, [projectPlan, tasks, activities, project.id, isPt, onNavigateToPlan, onNavigateToRentals, onOpenTask, onNavigateToCategory]);
 
   return (
     <div className="space-y-8 pb-16">
@@ -387,70 +550,200 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Active / Priority Watchlist */}
-        {priorityTasks.length > 0 && (
-          <div className="pt-2 border-t border-slate-100">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                {isPt ? 'Foco Atual & Alertas' : 'Active Focus & Attention Items'}
-              </h3>
-              <span className="text-2xs text-slate-400">
-                {isPt ? 'Clique para abrir detalhes' : 'Click any item to inspect'}
+        {/* Overdue & Next 4 Weeks Activities */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          {/* Overdue Activities */}
+          <div
+            className={`rounded-xl border p-4 space-y-3 ${
+              overdueActivities.length > 0
+                ? 'border-rose-200 bg-rose-50/40'
+                : 'border-slate-200/80 bg-slate-50/50'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertTriangle
+                  className={`w-4 h-4 shrink-0 ${
+                    overdueActivities.length > 0 ? 'text-rose-600' : 'text-emerald-600'
+                  }`}
+                />
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                  {isPt ? 'Atividades em Atraso' : 'Overdue Activities'}
+                </h3>
+              </div>
+              <span
+                className={`px-2 py-0.5 rounded-full text-2xs font-bold font-mono ${
+                  overdueActivities.length > 0
+                    ? 'bg-rose-100 text-rose-700'
+                    : 'bg-emerald-100 text-emerald-700'
+                }`}
+              >
+                {overdueActivities.length}
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {priorityTasks.map((taskItem) => {
-                const isOver =
-                  (taskItem.estimatedBudget || 0) > 0 &&
-                  (taskItem.actualCost || 0) > (taskItem.estimatedBudget || 0);
-                const taskTitle = isPt
-                  ? taskItem.taskName?.pt || taskItem.taskName?.en
-                  : taskItem.taskName?.en || taskItem.taskName?.pt;
 
-                return (
-                  <button
-                    key={taskItem.id}
-                    type="button"
-                    onClick={() =>
-                      onOpenTask
-                        ? onOpenTask(taskItem)
-                        : onNavigateToCategory(taskItem.categoryId)
-                    }
-                    className={`text-left p-3 rounded-xl border transition-all hover:shadow-xs ${
-                      isOver
-                        ? 'border-rose-200 bg-rose-50/40 hover:border-rose-300'
-                        : 'border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-blue-50/30'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1.5 mb-1">
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          isOver
-                            ? 'bg-rose-100 text-rose-700'
-                            : 'bg-blue-100 text-blue-700'
-                        }`}
-                      >
-                        {isOver
-                          ? isPt
-                            ? 'Excesso'
-                            : 'Over Budget'
-                          : isPt
-                          ? 'Em Curso'
-                          : 'In Progress'}
-                      </span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    </div>
-                    <p className="text-xs font-bold text-slate-900 truncate">{taskTitle}</p>
-                    <p className="text-2xs text-slate-500 truncate mt-0.5">
-                      {formatCurrency(taskItem.actualCost || 0, project.currencySymbol)} /{' '}
-                      {formatCurrency(taskItem.estimatedBudget || 0, project.currencySymbol)}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
+            {overdueActivities.length === 0 ? (
+              <div className="flex items-center gap-2 py-4 px-3 rounded-lg bg-white/80 border border-slate-200/60 text-xs text-slate-500">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>
+                  {isPt
+                    ? 'Nenhuma atividade em atraso — projeto em dia!'
+                    : 'No overdue activities — schedule is on track.'}
+                </span>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {overdueActivities.map((item) => {
+                  const daysLate = Math.abs(item.daysDelta);
+                  const sourceLabel =
+                    item.source === 'phase'
+                      ? isPt
+                        ? 'Fase'
+                        : 'Phase'
+                      : item.source === 'task'
+                      ? isPt
+                        ? 'Tarefa'
+                        : 'Task'
+                      : isPt
+                      ? 'Imóvel'
+                      : 'Property';
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={item.onClick}
+                      className="w-full text-left p-2.5 rounded-xl bg-white border border-rose-200/80 hover:border-rose-400 hover:shadow-xs transition-all flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold uppercase">
+                            {sourceLabel}
+                          </span>
+                          <span className="text-[11px] font-semibold text-rose-600">
+                            {isPt ? `${daysLate}d em atraso` : `${daysLate}d overdue`}
+                          </span>
+                          <span className="text-[11px] text-slate-400">• {item.dateLabel}</span>
+                        </div>
+                        <p className="text-xs font-bold text-slate-900 truncate">{item.title}</p>
+                        {item.subtitle && (
+                          <p className="text-2xs text-slate-500 truncate">{item.subtitle}</p>
+                        )}
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Next 4 Weeks Activities */}
+          <div className="rounded-xl border border-blue-200/80 bg-blue-50/30 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                  {isPt ? 'Próximas 4 Semanas' : 'Next 4 Weeks'}
+                </h3>
+                <span className="text-2xs text-slate-500 font-medium">({windowRangeLabel})</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-2xs font-bold font-mono">
+                {upcomingActivities.length}
+              </span>
+            </div>
+
+            {upcomingActivities.length === 0 ? (
+              <div className="flex items-center justify-between gap-2 py-4 px-3 rounded-lg bg-white/80 border border-slate-200/60 text-xs text-slate-500">
+                <span>
+                  {isPt
+                    ? 'Nenhuma atividade prevista nas próximas 4 semanas.'
+                    : 'No activities scheduled in the next 4 weeks.'}
+                </span>
+                {onNavigateToPlan && (
+                  <button
+                    type="button"
+                    onClick={onNavigateToPlan}
+                    className="text-blue-600 hover:underline font-semibold shrink-0"
+                  >
+                    {isPt ? 'Ver Plano' : 'View Plan'}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {upcomingActivities.map((item) => {
+                  const sourceLabel =
+                    item.source === 'phase'
+                      ? isPt
+                        ? 'Fase'
+                        : 'Phase'
+                      : item.source === 'task'
+                      ? isPt
+                        ? 'Tarefa'
+                        : 'Task'
+                      : isPt
+                      ? 'Imóvel'
+                      : 'Property';
+
+                  const timingLabel = item.isActiveNow
+                    ? isPt
+                      ? 'Em curso'
+                      : 'Active now'
+                    : item.daysDelta === 0
+                    ? isPt
+                      ? 'Hoje'
+                      : 'Today'
+                    : item.daysDelta === 1
+                    ? isPt
+                      ? 'Amanhã'
+                      : 'Tomorrow'
+                    : isPt
+                    ? `Em ${item.daysDelta}d`
+                    : `In ${item.daysDelta}d`;
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={item.onClick}
+                      className="w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-xs transition-all flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                              item.source === 'phase'
+                                ? 'bg-indigo-100 text-indigo-700'
+                                : item.source === 'task'
+                                ? 'bg-blue-100 text-blue-700'
+                                : 'bg-emerald-100 text-emerald-700'
+                            }`}
+                          >
+                            {sourceLabel}
+                          </span>
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              item.isActiveNow ? 'text-blue-600' : 'text-slate-600'
+                            }`}
+                          >
+                            {timingLabel}
+                          </span>
+                          <span className="text-[11px] text-slate-400">• {item.dateLabel}</span>
+                        </div>
+                        <p className="text-xs font-bold text-slate-900 truncate">{item.title}</p>
+                        {item.subtitle && (
+                          <p className="text-2xs text-slate-500 truncate">{item.subtitle}</p>
+                        )}
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* 2. Spreadsheet Navigation Shortcuts (matching Hub row 12-20) */}
