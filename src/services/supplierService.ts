@@ -1,4 +1,4 @@
-import { Task } from '../types';
+import { Task, SupplierProfile } from '../types';
 
 export const DEFAULT_SUPPLIERS: string[] = [
   'Alves & Silva Lda',
@@ -14,7 +14,32 @@ export const DEFAULT_SUPPLIERS: string[] = [
   'Woodwork Ltd',
 ];
 
+export const BRAZILIAN_BANKS: { code: string; name: string }[] = [
+  { code: '001', name: 'Banco do Brasil' },
+  { code: '033', name: 'Santander' },
+  { code: '077', name: 'Banco Inter' },
+  { code: '104', name: 'Caixa Econômica Federal' },
+  { code: '197', name: 'Stone Pagamentos' },
+  { code: '208', name: 'BTG Pactual' },
+  { code: '237', name: 'Bradesco' },
+  { code: '260', name: 'Nubank (Nu Pagamentos)' },
+  { code: '290', name: 'PagBank (PagSeguro)' },
+  { code: '323', name: 'Mercado Pago' },
+  { code: '336', name: 'C6 Bank' },
+  { code: '341', name: 'Itaú Unibanco' },
+  { code: '422', name: 'Banco Safra' },
+  { code: '748', name: 'Sicredi' },
+  { code: '756', name: 'Sicoob' },
+];
+
+export const BRAZILIAN_STATES: string[] = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+  'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+  'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+];
+
 const STORAGE_KEY = 'cshabitat_suppliers';
+const PROFILES_STORAGE_KEY = 'cshabitat_supplier_profiles_v1';
 
 /**
  * Retrieves the current configured list of suppliers.
@@ -140,4 +165,154 @@ function sortSuppliers(list: string[]): string[] {
   });
 
   return unique.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+// =========================================================================
+// RICH SUPPLIER PROFILES (Brazilian Fiscal, Contact & Bank/PIX Details)
+// =========================================================================
+
+function slugifySupplierId(name: string): string {
+  return `sup-${name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`;
+}
+
+function readStoredProfiles(): SupplierProfile[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredProfiles(profiles: SupplierProfile[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+  } catch (err) {
+    console.error('Failed to save supplier profiles to localStorage:', err);
+  }
+}
+
+/**
+ * Returns full SupplierProfile entries for every configured supplier.
+ * Ensures any supplier name in the string list or tasks has at least a base profile.
+ */
+export function getSupplierProfiles(existingTasks?: Task[]): SupplierProfile[] {
+  const names = getSuppliers(existingTasks);
+  const stored = readStoredProfiles();
+  const byLowerName = new Map<string, SupplierProfile>();
+
+  stored.forEach((p) => {
+    if (p.name?.trim()) {
+      byLowerName.set(p.name.trim().toLowerCase(), p);
+    }
+  });
+
+  const merged: SupplierProfile[] = names.map((name) => {
+    const existing = byLowerName.get(name.toLowerCase());
+    if (existing) return existing;
+    return {
+      id: slugifySupplierId(name),
+      name,
+      documentType: 'CNPJ',
+    };
+  });
+
+  return merged.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+}
+
+export function getSupplierProfileByName(
+  name: string,
+  existingTasks?: Task[]
+): SupplierProfile | undefined {
+  const lower = name.trim().toLowerCase();
+  if (!lower) return undefined;
+  return getSupplierProfiles(existingTasks).find((p) => p.name.toLowerCase() === lower);
+}
+
+/**
+ * Creates or updates a full SupplierProfile and syncs the name list + update event.
+ */
+export function saveSupplierProfile(
+  profile: SupplierProfile,
+  existingTasks?: Task[],
+  previousName?: string
+): { success: boolean; profile?: SupplierProfile; profiles: SupplierProfile[]; error?: string } {
+  const trimmedName = profile.name?.trim();
+  if (!trimmedName) {
+    return {
+      success: false,
+      profiles: getSupplierProfiles(existingTasks),
+      error: 'Supplier name cannot be empty',
+    };
+  }
+
+  const currentNames = getSuppliers(existingTasks);
+  const oldLower = previousName?.trim().toLowerCase();
+  const newLower = trimmedName.toLowerCase();
+
+  // Check duplicate name against other suppliers
+  const isDuplicate = currentNames.some(
+    (s) => s.toLowerCase() === newLower && s.toLowerCase() !== oldLower
+  );
+  if (isDuplicate) {
+    return {
+      success: false,
+      profiles: getSupplierProfiles(existingTasks),
+      error: 'Another supplier with this name already exists',
+    };
+  }
+
+  const cleanProfile: SupplierProfile = {
+    ...profile,
+    id: profile.id || slugifySupplierId(trimmedName),
+    name: trimmedName,
+    updatedAt: new Date().toISOString(),
+  };
+
+  // Update stored profiles
+  const stored = readStoredProfiles().filter(
+    (p) =>
+      p.id !== cleanProfile.id &&
+      p.name.toLowerCase() !== newLower &&
+      (!oldLower || p.name.toLowerCase() !== oldLower)
+  );
+  stored.push(cleanProfile);
+  writeStoredProfiles(stored);
+
+  // Sync flat string list and dispatch update event
+  let nextNames: string[];
+  if (oldLower && currentNames.some((s) => s.toLowerCase() === oldLower)) {
+    nextNames = currentNames.map((s) => (s.toLowerCase() === oldLower ? trimmedName : s));
+  } else if (!currentNames.some((s) => s.toLowerCase() === newLower)) {
+    nextNames = [...currentNames, trimmedName];
+  } else {
+    nextNames = currentNames;
+  }
+  saveSuppliers(nextNames);
+
+  return {
+    success: true,
+    profile: cleanProfile,
+    profiles: getSupplierProfiles(existingTasks),
+  };
+}
+
+/**
+ * Deletes a supplier profile and removes it from the configured supplier list.
+ */
+export function deleteSupplierProfile(name: string, existingTasks?: Task[]): SupplierProfile[] {
+  const lower = name.trim().toLowerCase();
+  const stored = readStoredProfiles().filter((p) => p.name.toLowerCase() !== lower);
+  writeStoredProfiles(stored);
+  removeSupplier(name, existingTasks);
+  return getSupplierProfiles(existingTasks);
 }

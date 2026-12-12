@@ -208,4 +208,37 @@ export interface HubSummaryMetrics {
   };
 }
 
+export interface SupplierBankDetails {
+  bankCode?: string; // e.g. '341' (Itaú), '237' (Bradesco), '001' (BB), '260' (Nubank)
+  bankName?: string;
+  agency?: string; // Agência (e.g. '0001' or '1234-5')
+  accountNumber?: string; // Conta com dígito (e.g. '12345-6')
+  accountType?: 'corrente' | 'poupanca' | 'pagamento';
+  pixKeyType?: 'cnpj' | 'cpf' | 'email' | 'phone' | 'random';
+  pixKey?: string;
+  accountHolderName?: string;
+  accountHolderCpfCnpj?: string;
+}
+
+export interface SupplierProfile {
+  id: string;
+  name: string; // Nome Fantasia / Display Name
+  razaoSocial?: string; // Razão Social (Legal Name)
+  documentType?: 'CNPJ' | 'CPF';
+  cpfCnpj?: string;
+  inscricaoEstadual?: string; // IE (or 'Isento')
+  inscricaoMunicipal?: string; // IM (for NFS-e)
+  tradeCategory?: string; // Specialty / Trade
+  contactName?: string;
+  phone?: string; // Phone / WhatsApp
+  email?: string;
+  cep?: string;
+  address?: string;
+  city?: string;
+  state?: string; // UF (RJ, SP, MG, etc.)
+  bankDetails?: SupplierBankDetails;
+  notes?: string;
+  updatedAt?: string;
+}
+
 export * from './propertyManagement';
