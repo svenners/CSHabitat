@@ -81,3 +81,12 @@ All persistent data lives in the `cshabitat_data` Docker volume (`/app/data`):
 - `/app/data/uploads/` — uploaded task quotes/receipts and property floorplans
 
 You can back up via the in-app JSON backup/restore or schedule a host cron job snapshot of the Docker volume.
+
+---
+
+## 6. Optional: Google Drive Import
+To enable importing invoices, receipts, and quotes directly from Google Drive:
+1. In Google Cloud Console → **APIs & Services → Credentials**, add `https://habitat.charltonshaw.co.uk/api/drive/callback` to your OAuth client's **Authorized redirect URIs**.
+2. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `~/cshabitat/.env` (you can reuse the same OAuth client as `uk-ledger` and `csagil`).
+3. Recreate the container: `docker compose up -d --wait`.
+

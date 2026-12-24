@@ -179,6 +179,33 @@ export function App() {
 
   useEffect(() => {
     checkAuth();
+    const params = new URLSearchParams(window.location.search);
+    const driveState = params.get('drive');
+    if (driveState) {
+      if (driveState === 'connected') {
+        setNotification(
+          isPt
+            ? 'Google Drive ligado com sucesso!'
+            : 'Google Drive connected successfully!'
+        );
+      } else if (driveState === 'cancelled') {
+        setNotification(
+          isPt ? 'Ligação ao Google Drive cancelada.' : 'Google Drive connection cancelled.'
+        );
+      } else if (driveState === 'error') {
+        setNotification(
+          isPt
+            ? 'Erro ao ligar o Google Drive. Tente novamente.'
+            : 'Google Drive connection failed. Please try again.'
+        );
+      }
+      setTimeout(() => setNotification(null), 5000);
+      params.delete('drive');
+      const nextUrl = params.toString()
+        ? `${window.location.pathname}?${params.toString()}`
+        : window.location.pathname;
+      window.history.replaceState({}, '', nextUrl);
+    }
   }, []);
 
   const handleLogout = async () => {

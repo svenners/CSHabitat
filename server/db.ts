@@ -142,6 +142,16 @@ export function initDatabase(customPath?: string): Database.Database {
       uploaded_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_uploads_entity ON uploads(entity_type, entity_id);
+
+    CREATE TABLE IF NOT EXISTS drive_connections (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      google_email TEXT,
+      access_token_enc TEXT NOT NULL,
+      refresh_token_enc TEXT,
+      expires_at INTEGER NOT NULL,
+      last_folder_id TEXT NOT NULL DEFAULT 'root',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Ensure standard categories exist

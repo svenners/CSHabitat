@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/errorHandler.ts';
 import { authRouter } from './routes/auth.ts';
 import { habitatRouter } from './routes/habitat.ts';
 import { uploadsRouter } from './routes/uploads.ts';
+import { driveRouter } from './routes/drive.ts';
 
 export function createApp() {
   const app = express();
@@ -53,6 +54,7 @@ export function createApp() {
   // All remaining /api routes REQUIRE an authenticated session (or trusted Caddy forward_auth)
   app.use('/api', requireAuth);
   app.use('/api/uploads', uploadsRouter);
+  app.use('/api', driveRouter);
   app.use('/api', habitatRouter);
 
   // Unknown API route -> JSON 404

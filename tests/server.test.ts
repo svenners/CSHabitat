@@ -161,5 +161,14 @@ describe('CSHabitat Express + SQLite Server API', () => {
       headers: { Cookie: sessionCookie },
     });
     expect(delRes.status).toBe(200);
+
+    // Check Google Drive status endpoint
+    const driveRes = await fetch(`${baseUrl}/api/drive/status`, {
+      headers: { Cookie: sessionCookie },
+    });
+    expect(driveRes.status).toBe(200);
+    const driveStatus = await driveRes.json();
+    expect(typeof driveStatus.configured).toBe('boolean');
+    expect(driveStatus.connected).toBe(false);
   });
 });

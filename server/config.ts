@@ -36,6 +36,9 @@ export const config = {
   sessionMaxAgeMs: 7 * 24 * 60 * 60 * 1000, // 7 days
   allowedOrigin: process.env.ALLOWED_ORIGIN?.trim() || '',
   appUrl: (process.env.APP_URL?.trim() || 'https://habitat.charltonshaw.co.uk').replace(/\/+$/, ''),
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || '',
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() || '',
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() || '',
   trustProxyAuth: process.env.TRUST_PROXY_AUTH === 'true',
   seedDemoData: process.env.SEED_DEMO_DATA === 'true',
   maxUploadBytes: 20 * 1024 * 1024, // 20 MB

@@ -13,7 +13,8 @@ import {
   Paperclip,
   CheckCircle2,
   Clock,
-  AlertTriangle
+  AlertTriangle,
+  HardDrive
 } from 'lucide-react';
 import {
   FinancialDocument,
@@ -24,6 +25,7 @@ import {
 } from '../types';
 import { getSuppliers } from '../services/supplierService';
 import { SupplierModal } from './SupplierModal';
+import { GoogleDriveBrowser } from './GoogleDriveBrowser';
 
 interface InvoiceModalProps {
   isOpen: boolean;
@@ -67,8 +69,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Supplier modal
+  // Supplier & Google Drive modals
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
+  const [isDriveOpen, setIsDriveOpen] = useState(false);
   const [suppliersList, setSuppliersList] = useState<string[]>(() => getSuppliers(tasks));
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -478,9 +481,19 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
 
             {/* File Upload Zone */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {isPt ? 'Comprovativo / Fatura em PDF ou Imagem' : 'Receipt / Invoice File (PDF, PNG, JPG)'}
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {isPt ? 'Comprovativo / Fatura em PDF ou Imagem' : 'Receipt / Invoice File (PDF, PNG, JPG)'}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsDriveOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-2xs font-semibold transition-colors"
+                >
+                  <HardDrive className="w-3.5 h-3.5" />
+                  <span>{isPt ? 'Importar do Google Drive' : 'Import from Google Drive'}</span>
+                </button>
+              </div>
 
               <div
                 onDragEnter={handleDrag}
@@ -539,6 +552,18 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   </div>
                 )}
               </div>
+
+              <GoogleDriveBrowser
+                isOpen={isDriveOpen}
+                onClose={() => setIsDriveOpen(false)}
+                entityType="financial_doc"
+                entityId={documentToEdit?.id || documentNumber || 'pending'}
+                onImported={(file) => {
+                  setFileName(file.name);
+                  setFileUrl(file.url);
+                  setFileSize(file.size);
+                }}
+              />
             </div>
 
             {/* Modal Buttons */}

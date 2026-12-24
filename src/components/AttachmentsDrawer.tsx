@@ -14,10 +14,12 @@ import {
   CheckCircle2,
   Calendar,
   Layers,
-  ArrowRight
+  ArrowRight,
+  HardDrive
 } from 'lucide-react';
 import { Task, Attachment, AttachmentType } from '../types';
 import { uploadTaskAttachment, removeTaskAttachment, addTaskExternalUrl, removeTaskExternalUrl } from '../services/firebase';
+import { GoogleDriveBrowser } from './GoogleDriveBrowser';
 
 interface AttachmentsDrawerProps {
   task: Task | null;
@@ -41,6 +43,7 @@ export const AttachmentsDrawer: React.FC<AttachmentsDrawerProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragActive, setDragActive] = useState(false);
+  const [isDriveOpen, setIsDriveOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -383,6 +386,37 @@ export const AttachmentsDrawer: React.FC<AttachmentsDrawerProps> = ({
                   </div>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={() => setIsDriveOpen(true)}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition-colors"
+              >
+                <HardDrive className="w-4 h-4" />
+                <span>{isPt ? 'Importar do Google Drive' : 'Import from Google Drive'}</span>
+              </button>
+
+              <GoogleDriveBrowser
+                isOpen={isDriveOpen}
+                onClose={() => setIsDriveOpen(false)}
+                entityType="task_attachment"
+                entityId={task.id}
+                attachmentType={selectedType}
+                onImported={(file) => {
+                  const newAtt: Attachment = {
+                    id: file.id,
+                    name: file.name,
+                    type: file.type || selectedType,
+                    url: file.url,
+                    size: file.size,
+                    uploadedAt: file.uploadedAt,
+                  };
+                  onTaskUpdated({
+                    ...task,
+                    attachments: [...(task.attachments || []), newAtt],
+                  });
+                }}
+              />
             </div>
 
             <hr className="border-slate-200" />
