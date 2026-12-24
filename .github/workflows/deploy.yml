@@ -55,4 +55,6 @@ jobs:
             docker compose up -d --build --wait
             docker image prune -f
             docker compose ps
-            curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:3001/api/health
+            HOST_PORT=$(grep -E '^HOST_PORT=' .env 2>/dev/null | cut -d= -f2 | tr -d '\r' || true)
+            HOST_PORT=${HOST_PORT:-3001}
+            curl --retry 20 --retry-delay 2 --retry-all-errors -fsS "http://127.0.0.1:${HOST_PORT}/api/health"
