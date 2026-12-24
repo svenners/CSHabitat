@@ -29,3 +29,11 @@ Thumbs.db
 
 # Test coverage
 coverage/
+
+# Local SQLite database & uploads
+data/
+uploads/
+*.db
+*.db-wal
+*.db-shm
+

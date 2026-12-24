@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    host: true
+    host: true,
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
   },
   build: {
     chunkSizeWarningLimit: 800,
@@ -16,9 +19,6 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('pdfjs-dist')) {
               return 'vendor-pdf';
-            }
-            if (id.includes('firebase')) {
-              return 'vendor-firebase';
             }
             if (id.includes('lucide-react')) {
               return 'vendor-icons';

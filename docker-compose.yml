@@ -1,0 +1,23 @@
+services:
+  cshabitat:
+    build: .
+    container_name: cshabitat
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      DATABASE_PATH: /app/data/cshabitat.db
+      UPLOADS_DIR: /app/data/uploads
+      SESSION_SECRET: ${SESSION_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-}
+      APP_URL: ${APP_URL:-https://habitat.charltonshaw.co.uk}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      TRUST_PROXY_AUTH: ${TRUST_PROXY_AUTH:-false}
+    volumes:
+      - cshabitat_data:/app/data
+
+volumes:
+  cshabitat_data:

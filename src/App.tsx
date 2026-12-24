@@ -52,6 +52,9 @@ import {
 } from './services/propertyManagementService';
 import { calculateHubMetrics } from './services/calculationService';
 import { generateDefaultProjectPlan } from './services/projectPlanService';
+import { hydrateSuppliersFromServer } from './services/supplierService';
+import { apiRequest, shouldUseServerApi } from './services/apiClient';
+import { AuthPage } from './components/AuthPage';
 import { Building2, Plus, RotateCcw } from 'lucide-react';
 
 // Lazy loaded components for code splitting & bundle performance
@@ -151,11 +154,51 @@ export function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [taskModalMode, setTaskModalMode] = useState<'display' | 'edit'>('display');
 
-  // Load properties, admin settings, and categories on mount
+  // Auth State (supports Caddy forward_auth SSO and local session auth)
+  interface AuthStatus {
+    needsSetup: boolean;
+    authenticated: boolean;
+    user: { id: number; email: string; name: string; role: string } | null;
+    proxyAuth?: boolean;
+  }
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(() =>
+    shouldUseServerApi()
+      ? null
+      : { needsSetup: false, authenticated: true, user: { id: 0, email: 'local', name: 'Local', role: 'admin' } }
+  );
+
+  const checkAuth = async () => {
+    if (!shouldUseServerApi()) return;
+    try {
+      const s = await apiRequest<AuthStatus>('/api/auth/status');
+      setAuthStatus(s);
+    } catch {
+      setAuthStatus({ needsSetup: false, authenticated: false, user: null });
+    }
+  };
+
   useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const handleLogout = async () => {
+    const res = await apiRequest<{ success?: boolean; redirectTo?: string }>('/api/auth/logout', {
+      method: 'POST',
+    }).catch(() => null);
+    if (res?.redirectTo) {
+      window.location.href = res.redirectTo;
+      return;
+    }
+    checkAuth();
+  };
+
+  // Load properties, admin settings, and categories once authenticated
+  useEffect(() => {
+    if (!authStatus?.authenticated) return;
     async function initApp() {
       setIsLoading(true);
       try {
+        await hydrateSuppliersFromServer();
         const [
           loadedProps,
           loadedSettings,
@@ -205,7 +248,7 @@ export function App() {
       }
     }
     initApp();
-  }, []);
+  }, [authStatus?.authenticated]);
 
   // When active property changes, load its tasks and persist choice
   const handleSelectProperty = async (propertyId: string) => {
@@ -569,6 +612,18 @@ export function App() {
     }
   };
 
+  if (!authStatus) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">
+        Loading CSHabitat...
+      </div>
+    );
+  }
+
+  if (!authStatus.authenticated || !authStatus.user) {
+    return <AuthPage needsSetup={authStatus.needsSetup} onAuthenticated={checkAuth} />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors">
       <Header
@@ -583,6 +638,8 @@ export function App() {
         onOpenAdmin={() => setIsAdminModalOpen(true)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
+        userName={authStatus.user.name}
+        onLogout={shouldUseServerApi() ? handleLogout : undefined}
       />
 
       {/* Notification Toast */}

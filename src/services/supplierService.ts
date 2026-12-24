@@ -1,4 +1,5 @@
 import { Task, SupplierProfile } from '../types';
+import { apiRequest, shouldUseServerApi } from './apiClient';
 
 export const DEFAULT_SUPPLIERS: string[] = [
   'Alves & Silva Lda',
@@ -42,6 +43,35 @@ const STORAGE_KEY = 'cshabitat_suppliers';
 const PROFILES_STORAGE_KEY = 'cshabitat_supplier_profiles_v1';
 
 /**
+ * Hydrates the local supplier cache from the VPS SQLite backend.
+ */
+export async function hydrateSuppliersFromServer(): Promise<void> {
+  if (!shouldUseServerApi()) return;
+  try {
+    const data = await apiRequest<{ names: string[]; profiles: SupplierProfile[] }>('/api/suppliers');
+    if (Array.isArray(data.names) && data.names.length > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.names));
+    }
+    if (Array.isArray(data.profiles)) {
+      localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(data.profiles));
+    }
+    window.dispatchEvent(new CustomEvent('cshabitat_suppliers_updated', { detail: data.names }));
+  } catch (err) {
+    console.warn('Failed to hydrate suppliers from server:', err);
+  }
+}
+
+function syncSuppliersToServer(payload: { names?: string[]; profiles?: SupplierProfile[] }): void {
+  if (!shouldUseServerApi()) return;
+  apiRequest('/api/suppliers', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  }).catch((err) => {
+    console.warn('Failed to sync suppliers to server:', err);
+  });
+}
+
+/**
  * Retrieves the current configured list of suppliers.
  * Falls back to DEFAULT_SUPPLIERS and any supplier names present in existingTasks.
  */
@@ -77,7 +107,7 @@ export function getSuppliers(existingTasks?: Task[]): string[] {
 }
 
 /**
- * Persists the suppliers list to localStorage and emits an update event.
+ * Persists the suppliers list to localStorage (and VPS SQLite backend) and emits an update event.
  */
 export function saveSuppliers(suppliers: string[]): string[] {
   const cleanList = sortSuppliers(
@@ -95,6 +125,7 @@ export function saveSuppliers(suppliers: string[]): string[] {
     }
   }
 
+  syncSuppliersToServer({ names: cleanList });
   return cleanList;
 }
 
@@ -199,6 +230,7 @@ function writeStoredProfiles(profiles: SupplierProfile[]): void {
   } catch (err) {
     console.error('Failed to save supplier profiles to localStorage:', err);
   }
+  syncSuppliersToServer({ profiles });
 }
 
 /**

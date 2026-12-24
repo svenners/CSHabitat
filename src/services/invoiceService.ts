@@ -1,4 +1,5 @@
 import { FinancialDocument, FinancialDocumentType, FinancialDocumentStatus, Task } from '../types';
+import { apiRequest, shouldUseServerApi } from './apiClient';
 
 const STORAGE_KEY = 'cshabitat_financial_documents_v1';
 
@@ -94,6 +95,11 @@ export const defaultFinancialDocuments: FinancialDocument[] = [
  * Fetch all financial documents, optionally filtered by propertyId.
  */
 export async function fetchFinancialDocuments(propertyId?: string): Promise<FinancialDocument[]> {
+  if (shouldUseServerApi()) {
+    const query = propertyId ? `?propertyId=${encodeURIComponent(propertyId)}` : '';
+    return apiRequest<FinancialDocument[]>(`/api/financial-documents${query}`);
+  }
+
   let docs: FinancialDocument[] = [];
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
@@ -124,6 +130,18 @@ export async function fetchFinancialDocuments(propertyId?: string): Promise<Fina
  * Save or update a financial document.
  */
 export async function saveFinancialDocument(doc: FinancialDocument): Promise<FinancialDocument> {
+  if (shouldUseServerApi()) {
+    const saved = await apiRequest<FinancialDocument>(
+      `/api/financial-documents/${encodeURIComponent(doc.id)}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(doc),
+      }
+    );
+    window.dispatchEvent(new CustomEvent('cshabitat_financial_docs_updated', { detail: saved }));
+    return saved;
+  }
+
   const docs = await fetchFinancialDocuments();
   const index = docs.findIndex((d) => d.id === doc.id);
 
@@ -143,6 +161,14 @@ export async function saveFinancialDocument(doc: FinancialDocument): Promise<Fin
  * Delete a financial document by ID.
  */
 export async function deleteFinancialDocument(id: string): Promise<void> {
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/financial-documents/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    window.dispatchEvent(new CustomEvent('cshabitat_financial_docs_updated', { detail: id }));
+    return;
+  }
+
   const docs = await fetchFinancialDocuments();
   const filtered = docs.filter((d) => d.id !== id);
   saveAllFinancialDocuments(filtered);

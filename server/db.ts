@@ -1,0 +1,185 @@
+import fs from 'fs';
+import path from 'path';
+import Database from 'better-sqlite3';
+import { config } from './config.ts';
+import seedDataRaw from '../src/seed/renovationData.json' with { type: 'json' };
+
+let dbInstance: Database.Database | null = null;
+
+export function getDb(): Database.Database {
+  if (!dbInstance) {
+    throw new Error('Database has not been initialized. Call initDatabase() first.');
+  }
+  return dbInstance;
+}
+
+export function closeDatabase(): void {
+  if (dbInstance) {
+    dbInstance.close();
+    dbInstance = null;
+  }
+}
+
+export function initDatabase(customPath?: string): Database.Database {
+  if (dbInstance && !customPath) return dbInstance;
+  if (dbInstance && customPath) {
+    dbInstance.close();
+    dbInstance = null;
+  }
+
+  const targetPath = customPath || config.databasePath;
+  if (targetPath !== ':memory:') {
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  }
+  fs.mkdirSync(config.uploadsDir, { recursive: true });
+
+  const db = new Database(targetPath);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.pragma('busy_timeout = 5000');
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'admin',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+      id TEXT PRIMARY KEY,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      data_json TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS properties (
+      id TEXT PRIMARY KEY,
+      project_name TEXT NOT NULL,
+      is_default INTEGER NOT NULL DEFAULT 0,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL,
+      category_id TEXT NOT NULL,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_tasks_property_id ON tasks(property_id);
+    CREATE INDEX IF NOT EXISTS idx_tasks_category_id ON tasks(category_id);
+
+    CREATE TABLE IF NOT EXISTS project_plans (
+      property_id TEXT PRIMARY KEY,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS financial_documents (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL,
+      task_id TEXT,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_fin_docs_property_id ON financial_documents(property_id);
+
+    CREATE TABLE IF NOT EXISTS tenants (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_tenants_property_id ON tenants(property_id);
+
+    CREATE TABLE IF NOT EXISTS repair_tickets (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_repairs_property_id ON repair_tickets(property_id);
+
+    CREATE TABLE IF NOT EXISTS rent_payments (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_rent_payments_property_id ON rent_payments(property_id);
+
+    CREATE TABLE IF NOT EXISTS landlord_activities (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_landlord_activities_property_id ON landlord_activities(property_id);
+
+    CREATE TABLE IF NOT EXISTS uploads (
+      id TEXT PRIMARY KEY,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      original_name TEXT NOT NULL,
+      stored_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      uploaded_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_uploads_entity ON uploads(entity_type, entity_id);
+  `);
+
+  // Ensure standard categories exist
+  const catCount = (db.prepare('SELECT COUNT(*) AS c FROM categories').get() as { c: number }).c;
+  if (catCount === 0 && Array.isArray(seedDataRaw.categories)) {
+    const insertCat = db.prepare(
+      'INSERT OR REPLACE INTO categories (id, sort_order, data_json) VALUES (?, ?, ?)'
+    );
+    const seedCats = db.transaction(() => {
+      for (const cat of seedDataRaw.categories) {
+        insertCat.run(cat.id, cat.order ?? 0, JSON.stringify(cat));
+      }
+    });
+    seedCats();
+  }
+
+  dbInstance = db;
+  return db;
+}
+
+export function getMeta<T>(key: string): T | null {
+  const row = getDb()
+    .prepare('SELECT value_json FROM app_meta WHERE key = ?')
+    .get(key) as { value_json: string } | undefined;
+  if (!row) return null;
+  try {
+    return JSON.parse(row.value_json) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function setMeta(key: string, value: unknown): void {
+  getDb()
+    .prepare(
+      `INSERT INTO app_meta (key, value_json, updated_at)
+       VALUES (?, ?, datetime('now'))
+       ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
+    )
+    .run(key, JSON.stringify(value));
+}

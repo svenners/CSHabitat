@@ -16,9 +16,10 @@ A cloud-ready multi-property renovation management web application replicating *
 - **Property Management:** Add new properties, edit client contact cards, adjust project addresses, and set project currencies (`EUR €`, `GBP £`, `USD $`).
 - **General Settings & Profiles:** Customize the company/studio profile name and change the master access passkey at any time.
 
-### 3. Vercel & Firebase Deployment
-- Fully configured for zero-config **Vercel** deployment via `vercel.json` with SPA routing and asset caching headers.
-- Cloud-ready with **Firebase** (Firestore + Firebase Storage + Firebase Hosting) with automatic local persistent fallback.
+### 3. Self-Hosted VPS Deployment (Docker + Express + SQLite)
+- Runs as a single Docker container (`node:22-bookworm-slim`) serving both the Vite React SPA and the Express + SQLite (`better-sqlite3`, WAL mode) API on `127.0.0.1:3001`.
+- Supports both **Caddy `forward_auth` SSO** (`TRUST_PROXY_AUTH=true`) and built-in **email/password session auth** with first-run admin setup.
+- Automated CI/CD via GitHub Actions (`.github/workflows/deploy.yml`) to deploy over SSH to the VPS.
 
 ### 4. Data Architecture & Seed Parser
 - Pre-loaded with seed data from `/seed-data/Copy of The Renovation Hub.xlsx`:
@@ -35,53 +36,34 @@ A cloud-ready multi-property renovation management web application replicating *
 ### 6. Workflow, Security & Theming
 - **Bulk Task Operations:** Multi-select checkboxes to bulk-update status (Not Started, In Progress, Ordered, Delivered, Completed) or bulk delete.
 - **Cost Overrun & Savings Badges:** Real-time visual variance tags (`+€X / +Y% over` or `-€X saved`) and sorting by highest cost overrun.
-- **Hashed Security & Rate Limiting:** SHA-256 passkey verification, rate limiting lockout protection (5 failed attempts), and 15-minute session auto-lock.
+- **Hashed Security & Rate Limiting:** `scrypt` user password hashing, HMAC-SHA256 `HttpOnly` sessions, Caddy `forward_auth` SSO support, and SHA-256 Admin Mode PIN protection with rate limiting and 15-minute auto-lock.
 - **Dark Mode & Accessibility:** System-aware theme toggle with full Tailwind dark styling, and Escape key dismissal across all modals and drawers.
 
 ---
 
-## 🚀 Moving & Deploying to Vercel
+## 🚀 Deploying to VPS (`habitat.charltonshaw.co.uk`)
 
-The application is pre-configured for Vercel with [vercel.json](file:///c:/Users/Svenners/Documents/CSHabitat/vercel.json).
-
-### Method A: Connect via Vercel Dashboard (Recommended)
-1. Push this repository to GitHub or GitLab.
-2. In the [Vercel Dashboard](https://vercel.com/new), click **Add New... ➔ Project**.
-3. Import your repository. Vercel will automatically detect:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. *(Optional)* In the **Environment Variables** section, add your Firebase keys if using live Firebase (otherwise it runs in local persistent mode).
-5. Click **Deploy**.
-
-### Method B: Deploy via Vercel CLI
-```bash
-# 1. Install Vercel CLI globally (if not already installed)
-npm install -g vercel
-
-# 2. Deploy from the project root
-vercel
-
-# 3. Deploy directly to production
-vercel --prod
-```
+See [SELF_HOSTING.md](./SELF_HOSTING.md) for the complete Docker Compose, Caddy HTTPS/SSO, and GitHub Actions SSH deployment guide.
 
 ---
 
 ## 🛠 Local Development & Testing
 
-### Start Dev Server
-```powershell
+### Start Full-Stack Dev Server (Express + Vite Middleware)
+```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:3001](http://localhost:3001).
 
-### Run Automated Unit Tests (33 tests in 6 suites)
-```powershell
+### Run Typecheck & Automated Tests
+```bash
+npm run typecheck
 npm test
 ```
 
-### Build for Production
-```powershell
+### Build & Run Production Bundle
+```bash
 npm run build
+NODE_ENV=production npm start
 ```
+

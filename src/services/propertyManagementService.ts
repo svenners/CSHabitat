@@ -6,6 +6,7 @@ import {
   PropertyManagementSummary,
 } from '../types/propertyManagement';
 import { Property } from '../types';
+import { apiRequest, shouldUseServerApi } from './apiClient';
 
 const STORAGE_KEY_TENANTS = 'cshabitat_tenants';
 const STORAGE_KEY_REPAIRS = 'cshabitat_repair_tickets';
@@ -250,6 +251,10 @@ function saveToStorage<T>(key: string, data: T[]): void {
 
 // Tenants API
 export async function fetchTenants(propertyId?: string): Promise<Tenant[]> {
+  if (shouldUseServerApi()) {
+    const query = propertyId ? `?propertyId=${encodeURIComponent(propertyId)}` : '';
+    return apiRequest<Tenant[]>(`/api/tenants${query}`);
+  }
   const tenants = getFromStorage<Tenant>(STORAGE_KEY_TENANTS, initialSampleTenants);
   if (propertyId) {
     return tenants.filter((t) => t.propertyId === propertyId);
@@ -258,6 +263,12 @@ export async function fetchTenants(propertyId?: string): Promise<Tenant[]> {
 }
 
 export async function saveTenant(tenant: Tenant): Promise<Tenant> {
+  if (shouldUseServerApi()) {
+    return apiRequest<Tenant>(`/api/tenants/${encodeURIComponent(tenant.id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(tenant),
+    });
+  }
   const tenants = getFromStorage<Tenant>(STORAGE_KEY_TENANTS, initialSampleTenants);
   const index = tenants.findIndex((t) => t.id === tenant.id);
   if (index >= 0) {
@@ -270,6 +281,10 @@ export async function saveTenant(tenant: Tenant): Promise<Tenant> {
 }
 
 export async function deleteTenant(tenantId: string): Promise<void> {
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/tenants/${encodeURIComponent(tenantId)}`, { method: 'DELETE' });
+    return;
+  }
   const tenants = getFromStorage<Tenant>(STORAGE_KEY_TENANTS, initialSampleTenants);
   const filtered = tenants.filter((t) => t.id !== tenantId);
   saveToStorage(STORAGE_KEY_TENANTS, filtered);
@@ -277,6 +292,10 @@ export async function deleteTenant(tenantId: string): Promise<void> {
 
 // Repair Tickets API
 export async function fetchRepairTickets(propertyId?: string): Promise<RepairTicket[]> {
+  if (shouldUseServerApi()) {
+    const query = propertyId ? `?propertyId=${encodeURIComponent(propertyId)}` : '';
+    return apiRequest<RepairTicket[]>(`/api/repairs${query}`);
+  }
   const repairs = getFromStorage<RepairTicket>(STORAGE_KEY_REPAIRS, initialSampleRepairTickets);
   if (propertyId) {
     return repairs.filter((r) => r.propertyId === propertyId);
@@ -285,6 +304,12 @@ export async function fetchRepairTickets(propertyId?: string): Promise<RepairTic
 }
 
 export async function saveRepairTicket(ticket: RepairTicket): Promise<RepairTicket> {
+  if (shouldUseServerApi()) {
+    return apiRequest<RepairTicket>(`/api/repairs/${encodeURIComponent(ticket.id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(ticket),
+    });
+  }
   const repairs = getFromStorage<RepairTicket>(STORAGE_KEY_REPAIRS, initialSampleRepairTickets);
   const index = repairs.findIndex((r) => r.id === ticket.id);
   if (index >= 0) {
@@ -297,6 +322,10 @@ export async function saveRepairTicket(ticket: RepairTicket): Promise<RepairTick
 }
 
 export async function deleteRepairTicket(ticketId: string): Promise<void> {
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/repairs/${encodeURIComponent(ticketId)}`, { method: 'DELETE' });
+    return;
+  }
   const repairs = getFromStorage<RepairTicket>(STORAGE_KEY_REPAIRS, initialSampleRepairTickets);
   const filtered = repairs.filter((r) => r.id !== ticketId);
   saveToStorage(STORAGE_KEY_REPAIRS, filtered);
@@ -304,6 +333,10 @@ export async function deleteRepairTicket(ticketId: string): Promise<void> {
 
 // Rent Payments API
 export async function fetchRentPayments(propertyId?: string): Promise<RentPayment[]> {
+  if (shouldUseServerApi()) {
+    const query = propertyId ? `?propertyId=${encodeURIComponent(propertyId)}` : '';
+    return apiRequest<RentPayment[]>(`/api/rent-payments${query}`);
+  }
   const payments = getFromStorage<RentPayment>(STORAGE_KEY_RENT, initialSampleRentPayments);
   if (propertyId) {
     return payments.filter((p) => p.propertyId === propertyId);
@@ -312,6 +345,12 @@ export async function fetchRentPayments(propertyId?: string): Promise<RentPaymen
 }
 
 export async function saveRentPayment(payment: RentPayment): Promise<RentPayment> {
+  if (shouldUseServerApi()) {
+    return apiRequest<RentPayment>(`/api/rent-payments/${encodeURIComponent(payment.id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payment),
+    });
+  }
   const payments = getFromStorage<RentPayment>(STORAGE_KEY_RENT, initialSampleRentPayments);
   const index = payments.findIndex((p) => p.id === payment.id);
   if (index >= 0) {
@@ -324,6 +363,10 @@ export async function saveRentPayment(payment: RentPayment): Promise<RentPayment
 }
 
 export async function deleteRentPayment(paymentId: string): Promise<void> {
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/rent-payments/${encodeURIComponent(paymentId)}`, { method: 'DELETE' });
+    return;
+  }
   const payments = getFromStorage<RentPayment>(STORAGE_KEY_RENT, initialSampleRentPayments);
   const filtered = payments.filter((p) => p.id !== paymentId);
   saveToStorage(STORAGE_KEY_RENT, filtered);
@@ -331,6 +374,10 @@ export async function deleteRentPayment(paymentId: string): Promise<void> {
 
 // Landlord Activities API
 export async function fetchLandlordActivities(propertyId?: string): Promise<LandlordActivity[]> {
+  if (shouldUseServerApi()) {
+    const query = propertyId ? `?propertyId=${encodeURIComponent(propertyId)}` : '';
+    return apiRequest<LandlordActivity[]>(`/api/landlord-activities${query}`);
+  }
   const activities = getFromStorage<LandlordActivity>(
     STORAGE_KEY_ACTIVITIES,
     initialSampleLandlordActivities
@@ -342,6 +389,15 @@ export async function fetchLandlordActivities(propertyId?: string): Promise<Land
 }
 
 export async function saveLandlordActivity(activity: LandlordActivity): Promise<LandlordActivity> {
+  if (shouldUseServerApi()) {
+    return apiRequest<LandlordActivity>(
+      `/api/landlord-activities/${encodeURIComponent(activity.id)}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(activity),
+      }
+    );
+  }
   const activities = getFromStorage<LandlordActivity>(
     STORAGE_KEY_ACTIVITIES,
     initialSampleLandlordActivities
@@ -357,6 +413,12 @@ export async function saveLandlordActivity(activity: LandlordActivity): Promise<
 }
 
 export async function deleteLandlordActivity(activityId: string): Promise<void> {
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/landlord-activities/${encodeURIComponent(activityId)}`, {
+      method: 'DELETE',
+    });
+    return;
+  }
   const activities = getFromStorage<LandlordActivity>(
     STORAGE_KEY_ACTIVITIES,
     initialSampleLandlordActivities

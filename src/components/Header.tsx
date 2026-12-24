@@ -13,6 +13,7 @@ import {
   Sliders,
   Receipt,
   KeyRound,
+  LogOut,
 } from 'lucide-react';
 import { Property } from '../types';
 
@@ -28,6 +29,8 @@ interface HeaderProps {
   onOpenAdmin: () => void;
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
+  userName?: string;
+  onLogout?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -42,6 +45,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAdmin,
   isDarkMode = false,
   onToggleDarkMode,
+  userName,
+  onLogout,
 }) => {
   const { t, i18n } = useTranslation();
 
@@ -233,6 +238,26 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <RotateCcw className={`w-3.5 h-3.5 ${isResetting ? 'animate-spin' : ''}`} />
             </button>
+
+            {/* Sign Out */}
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 border border-slate-200 transition-colors"
+                title={
+                  userName
+                    ? isPt
+                      ? `Terminar sessão (${userName})`
+                      : `Sign out (${userName})`
+                    : isPt
+                    ? 'Terminar sessão'
+                    : 'Sign out'
+                }
+                aria-label="Sign out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>
