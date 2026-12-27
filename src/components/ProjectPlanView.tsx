@@ -818,14 +818,22 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                         {phaseTasks.map((tItem) => {
                           const taskTitle = isPt ? tItem.taskName.pt || tItem.taskName.en : tItem.taskName.en;
                           const roomMatch = property.rooms?.find((r) => r.id === tItem.roomId);
+                          const isCriticalTask = Boolean(tItem.isCritical || tItem.priority === 'critical');
+                          const todayIso = new Date().toISOString().split('T')[0];
+                          const isOverdueTask =
+                            tItem.status !== 'Completed' &&
+                            Boolean(tItem.targetDate) &&
+                            tItem.targetDate! < todayIso;
 
                           return (
                             <div
                               key={tItem.id}
                               onClick={() => onOpenTask?.(tItem)}
-                              className={`p-3 rounded-xl bg-white border border-slate-200/80 hover:border-blue-300 transition-colors flex items-center justify-between gap-3 shadow-2xs ${
-                                onOpenTask ? 'cursor-pointer' : ''
-                              }`}
+                              className={`p-3 rounded-xl bg-white border transition-colors flex items-center justify-between gap-3 shadow-2xs ${
+                                isOverdueTask
+                                  ? 'border-red-300 bg-red-50/40 hover:border-red-400'
+                                  : 'border-slate-200/80 hover:border-blue-300'
+                              } ${onOpenTask ? 'cursor-pointer' : ''}`}
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
@@ -848,12 +856,29 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                                       {isPt ? roomMatch.namePt : roomMatch.name}
                                     </span>
                                   )}
+                                  {isOverdueTask && (
+                                    <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-bold uppercase">
+                                      {isPt ? 'Em Atraso' : 'Overdue'}
+                                    </span>
+                                  )}
                                   <span className="text-2xs text-slate-400">
                                     {tItem.section}
                                   </span>
                                 </div>
-                                <p className="text-xs font-bold text-slate-900 truncate">
+                                <p
+                                  className={`text-xs font-bold truncate ${
+                                    isOverdueTask ? 'text-red-700' : 'text-slate-900'
+                                  }`}
+                                >
                                   {taskTitle}
+                                  {isCriticalTask && (
+                                    <span
+                                      className="text-red-600 font-extrabold ml-0.5"
+                                      title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                                    >
+                                      *
+                                    </span>
+                                  )}
                                 </p>
                                 {tItem.contractorName && (
                                   <span className="text-2xs text-slate-500">

@@ -5,8 +5,7 @@ import { config } from './config.ts';
 import seedDataRaw from '../src/seed/renovationData.json' with { type: 'json' };
 import type { Property, Task } from '../src/types/index.ts';
 import {
-  MIRANTE_PROPERTY_ID,
-  CIATA_PROPERTY_ID,
+  isRioNewBuildProperty,
   buildRioNewBuildTasksForProperty,
   generateRioNewBuildProjectPlan,
 } from '../src/seed/rioNewBuildTemplate.ts';
@@ -175,18 +174,29 @@ export function initDatabase(customPath?: string): Database.Database {
     seedCats();
   }
 
-  // One-time migration: populate Rio New-Build default tasks & 8-phase plans
-  // on existing Mirante / Ciata properties that currently have 0 tasks or legacy UK plans
-  const rioSeedMeta = db
-    .prepare("SELECT value_json FROM app_meta WHERE key = 'rio_new_build_defaults_v1'")
+  // One-time migration (v2): reload the new 8-phase Rio Master Project Plan and
+  // relative-dated room-split tasks for Mirante and Ciata (preserving each property's startDate/rooms)
+  const rioReloadMeta = db
+    .prepare("SELECT value_json FROM app_meta WHERE key = 'rio_new_build_reload_v2'")
     .get() as { value_json: string } | undefined;
-  if (!rioSeedMeta) {
-    const rioPropRows = db
-      .prepare('SELECT id, data_json FROM properties WHERE id IN (?, ?)')
-      .all(MIRANTE_PROPERTY_ID, CIATA_PROPERTY_ID) as { id: string; data_json: string }[];
+  if (!rioReloadMeta) {
+    const allPropRows = db
+      .prepare('SELECT id, data_json FROM properties')
+      .all() as { id: string; data_json: string }[];
 
-    if (rioPropRows.length > 0) {
+    const rioProps = allPropRows
+      .map((r) => {
+        try {
+          return JSON.parse(r.data_json) as Property;
+        } catch {
+          return null;
+        }
+      })
+      .filter((p): p is Property => Boolean(p && isRioNewBuildProperty(p)));
+
+    if (rioProps.length > 0) {
       const now = new Date().toISOString();
+      const deleteTasks = db.prepare('DELETE FROM tasks WHERE property_id = ?');
       const insertTask = db.prepare(
         `INSERT OR REPLACE INTO tasks (id, property_id, category_id, data_json, updated_at)
          VALUES (?, ?, ?, ?, ?)`
@@ -197,46 +207,19 @@ export function initDatabase(customPath?: string): Database.Database {
       );
 
       const migrateTx = db.transaction(() => {
-        for (const row of rioPropRows) {
-          const prop = JSON.parse(row.data_json) as Property;
-          const taskCount = (
-            db.prepare('SELECT COUNT(*) AS c FROM tasks WHERE property_id = ?').get(prop.id) as {
-              c: number;
-            }
-          ).c;
-
-          let propTasks: Task[] = [];
-          if (taskCount === 0) {
-            propTasks = buildRioNewBuildTasksForProperty(prop);
-            for (const t of propTasks) {
-              insertTask.run(t.id, prop.id, t.categoryId, JSON.stringify(t), now);
-            }
-          } else {
-            propTasks = (
-              db
-                .prepare('SELECT data_json FROM tasks WHERE property_id = ?')
-                .all(prop.id) as { data_json: string }[]
-            ).map((r) => JSON.parse(r.data_json) as Task);
+        for (const prop of rioProps) {
+          const freshTasks: Task[] = buildRioNewBuildTasksForProperty(prop, prop.startDate);
+          deleteTasks.run(prop.id);
+          for (const t of freshTasks) {
+            insertTask.run(t.id, prop.id, t.categoryId, JSON.stringify(t), now);
           }
-
-          const existingPlanRow = db
-            .prepare('SELECT data_json FROM project_plans WHERE property_id = ?')
-            .get(prop.id) as { data_json: string } | undefined;
-
-          const isLegacyUkPlan =
-            existingPlanRow &&
-            (existingPlanRow.data_json.includes('Roof, External Envelope') ||
-              existingPlanRow.data_json.includes('Substructure, Groundworks'));
-
-          if (taskCount === 0 || !existingPlanRow || isLegacyUkPlan) {
-            const rioPlan = generateRioNewBuildProjectPlan(prop, propTasks);
-            insertPlan.run(prop.id, JSON.stringify(rioPlan), now);
-          }
+          const freshPlan = generateRioNewBuildProjectPlan(prop, freshTasks, prop.startDate);
+          insertPlan.run(prop.id, JSON.stringify(freshPlan), now);
         }
 
         db.prepare(
           `INSERT INTO app_meta (key, value_json, updated_at)
-           VALUES ('rio_new_build_defaults_v1', 'true', datetime('now'))
+           VALUES ('rio_new_build_reload_v2', 'true', datetime('now'))
            ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
         ).run();
       });

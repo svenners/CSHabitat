@@ -136,16 +136,20 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
               {isPt ? 'Em Curso' : 'In Progress'}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-600 ring-1 ring-rose-300" />
-              {isPt ? 'Crítica / Atraso' : 'Critical / Overdue'}
+              <span className="w-2.5 h-2.5 rounded-sm bg-red-600" />
+              {isPt ? 'Em Atraso' : 'Overdue'}
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-sm bg-slate-400" />
               {isPt ? 'Pendente' : 'Pending'}
             </span>
+            <span className="inline-flex items-center gap-0.5">
+              <span className="text-red-600 font-extrabold text-xs leading-none">*</span>
+              {isPt ? 'Crítica' : 'Critical'}
+            </span>
             {todayPct !== null && (
-              <span className="inline-flex items-center gap-1 text-rose-600">
-                <span className="w-0.5 h-3 bg-rose-500" />
+              <span className="inline-flex items-center gap-1 text-red-600">
+                <span className="w-0.5 h-3 bg-red-500" />
                 {isPt ? 'Hoje' : 'Today'}
               </span>
             )}
@@ -332,10 +336,8 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                         const taskColor =
                           tItem.status === 'Completed'
                             ? 'bg-emerald-400/90 hover:bg-emerald-500'
-                            : tCritical
-                            ? 'bg-rose-600 hover:bg-rose-700 ring-1 ring-rose-300'
                             : tOverdue
-                            ? 'bg-rose-400/90 hover:bg-rose-500'
+                            ? 'bg-red-600 hover:bg-red-700'
                             : tItem.status === 'In Progress'
                             ? 'bg-sky-500/90 hover:bg-sky-600'
                             : 'bg-indigo-400/80 hover:bg-indigo-500';
@@ -350,19 +352,22 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                             <button
                               type="button"
                               onClick={() => onOpenTask?.(tItem)}
-                              className="w-56 sm:w-64 shrink-0 pl-10 pr-4 py-1.5 border-r border-slate-100 text-left min-w-0 flex items-center gap-1.5"
-                              title={tTitle}
+                              className="w-56 sm:w-64 shrink-0 pl-10 pr-4 py-1.5 border-r border-slate-100 text-left min-w-0 flex items-center gap-0.5"
+                              title={`${tTitle}${tCritical ? (isPt ? ' (Crítica)' : ' (Critical)') : ''}`}
                             >
                               <p
                                 className={`text-[11px] truncate hover:text-blue-600 ${
-                                  tCritical ? 'font-bold text-rose-700' : 'font-medium text-slate-600'
+                                  tOverdue ? 'font-semibold text-red-600' : 'font-medium text-slate-600'
                                 }`}
                               >
                                 ↳ {tTitle}
                               </p>
                               {tCritical && (
-                                <span className="px-1 py-0.2 rounded bg-rose-100 text-rose-700 text-[8px] font-extrabold uppercase shrink-0">
-                                  {isPt ? 'Crít' : 'Crit'}
+                                <span
+                                  className="text-red-600 font-bold text-xs leading-none shrink-0"
+                                  title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                                >
+                                  *
                                 </span>
                               )}
                             </button>
@@ -377,7 +382,7 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                               {todayPct !== null && (
                                 <div
                                   style={{ left: `${todayPct}%` }}
-                                  className="absolute top-0 bottom-0 w-px bg-rose-500/60 z-10 pointer-events-none"
+                                  className="absolute top-0 bottom-0 w-px bg-red-500/60 z-10 pointer-events-none"
                                 />
                               )}
                               <button
@@ -385,9 +390,16 @@ export const ProjectPlanGantt: React.FC<ProjectPlanGanttProps> = ({
                                 onClick={() => onOpenTask?.(tItem)}
                                 style={{ left: `${tLeft}%`, width: `${tWidth}%` }}
                                 className={`absolute top-1.5 h-4 rounded-md ${taskColor} text-white px-1.5 flex items-center text-[9px] font-semibold shadow-2xs transition-colors cursor-pointer z-10 overflow-hidden`}
-                                title={`${tTitle}${tCritical ? (isPt ? ' [CRÍTICA]' : ' [CRITICAL]') : ''}\n${formatShort(tStart)} → ${formatShort(tEnd)} (${tItem.status || 'Not Started'})${depTooltip}`}
+                                title={`${tTitle}${tCritical ? (isPt ? ' [CRÍTICA]' : ' [CRITICAL]') : ''}${tOverdue ? (isPt ? ' [EM ATRASO]' : ' [OVERDUE]') : ''}\n${formatShort(tStart)} → ${formatShort(tEnd)} (${tItem.status || 'Not Started'})${depTooltip}`}
                               >
-                                <span className="truncate">{tTitle}</span>
+                                <span className="truncate">
+                                  {tTitle}
+                                  {tCritical && (
+                                    <span className={tOverdue ? 'text-white font-extrabold' : 'text-red-300 font-extrabold'}>
+                                      *
+                                    </span>
+                                  )}
+                                </span>
                               </button>
                             </div>
                           </div>

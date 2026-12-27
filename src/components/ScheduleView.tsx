@@ -525,13 +525,21 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   const taskTitle = isPt ? task.taskName.pt || task.taskName.en : task.taskName.en;
                   const scopeDesc = isPt ? task.scope.pt || task.scope.en : task.scope.en;
                   const isSelected = selectedTaskIds.has(task.id);
+                  const isCriticalTask = Boolean(task.isCritical || task.priority === 'critical');
+                  const todayIso = new Date().toISOString().split('T')[0];
+                  const isOverdueTask =
+                    task.status !== 'Completed' && Boolean(task.targetDate) && task.targetDate! < todayIso;
 
                   return (
                     <tr
                       key={task.id}
                       onClick={() => onEditTask(task, 'display')}
-                      className={`hover:bg-blue-50/50 cursor-pointer transition-colors group ${
-                        isSelected ? 'bg-blue-50/60' : ''
+                      className={`cursor-pointer transition-colors group ${
+                        isSelected
+                          ? 'bg-blue-50/60 hover:bg-blue-50/80'
+                          : isOverdueTask
+                          ? 'bg-red-50/40 hover:bg-red-50/70'
+                          : 'hover:bg-blue-50/50'
                       }`}
                       title={isPt ? 'Clique para ver detalhes da tarefa' : 'Click row to view task details'}
                     >
@@ -544,18 +552,31 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           aria-label={`Select ${taskTitle}`}
                         />
                       </td>
-                      <td className="py-3.5 px-4">{getStatusBadge(task.status)}</td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 max-w-[220px]">
-                        <div className="flex items-center gap-1.5 min-w-0">
+                      <td className="py-3.5 px-4">
+                        <div className="flex flex-col items-start gap-1">
+                          {getStatusBadge(task.status)}
+                          {isOverdueTask && (
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-bold uppercase tracking-wider">
+                              {isPt ? 'Em Atraso' : 'Overdue'}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td
+                        className={`py-3.5 px-4 font-semibold max-w-[220px] ${
+                          isOverdueTask ? 'text-red-700' : 'text-slate-900'
+                        }`}
+                      >
+                        <div className="flex items-center gap-0.5 min-w-0">
                           <span className="truncate" title={taskTitle}>
                             {taskTitle}
                           </span>
-                          {(task.isCritical || task.priority === 'critical') && (
+                          {isCriticalTask && (
                             <span
-                              className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold uppercase tracking-wider shrink-0"
+                              className="text-red-600 font-extrabold text-sm leading-none shrink-0"
                               title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
                             >
-                              {isPt ? 'Crítica' : 'Critical'}
+                              *
                             </span>
                           )}
                         </div>
@@ -565,8 +586,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           </span>
                         )}
                         {(task.startDate || task.targetDate) && (
-                          <div className="flex items-center gap-1 text-2xs text-slate-500 font-mono mt-0.5">
-                            <Clock className="w-2.5 h-2.5 text-blue-500 shrink-0" />
+                          <div
+                            className={`flex items-center gap-1 text-2xs font-mono mt-0.5 ${
+                              isOverdueTask ? 'text-red-600 font-semibold' : 'text-slate-500'
+                            }`}
+                          >
+                            <Clock
+                              className={`w-2.5 h-2.5 shrink-0 ${
+                                isOverdueTask ? 'text-red-500' : 'text-blue-500'
+                              }`}
+                            />
                             <span>
                               {task.startDate && task.targetDate
                                 ? `${task.startDate} → ${task.targetDate}`
@@ -753,16 +782,30 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               const attachmentsCount = task.attachments?.length || 0;
               const urlsCount = task.externalUrls?.length || 0;
 
+              const isCriticalTask = Boolean(task.isCritical || task.priority === 'critical');
+              const todayIso = new Date().toISOString().split('T')[0];
+              const isOverdueTask =
+                task.status !== 'Completed' && Boolean(task.targetDate) && task.targetDate! < todayIso;
+
               return (
                 <div
                   onClick={() => onEditTask(task, 'display')}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-md space-y-4 cursor-pointer hover:border-blue-400 transition-all"
+                  className={`rounded-2xl border p-5 shadow-md space-y-4 cursor-pointer transition-all ${
+                    isOverdueTask
+                      ? 'bg-red-50/40 border-red-300 hover:border-red-400'
+                      : 'bg-white border-slate-200/90 hover:border-blue-400'
+                  }`}
                   title={isPt ? 'Toque para ver detalhes da tarefa' : 'Tap to view task details'}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                         {getStatusBadge(task.status)}
+                        {isOverdueTask && (
+                          <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-bold uppercase">
+                            {isPt ? 'Em Atraso' : 'Overdue'}
+                          </span>
+                        )}
                         <span className="px-2 py-0.5 rounded text-2xs font-semibold bg-slate-100 text-slate-700">
                           {isPt ? task.sectionPt || task.section : task.section}
                         </span>
@@ -777,12 +820,28 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           );
                         })()}
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+                      <h3
+                        className={`text-lg font-bold tracking-tight ${
+                          isOverdueTask ? 'text-red-700' : 'text-slate-900'
+                        }`}
+                      >
                         {taskTitle}
+                        {isCriticalTask && (
+                          <span
+                            className="text-red-600 font-extrabold ml-0.5"
+                            title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                          >
+                            *
+                          </span>
+                        )}
                       </h3>
                       {(task.startDate || task.targetDate) && (
-                        <div className="flex items-center gap-1 text-2xs text-slate-500 font-mono mt-1">
-                          <Clock className="w-3 h-3 text-blue-500 shrink-0" />
+                        <div
+                          className={`flex items-center gap-1 text-2xs font-mono mt-1 ${
+                            isOverdueTask ? 'text-red-600 font-semibold' : 'text-slate-500'
+                          }`}
+                        >
+                          <Clock className={`w-3 h-3 shrink-0 ${isOverdueTask ? 'text-red-500' : 'text-blue-500'}`} />
                           <span>
                             {task.startDate && task.targetDate
                               ? `${task.startDate} → ${task.targetDate}`

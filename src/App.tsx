@@ -743,8 +743,6 @@ export function App() {
       <Header
         currentView={currentView}
         onViewChange={setCurrentView}
-        onResetSeed={handleLoadDefaultEntries}
-        isResetting={isResetting}
         properties={properties}
         activePropertyId={activePropertyId}
         onSelectProperty={handleSelectProperty}

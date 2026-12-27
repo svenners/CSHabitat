@@ -391,12 +391,6 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/80">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
               {getStatusBadge(status)}
-              {isCritical && (
-                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-600 text-white shadow-2xs shrink-0">
-                  <AlertTriangle className="w-3 h-3" />
-                  <span>{isPt ? 'Crítica' : 'Critical'}</span>
-                </span>
-              )}
               <div className="min-w-0">
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
                   {taskToEdit
@@ -404,6 +398,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       ? taskToEdit.taskName.pt || taskToEdit.taskName.en
                       : taskToEdit.taskName.en
                     : t('addTask')}
+                  {isCritical && (
+                    <span
+                      className="text-red-600 font-extrabold ml-0.5"
+                      title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                    >
+                      *
+                    </span>
+                  )}
                 </h3>
                 <div className="flex items-center gap-2 text-2xs text-slate-500">
                   <span>{isPt ? activeCategory?.namePt : activeCategory?.name}</span>

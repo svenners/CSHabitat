@@ -53,6 +53,7 @@ interface DashboardActivityItem {
   dateLabel: string;
   daysDelta: number; // negative = overdue, 0 = today, positive = days ahead
   isActiveNow?: boolean;
+  isCritical?: boolean;
   linkedCategories?: { id: string; label: string }[];
   onClick?: () => void;
 }
@@ -260,6 +261,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ? `${formatShortDate(tStart)} – ${formatShortDate(tEnd)}`
           : formatShortDate(effectiveEnd);
 
+      const isCriticalTask = Boolean(taskItem.isCritical || taskItem.priority === 'critical');
+
       if (effectiveEnd < todayStart) {
         const daysDelta = Math.round((effectiveEnd.getTime() - todayStart.getTime()) / MS_PER_DAY);
         overdue.push({
@@ -270,6 +273,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           dueDate: taskItem.targetDate || taskItem.startDate || '',
           dateLabel,
           daysDelta,
+          isCritical: isCriticalTask,
           linkedCategories: [{ id: taskItem.categoryId, label: getCategoryLabel(taskItem.categoryId) }],
           onClick: () =>
             onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
@@ -287,6 +291,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           dateLabel,
           daysDelta,
           isActiveNow,
+          isCritical: isCriticalTask,
           linkedCategories: [{ id: taskItem.categoryId, label: getCategoryLabel(taskItem.categoryId) }],
           onClick: () =>
             onOpenTask ? onOpenTask(taskItem) : onNavigateToCategory(taskItem.categoryId),
@@ -691,7 +696,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </span>
                           <span className="text-[11px] text-slate-400">• {item.dateLabel}</span>
                         </div>
-                        <p className="text-xs font-bold text-slate-900 truncate">{item.title}</p>
+                        <p className="text-xs font-bold text-red-700 truncate">
+                          {item.title}
+                          {item.isCritical && (
+                            <span
+                              className="text-red-600 font-extrabold ml-0.5"
+                              title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                            >
+                              *
+                            </span>
+                          )}
+                        </p>
                         {item.subtitle && (
                           <p className="text-2xs text-slate-500 truncate">{item.subtitle}</p>
                         )}
@@ -823,7 +838,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </span>
                           <span className="text-[11px] text-slate-400">• {item.dateLabel}</span>
                         </div>
-                        <p className="text-xs font-bold text-slate-900 truncate">{item.title}</p>
+                        <p className="text-xs font-bold text-slate-900 truncate">
+                          {item.title}
+                          {item.isCritical && (
+                            <span
+                              className="text-red-600 font-extrabold ml-0.5"
+                              title={isPt ? 'Tarefa Crítica (Rota Crítica)' : 'Critical Path Task'}
+                            >
+                              *
+                            </span>
+                          )}
+                        </p>
                         {item.subtitle && (
                           <p className="text-2xs text-slate-500 truncate">{item.subtitle}</p>
                         )}

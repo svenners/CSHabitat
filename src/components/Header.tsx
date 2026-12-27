@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   CalendarDays,
   Calendar,
-  RotateCcw,
   Building2,
   Globe,
   ChevronDown,
@@ -20,8 +19,6 @@ import { Property } from '../types';
 interface HeaderProps {
   currentView: 'dashboard' | 'schedules' | 'plan' | 'invoices' | 'rentals';
   onViewChange: (view: 'dashboard' | 'schedules' | 'plan' | 'invoices' | 'rentals') => void;
-  onResetSeed: () => void;
-  isResetting?: boolean;
   properties: Property[];
   activePropertyId: string;
   onSelectProperty: (propertyId: string) => void;
@@ -36,8 +33,6 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   currentView,
   onViewChange,
-  onResetSeed,
-  isResetting = false,
   properties,
   activePropertyId,
   onSelectProperty,
@@ -227,16 +222,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Globe className="w-3.5 h-3.5 text-slate-500" />
               <span className="font-semibold">{isPt ? 'PT' : 'EN'}</span>
-            </button>
-
-            {/* Reset to Seed Data */}
-            <button
-              onClick={onResetSeed}
-              disabled={isResetting}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors"
-              title={t('resetSeed')}
-            >
-              <RotateCcw className={`w-3.5 h-3.5 ${isResetting ? 'animate-spin' : ''}`} />
             </button>
 
             {/* Sign Out */}
