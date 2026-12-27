@@ -1665,6 +1665,8 @@ export function buildRioNewBuildTasksForProperty(
       attachments: [],
       startDate: addDaysIso(baseMs, taskStartOffset),
       targetDate: addDaysIso(baseMs, taskEndOffset),
+      startOffsetDays: taskStartOffset,
+      durationDays: Math.max(1, taskEndOffset - taskStartOffset),
       priority: d.priority,
       isCritical: Boolean(d.isCritical),
       predecessorIds,

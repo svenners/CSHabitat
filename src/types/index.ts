@@ -73,6 +73,8 @@ export interface Task {
   attachments: Attachment[];
   startDate?: string;
   targetDate?: string;
+  startOffsetDays?: number; // Calendar days relative to property.startDate (0 = project start)
+  durationDays?: number; // Task duration in calendar days (>= 1)
   priority?: 'low' | 'medium' | 'high' | 'critical';
   isCritical?: boolean;
   predecessorIds?: string[];

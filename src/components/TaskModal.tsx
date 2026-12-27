@@ -24,6 +24,7 @@ import {
 import { Task, Category, TaskStatus, Room, ProjectPlanPhase } from '../types';
 import { formatCurrency } from '../services/calculationService';
 import { getSuppliers } from '../services/supplierService';
+import { addDaysIsoUtc, diffDaysUtc } from '../services/scheduleService';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ interface TaskModalProps {
   initialCategoryId?: string;
   rooms?: Room[];
   phases?: ProjectPlanPhase[];
+  projectStartDate?: string;
   initialMode?: 'display' | 'edit';
   currencySymbol?: string;
   onOpenAttachments?: (task: Task) => void;
@@ -53,6 +55,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   initialCategoryId = 'build',
   rooms = [],
   phases = [],
+  projectStartDate,
   initialMode = 'display',
   currencySymbol = '€',
   onOpenAttachments,
@@ -88,6 +91,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [finish, setFinish] = useState('');
   const [startDate, setStartDate] = useState('');
   const [targetDate, setTargetDate] = useState('');
+  const [startOffsetDays, setStartOffsetDays] = useState<string>('');
+  const [durationDays, setDurationDays] = useState<string>('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
   const [isCritical, setIsCritical] = useState<boolean>(false);
   const [predecessorIds, setPredecessorIds] = useState<string[]>([]);
@@ -155,6 +160,20 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setFinish(taskToEdit.finish || '');
       setStartDate(taskToEdit.startDate || '');
       setTargetDate(taskToEdit.targetDate || '');
+      const computedOffset =
+        typeof taskToEdit.startOffsetDays === 'number'
+          ? taskToEdit.startOffsetDays
+          : projectStartDate && taskToEdit.startDate
+          ? diffDaysUtc(projectStartDate, taskToEdit.startDate)
+          : null;
+      const computedDuration =
+        typeof taskToEdit.durationDays === 'number'
+          ? taskToEdit.durationDays
+          : taskToEdit.startDate && taskToEdit.targetDate
+          ? Math.max(1, diffDaysUtc(taskToEdit.startDate, taskToEdit.targetDate) ?? 1)
+          : null;
+      setStartOffsetDays(computedOffset !== null ? String(computedOffset) : '');
+      setDurationDays(computedDuration !== null ? String(computedDuration) : '');
       setPriority(taskToEdit.priority || 'medium');
       setIsCritical(Boolean(taskToEdit.isCritical || taskToEdit.priority === 'critical'));
       setPredecessorIds(taskToEdit.predecessorIds || []);
@@ -181,15 +200,70 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setFinish('');
       setStartDate('');
       setTargetDate('');
+      setStartOffsetDays('');
+      setDurationDays('');
       setPriority('medium');
       setIsCritical(false);
       setPredecessorIds([]);
       setSuccessorIds([]);
       setIsEditMode(true);
     }
-  }, [taskToEdit, initialCategoryId, isOpen, initialMode]);
+  }, [taskToEdit, initialCategoryId, isOpen, initialMode, projectStartDate]);
 
   if (!isOpen) return null;
+
+  const handleStartDateInput = (nextStart: string) => {
+    setStartDate(nextStart);
+    if (!nextStart) {
+      setStartOffsetDays('');
+      return;
+    }
+    if (projectStartDate) {
+      const offset = diffDaysUtc(projectStartDate, nextStart);
+      if (offset !== null) setStartOffsetDays(String(offset));
+    }
+    const dur = parseInt(durationDays, 10);
+    if (!Number.isNaN(dur) && dur >= 1) {
+      setTargetDate(addDaysIsoUtc(nextStart, dur));
+    } else if (targetDate) {
+      const computed = diffDaysUtc(nextStart, targetDate);
+      if (computed !== null) setDurationDays(String(Math.max(1, computed)));
+    }
+  };
+
+  const handleTargetDateInput = (nextTarget: string) => {
+    setTargetDate(nextTarget);
+    if (startDate && nextTarget) {
+      const computed = diffDaysUtc(startDate, nextTarget);
+      if (computed !== null) setDurationDays(String(Math.max(1, computed)));
+    }
+  };
+
+  const handleOffsetInput = (raw: string) => {
+    setStartOffsetDays(raw);
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed) || !projectStartDate) return;
+    const computedStart = addDaysIsoUtc(projectStartDate, parsed);
+    setStartDate(computedStart);
+    const dur = Math.max(1, parseInt(durationDays, 10) || 1);
+    setDurationDays(String(dur));
+    setTargetDate(addDaysIsoUtc(computedStart, dur));
+  };
+
+  const handleDurationInput = (raw: string) => {
+    setDurationDays(raw);
+    const dur = parseInt(raw, 10);
+    if (Number.isNaN(dur) || dur < 1) return;
+    const baseStart =
+      startDate ||
+      (projectStartDate && startOffsetDays !== '' && !Number.isNaN(parseInt(startOffsetDays, 10))
+        ? addDaysIsoUtc(projectStartDate, parseInt(startOffsetDays, 10))
+        : '');
+    if (baseStart) {
+      if (!startDate) setStartDate(baseStart);
+      setTargetDate(addDaysIsoUtc(baseStart, dur));
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -199,6 +273,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     const actCostNum = parseFloat(actualCost) || 0;
     const qtyNum = parseFloat(quantity) || 1;
     const unitPriceNum = parseFloat(unitPrice) || actCostNum;
+    const parsedOffset = startOffsetDays !== '' && !Number.isNaN(parseInt(startOffsetDays, 10))
+      ? parseInt(startOffsetDays, 10)
+      : undefined;
+    const parsedDuration = durationDays !== '' && !Number.isNaN(parseInt(durationDays, 10))
+      ? Math.max(1, parseInt(durationDays, 10))
+      : undefined;
 
     const taskData: Task = {
       id: taskToEdit ? taskToEdit.id : `task-${categoryId}-${Date.now()}`,
@@ -227,6 +307,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       finish: finish.trim() || undefined,
       startDate: startDate || undefined,
       targetDate: targetDate || undefined,
+      startOffsetDays: parsedOffset,
+      durationDays: parsedDuration,
       priority: isCritical ? 'critical' : priority === 'critical' ? 'high' : priority,
       isCritical,
       predecessorIds: predecessorIds.length > 0 ? predecessorIds : undefined,
@@ -502,6 +584,11 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     <span className="text-slate-400 font-medium">{isPt ? 'Data de Início' : 'Start Date'}:</span>
                     <span className="text-slate-900 font-mono font-semibold">
                       {taskToEdit.startDate || '—'}
+                      {typeof taskToEdit.startOffsetDays === 'number' && (
+                        <span className="ml-1.5 text-2xs text-blue-600 font-semibold">
+                          ({isPt ? 'Dia' : 'Day'} {taskToEdit.startOffsetDays >= 0 ? `+${taskToEdit.startOffsetDays}` : taskToEdit.startOffsetDays})
+                        </span>
+                      )}
                     </span>
                   </div>
                 </div>
@@ -531,6 +618,11 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     <span className="text-slate-400 font-medium">{isPt ? 'Data Limite' : 'Target Due Date'}:</span>
                     <span className="text-slate-900 font-mono font-semibold">
                       {taskToEdit.targetDate || '—'}
+                      {typeof taskToEdit.durationDays === 'number' && (
+                        <span className="ml-1.5 text-2xs text-slate-500 font-semibold">
+                          ({taskToEdit.durationDays}d)
+                        </span>
+                      )}
                     </span>
                   </div>
                 </div>
@@ -839,7 +931,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <input
                     type="date"
                     value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
+                    onChange={(e) => handleStartDateInput(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   />
                 </div>
@@ -851,10 +943,49 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <input
                     type="date"
                     value={targetDate}
-                    onChange={(e) => setTargetDate(e.target.value)}
+                    min={startDate || undefined}
+                    onChange={(e) => handleTargetDateInput(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isPt ? 'Dia Relativo (desde início)' : 'Relative Start (Day +N)'}
+                  </label>
+                  <input
+                    type="number"
+                    value={startOffsetDays}
+                    onChange={(e) => handleOffsetInput(e.target.value)}
+                    placeholder={projectStartDate ? '0' : '—'}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isPt ? 'Duração (dias)' : 'Duration (days)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={durationDays}
+                    onChange={(e) => handleDurationInput(e.target.value)}
+                    placeholder="1"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-900 font-medium"
+                  />
+                </div>
+
+                {linkedSuccessors.length > 0 && (
+                  <div className="sm:col-span-2 lg:col-span-3 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-blue-800 text-2xs flex items-center gap-2">
+                    <GitBranch className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>
+                      {isPt
+                        ? `Alterações de datas ajustam automaticamente as ${linkedSuccessors.length} tarefas subsequentes dependentes.`
+                        : `Date changes will automatically cascade to ${linkedSuccessors.length} downstream dependent task(s).`}
+                    </span>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">

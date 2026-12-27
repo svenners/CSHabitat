@@ -33,6 +33,7 @@ import {
   recalculatePlanTimeline,
   shiftPlanStartDate,
 } from '../services/projectPlanService';
+import { cascadePhaseDateChange } from '../services/scheduleService';
 import { fetchProjectPlan, saveProjectPlan } from '../services/firebase';
 import { formatCurrency } from '../services/calculationService';
 import { FloorplanViewer } from './FloorplanViewer';
@@ -45,6 +46,8 @@ interface ProjectPlanViewProps {
   onOpenAttachments: (task: Task) => void;
   onNavigateToCategory?: (categoryId: string) => void;
   onOpenTask?: (task: Task) => void;
+  onProjectStartDateChange?: (newStartDate: string) => void;
+  onTasksScheduleUpdated?: (updatedTasks: Task[]) => void;
 }
 
 export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
@@ -54,6 +57,8 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
   onOpenAttachments,
   onNavigateToCategory,
   onOpenTask,
+  onProjectStartDateChange,
+  onTasksScheduleUpdated,
 }) => {
   const { t, i18n } = useTranslation();
   const isPt = i18n.language.startsWith('pt');
@@ -122,6 +127,7 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
       saveProjectPlan(updated).catch(console.warn);
       return updated;
     });
+    onProjectStartDateChange?.(newStartDate);
   };
 
   // Start editing a phase inline
@@ -154,8 +160,15 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
       .map((s) => s.trim())
       .filter(Boolean);
 
-    setPlan((prev) => {
-      const nextPhases = prev.phases.map((p) => {
+    const existingPhase = plan.phases.find((p) => p.id === phaseId);
+    if (!existingPhase) return;
+
+    const nextStartDate = phaseDraft.startDate || existingPhase.startDate;
+    const nextEndDate = phaseDraft.endDate || nextStartDate || existingPhase.endDate;
+
+    const planWithMeta: ProjectPlan = {
+      ...plan,
+      phases: plan.phases.map((p) => {
         if (p.id !== phaseId) return p;
         return {
           ...p,
@@ -167,8 +180,6 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
             : p.descriptionPt === p.description
             ? phaseDraft.description.trim()
             : p.descriptionPt,
-          startDate: phaseDraft.startDate || p.startDate,
-          endDate: phaseDraft.endDate || phaseDraft.startDate || p.endDate,
           status: phaseDraft.status,
           milestone: isPt ? p.milestone : phaseDraft.milestone.trim(),
           milestonePt: isPt
@@ -179,12 +190,23 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
           trades: isPt ? p.trades : parsedTrades,
           tradesPt: isPt ? parsedTrades : p.tradesPt,
         };
-      });
+      }),
+    };
 
-      const updated = recalculatePlanTimeline({ ...prev, phases: nextPhases });
-      saveProjectPlan(updated).catch(console.warn);
-      return updated;
-    });
+    const { plan: cascadedPlan, updatedTasks } = cascadePhaseDateChange(
+      planWithMeta,
+      tasks,
+      phaseId,
+      nextStartDate,
+      nextEndDate,
+      property.startDate || plan.startDate
+    );
+
+    setPlan(cascadedPlan);
+    saveProjectPlan(cascadedPlan).catch(console.warn);
+    if (updatedTasks.length > 0) {
+      onTasksScheduleUpdated?.(updatedTasks);
+    }
 
     setEditingPhaseId(null);
     setPhaseDraft(null);

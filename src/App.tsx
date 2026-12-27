@@ -51,7 +51,13 @@ import {
   deleteLandlordActivity,
 } from './services/propertyManagementService';
 import { calculateHubMetrics } from './services/calculationService';
-import { generateDefaultProjectPlan } from './services/projectPlanService';
+import { generateDefaultProjectPlan, shiftPlanStartDate } from './services/projectPlanService';
+import {
+  syncTaskRelativeDates,
+  cascadeTaskDateChange,
+  recomputeTasksForProjectStartDate,
+} from './services/scheduleService';
+import { saveProperty, fetchProjectPlan, saveProjectPlan } from './services/firebase';
 import { hydrateSuppliersFromServer } from './services/supplierService';
 import { apiRequest, shouldUseServerApi } from './services/apiClient';
 import { AuthPage } from './components/AuthPage';
@@ -348,44 +354,49 @@ export function App() {
   };
 
   const handleSaveTask = async (taskData: Task) => {
-    const taskWithProp: Task = {
-      ...taskData,
-      propertyId: activePropertyId,
-      predecessorIds: Array.from(new Set((taskData.predecessorIds || []).filter((id) => id !== taskData.id))),
-      successorIds: Array.from(new Set((taskData.successorIds || []).filter((id) => id !== taskData.id))),
-    };
+    const projectStart = activeProperty?.startDate;
+    const syncedTask = syncTaskRelativeDates(
+      {
+        ...taskData,
+        propertyId: activePropertyId,
+        predecessorIds: Array.from(new Set((taskData.predecessorIds || []).filter((id) => id !== taskData.id))),
+        successorIds: Array.from(new Set((taskData.successorIds || []).filter((id) => id !== taskData.id))),
+      },
+      projectStart,
+      { preferRelative: false }
+    );
 
-    const predSet = new Set(taskWithProp.predecessorIds);
-    const succSet = new Set(taskWithProp.successorIds);
+    const predSet = new Set(syncedTask.predecessorIds);
+    const succSet = new Set(syncedTask.successorIds);
     const siblingUpdates: Task[] = [];
 
-    const nextTasks = (() => {
-      const exists = tasks.some((t) => t.id === taskWithProp.id);
+    const tasksWithLinks = (() => {
+      const exists = tasks.some((t) => t.id === syncedTask.id);
       const baseList = exists
-        ? tasks.map((t) => (t.id === taskWithProp.id ? taskWithProp : t))
-        : [taskWithProp, ...tasks];
+        ? tasks.map((t) => (t.id === syncedTask.id ? syncedTask : t))
+        : [syncedTask, ...tasks];
 
       return baseList.map((other) => {
-        if (other.id === taskWithProp.id) return other;
+        if (other.id === syncedTask.id) return other;
 
         const prevSuccs = other.successorIds || [];
         const prevPreds = other.predecessorIds || [];
         const shouldHaveSucc = predSet.has(other.id);
         const shouldHavePred = succSet.has(other.id);
 
-        const hasSucc = prevSuccs.includes(taskWithProp.id);
-        const hasPred = prevPreds.includes(taskWithProp.id);
+        const hasSucc = prevSuccs.includes(syncedTask.id);
+        const hasPred = prevPreds.includes(syncedTask.id);
 
         if (shouldHaveSucc === hasSucc && shouldHavePred === hasPred) {
           return other;
         }
 
         const nextSuccs = shouldHaveSucc
-          ? Array.from(new Set([...prevSuccs, taskWithProp.id]))
-          : prevSuccs.filter((id) => id !== taskWithProp.id);
+          ? Array.from(new Set([...prevSuccs, syncedTask.id]))
+          : prevSuccs.filter((id) => id !== syncedTask.id);
         const nextPreds = shouldHavePred
-          ? Array.from(new Set([...prevPreds, taskWithProp.id]))
-          : prevPreds.filter((id) => id !== taskWithProp.id);
+          ? Array.from(new Set([...prevPreds, syncedTask.id]))
+          : prevPreds.filter((id) => id !== syncedTask.id);
 
         const updatedOther: Task = {
           ...other,
@@ -397,10 +408,86 @@ export function App() {
       });
     })();
 
+    // Cascade date changes to all downstream dependent tasks
+    const { tasks: nextTasks, cascadedTasks } = cascadeTaskDateChange(
+      tasks,
+      tasksWithLinks,
+      syncedTask.id,
+      projectStart
+    );
+
     setTasks(nextTasks);
-    await Promise.all([saveTask(taskWithProp), ...siblingUpdates.map((t) => saveTask(t))]);
-    setNotification(t('save'));
-    setTimeout(() => setNotification(null), 3000);
+
+    // Deduplicate all tasks to persist (edited task + link siblings + cascaded downstream tasks)
+    const toPersistMap = new Map<string, Task>();
+    toPersistMap.set(syncedTask.id, syncedTask);
+    for (const s of siblingUpdates) toPersistMap.set(s.id, s);
+    for (const c of cascadedTasks) toPersistMap.set(c.id, c);
+
+    await Promise.all(Array.from(toPersistMap.values()).map((tItem) => saveTask(tItem)));
+    setNotification(
+      cascadedTasks.length > 0
+        ? isPt
+          ? `Guardado (+${cascadedTasks.length} tarefas subsequentes ajustadas)`
+          : `Saved (+${cascadedTasks.length} downstream tasks adjusted)`
+        : t('save')
+    );
+    setTimeout(() => setNotification(null), 3500);
+  };
+
+  // Update project start date and recompute all relative task dates
+  const handleProjectStartDateChange = async (newStartDate: string) => {
+    if (!activeProperty || !newStartDate || activeProperty.startDate === newStartDate) return;
+    const prevStartDate = activeProperty.startDate;
+    const updatedProp: Property = { ...activeProperty, startDate: newStartDate };
+
+    setProperties((prev) => prev.map((p) => (p.id === updatedProp.id ? updatedProp : p)));
+    await saveProperty(updatedProp);
+
+    const { tasks: nextTasks, updatedTasks } = recomputeTasksForProjectStartDate(
+      tasks,
+      newStartDate,
+      prevStartDate
+    );
+    setTasks(nextTasks);
+    if (updatedTasks.length > 0) {
+      await Promise.all(updatedTasks.map((tItem) => saveTask(tItem)));
+    }
+    setNotification(
+      isPt
+        ? `Início atualizado (${updatedTasks.length} tarefas recalculadas)`
+        : `Project start updated (${updatedTasks.length} tasks recalculated)`
+    );
+    setTimeout(() => setNotification(null), 3500);
+  };
+
+  // Detect property startDate changes made in AdminModal and recompute task & plan dates
+  const handlePropertiesUpdated = async (updatedProperties: Property[]) => {
+    const prevActive = properties.find((p) => p.id === activePropertyId);
+    const nextActive = updatedProperties.find((p) => p.id === activePropertyId);
+    setProperties(updatedProperties);
+
+    if (
+      prevActive &&
+      nextActive &&
+      nextActive.startDate &&
+      prevActive.startDate !== nextActive.startDate
+    ) {
+      const { tasks: nextTasks, updatedTasks } = recomputeTasksForProjectStartDate(
+        tasks,
+        nextActive.startDate,
+        prevActive.startDate
+      );
+      setTasks(nextTasks);
+      if (updatedTasks.length > 0) {
+        await Promise.all(updatedTasks.map((tItem) => saveTask(tItem)));
+      }
+      const savedPlan = await fetchProjectPlan(nextActive.id).catch(() => null);
+      if (savedPlan) {
+        const shiftedPlan = shiftPlanStartDate(savedPlan, nextActive.startDate);
+        await saveProjectPlan(shiftedPlan).catch(() => {});
+      }
+    }
   };
 
   // Delete task
@@ -753,6 +840,8 @@ export function App() {
               onOpenAttachments={handleOpenAttachments}
               onNavigateToCategory={handleNavigateToCategory}
               onOpenTask={(task) => handleOpenEditTask(task, 'display')}
+              onProjectStartDateChange={handleProjectStartDateChange}
+              onTasksScheduleUpdated={handleBulkUpdateTasks}
             />
           </Suspense>
         ) : currentView === 'invoices' ? (
@@ -840,6 +929,7 @@ export function App() {
         initialCategoryId={selectedCategoryId}
         rooms={activeProperty ? (activeProperty.rooms || []) : []}
         phases={activeProjectPhases}
+        projectStartDate={activeProperty?.startDate}
         initialMode={taskModalMode}
         currencySymbol={activeProperty ? activeProperty.currencySymbol : '€'}
         onOpenAttachments={handleOpenAttachments}
@@ -861,7 +951,7 @@ export function App() {
             properties={properties}
             activePropertyId={activePropertyId}
             onSelectProperty={handleSelectProperty}
-            onPropertiesUpdated={setProperties}
+            onPropertiesUpdated={handlePropertiesUpdated}
             categories={categories}
             adminSettings={adminSettings}
             onAdminSettingsUpdated={setAdminSettings}
