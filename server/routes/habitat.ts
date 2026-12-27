@@ -15,6 +15,11 @@ import type {
   Task,
   Tenant,
 } from '../../src/types/index.ts';
+import {
+  isRioNewBuildProperty,
+  buildRioNewBuildTasksForProperty,
+  generateRioNewBuildProjectPlan,
+} from '../../src/seed/rioNewBuildTemplate.ts';
 
 export const habitatRouter = Router();
 
@@ -121,21 +126,34 @@ habitatRouter.post('/properties', (req, res, next) => {
       `INSERT OR REPLACE INTO tasks (id, property_id, category_id, data_json, updated_at)
        VALUES (?, ?, ?, ?, ?)`
     );
+    const insertPlan = db.prepare(
+      `INSERT OR REPLACE INTO project_plans (property_id, data_json, updated_at)
+       VALUES (?, ?, ?)`
+    );
 
     const tx = db.transaction(() => {
       insertProp.run(newProperty.id, newProperty.projectName, JSON.stringify(newProperty), now, now);
       if (cloneStandardTemplate) {
-        preparedSeedTasks.forEach((templateTask, i) => {
-          const cloned: Task = {
-            ...templateTask,
-            id: `task-${newId}-${i + 1}`,
-            propertyId: newId,
-            actualCost: 0,
-            attachments: [],
-            status: 'Not Started',
-          };
-          insertTask.run(cloned.id, newId, cloned.categoryId, JSON.stringify(cloned), now);
-        });
+        if (isRioNewBuildProperty(newProperty)) {
+          const rioTasks = buildRioNewBuildTasksForProperty(newProperty);
+          for (const task of rioTasks) {
+            insertTask.run(task.id, newId, task.categoryId, JSON.stringify(task), now);
+          }
+          const rioPlan = generateRioNewBuildProjectPlan(newProperty, rioTasks);
+          insertPlan.run(newId, JSON.stringify(rioPlan), now);
+        } else {
+          preparedSeedTasks.forEach((templateTask, i) => {
+            const cloned: Task = {
+              ...templateTask,
+              id: `task-${newId}-${i + 1}`,
+              propertyId: newId,
+              actualCost: 0,
+              attachments: [],
+              status: 'Not Started',
+            };
+            insertTask.run(cloned.id, newId, cloned.categoryId, JSON.stringify(cloned), now);
+          });
+        }
       }
     });
     tx();
@@ -482,9 +500,10 @@ registerCollectionRoutes<LandlordActivity>('/landlord-activities', 'landlord_act
 
 habitatRouter.post('/seed/defaults', (req, res, next) => {
   try {
-    const { properties, tasks } = req.body as {
+    const { properties, tasks, plans } = req.body as {
       properties?: Property[];
       tasks?: Task[];
+      plans?: ProjectPlan[];
     };
     const now = new Date().toISOString();
     const db = getDb();
@@ -497,9 +516,28 @@ habitatRouter.post('/seed/defaults', (req, res, next) => {
       `INSERT OR REPLACE INTO tasks (id, property_id, category_id, data_json, updated_at)
        VALUES (?, ?, ?, ?, ?)`
     );
+    const insertPlan = db.prepare(
+      `INSERT OR REPLACE INTO project_plans (property_id, data_json, updated_at)
+       VALUES (?, ?, ?)`
+    );
 
     const propsList = Array.isArray(properties) ? properties : [];
-    const tasksList = Array.isArray(tasks) && tasks.length > 0 ? tasks : preparedSeedTasks;
+    let tasksList = Array.isArray(tasks) && tasks.length > 0 ? [...tasks] : [...preparedSeedTasks];
+
+    // Ensure Rio new-build properties in propsList always receive their Rio default tasks if not provided
+    for (const prop of propsList) {
+      if (isRioNewBuildProperty(prop) && !tasksList.some((t) => t.propertyId === prop.id)) {
+        tasksList = [...tasksList, ...buildRioNewBuildTasksForProperty(prop)];
+      }
+    }
+
+    const plansList: ProjectPlan[] = Array.isArray(plans) ? [...plans] : [];
+    for (const prop of propsList) {
+      if (isRioNewBuildProperty(prop) && !plansList.some((p) => p.propertyId === prop.id)) {
+        const propTasks = tasksList.filter((t) => t.propertyId === prop.id);
+        plansList.push(generateRioNewBuildProjectPlan(prop, propTasks));
+      }
+    }
 
     const tx = db.transaction(() => {
       for (const prop of propsList) {
@@ -521,6 +559,9 @@ habitatRouter.post('/seed/defaults', (req, res, next) => {
           JSON.stringify(normalized),
           now
         );
+      }
+      for (const plan of plansList) {
+        insertPlan.run(plan.propertyId, JSON.stringify(plan), now);
       }
       setMeta('defaults_loaded', true);
     });

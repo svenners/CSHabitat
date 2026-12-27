@@ -8,6 +8,13 @@ import {
   RateLimitStatus,
   checkPinRateLimit,
 } from './securityService';
+import {
+  MIRANTE_PROPERTY_ID,
+  CIATA_PROPERTY_ID,
+  isRioNewBuildProperty,
+  buildRioNewBuildTasksForProperty,
+  generateRioNewBuildProjectPlan,
+} from '../seed/rioNewBuildTemplate';
 
 export const isConfiguredWithRealFirebase = false;
 
@@ -154,10 +161,16 @@ export const initialSeedData = seedDataRaw as {
   tasks: Task[];
 };
 
-const preparedSeedTasks: Task[] = initialSeedData.tasks.map((t) => ({
+const villaTemplateTasks: Task[] = initialSeedData.tasks.map((t) => ({
   ...t,
   propertyId: t.propertyId || DEFAULT_PROPERTY_ID,
 }));
+
+const rioDefaultSeedTasks: Task[] = initialDefaultProperties
+  .filter((p) => p.id === MIRANTE_PROPERTY_ID || p.id === CIATA_PROPERTY_ID)
+  .flatMap((p) => buildRioNewBuildTasksForProperty(p));
+
+const preparedSeedTasks: Task[] = [...villaTemplateTasks, ...rioDefaultSeedTasks];
 
 // =========================================================================
 // 1. PROPERTIES (Multi-Property Architecture)
@@ -257,14 +270,16 @@ export async function createNewProperty(
 
   if (cloneStandardTemplate) {
     const allTasks = await fetchAllTasks();
-    const clonedTasks: Task[] = preparedSeedTasks.map((templateTask, i) => ({
-      ...templateTask,
-      id: `task-${newId}-${i + 1}`,
-      propertyId: newId,
-      actualCost: 0,
-      attachments: [],
-      status: 'Not Started',
-    }));
+    const clonedTasks: Task[] = isRioNewBuildProperty(newProperty)
+      ? buildRioNewBuildTasksForProperty(newProperty)
+      : villaTemplateTasks.map((templateTask, i) => ({
+          ...templateTask,
+          id: `task-${newId}-${i + 1}`,
+          propertyId: newId,
+          actualCost: 0,
+          attachments: [],
+          status: 'Not Started',
+        }));
 
     const combined = [...allTasks, ...clonedTasks];
     localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(combined));
@@ -619,6 +634,15 @@ export async function loadDefaultEntries(): Promise<{
   categories: Category[];
   tasks: Task[];
 }> {
+  const defaultRioPlans: ProjectPlan[] = initialDefaultProperties
+    .filter((p) => p.id === MIRANTE_PROPERTY_ID || p.id === CIATA_PROPERTY_ID)
+    .map((p) =>
+      generateRioNewBuildProjectPlan(
+        p,
+        preparedSeedTasks.filter((t) => t.propertyId === p.id)
+      )
+    );
+
   if (shouldUseServerApi()) {
     return apiRequest<{
       properties: Property[];
@@ -629,6 +653,7 @@ export async function loadDefaultEntries(): Promise<{
       body: JSON.stringify({
         properties: initialDefaultProperties,
         tasks: preparedSeedTasks,
+        plans: defaultRioPlans,
       }),
     });
   }
@@ -670,6 +695,9 @@ export async function loadDefaultEntries(): Promise<{
   localStorage.setItem(LOCAL_STORAGE_KEY_CATEGORIES, JSON.stringify(initialSeedData.categories));
   localStorage.setItem(LOCAL_STORAGE_KEY_PROPERTIES, JSON.stringify(propsToSave));
   localStorage.setItem(LOCAL_STORAGE_KEY_TASKS, JSON.stringify(tasksToSave));
+  for (const plan of defaultRioPlans) {
+    localStorage.setItem(`${LOCAL_STORAGE_KEY_PLANS}_${plan.propertyId}`, JSON.stringify(plan));
+  }
 
   return {
     properties: propsToSave,

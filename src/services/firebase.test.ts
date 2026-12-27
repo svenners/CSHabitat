@@ -208,5 +208,10 @@ describe('Firebase & Data Service CRUD and Upload Handlers', () => {
     const reloadedTasks = await fetchTasks();
     expect(reloadedProperties.length).toBeGreaterThanOrEqual(4);
     expect(reloadedTasks.length).toBeGreaterThanOrEqual(140);
+
+    const miranteTasks = await fetchTasks('prop-mirante-guanabara');
+    const ciataTasks = await fetchTasks('prop-ciata-residencial');
+    expect(miranteTasks.length).toBeGreaterThanOrEqual(50);
+    expect(ciataTasks.length).toBeGreaterThanOrEqual(40);
   });
 });

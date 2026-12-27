@@ -1,10 +1,17 @@
 import { Property, Task, ProjectPlan, ProjectPlanPhase } from '../types';
+import {
+  isRioNewBuildProperty,
+  generateRioNewBuildProjectPlan,
+} from '../seed/rioNewBuildTemplate';
 
 export function generateDefaultProjectPlan(
   property: Property,
   tasks: Task[],
   customStartDate?: string
 ): ProjectPlan {
+  if (isRioNewBuildProperty(property)) {
+    return generateRioNewBuildProjectPlan(property, tasks, customStartDate);
+  }
   const propertySize = property.totalSize || 280;
   const roomCount = property.rooms?.length || 8;
   const hasFloorplan = Boolean(property.floorplanUrl);
