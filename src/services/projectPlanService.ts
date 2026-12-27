@@ -338,3 +338,98 @@ export function generateDefaultProjectPlan(
     phases,
   };
 }
+
+const MS_PER_DAY = 86400000;
+
+function parseIsoDateUtc(dateStr: string): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((dateStr || '').trim());
+  if (m) {
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  const parsed = Date.parse(dateStr);
+  return Number.isNaN(parsed) ? Date.now() : parsed;
+}
+
+function formatIsoDateUtc(ms: number): string {
+  return new Date(ms).toISOString().split('T')[0];
+}
+
+/**
+ * Recalculates phase numbers, week offsets, durations, and overall plan start/target dates
+ * after any phase entry or date is edited, added, or removed.
+ */
+export function recalculatePlanTimeline(plan: ProjectPlan): ProjectPlan {
+  if (!plan.phases || plan.phases.length === 0) {
+    return {
+      ...plan,
+      totalEstimatedWeeks: 0,
+    };
+  }
+
+  const normalizedRanges = plan.phases.map((phase) => {
+    const startMs = parseIsoDateUtc(phase.startDate || plan.startDate);
+    const rawEndMs = parseIsoDateUtc(phase.endDate || phase.startDate || plan.startDate);
+    const endMs = Math.max(startMs, rawEndMs);
+    return { startMs, endMs };
+  });
+
+  const minStartMs = Math.min(...normalizedRanges.map((r) => r.startMs));
+  const maxEndMs = Math.max(...normalizedRanges.map((r) => r.endMs));
+
+  const updatedPhases: ProjectPlanPhase[] = plan.phases.map((phase, idx) => {
+    const { startMs, endMs } = normalizedRanges[idx];
+    const durationDays = Math.max(1, Math.round((endMs - startMs) / MS_PER_DAY));
+    const durationWeeks = Math.max(0.1, Math.round((durationDays / 7) * 10) / 10);
+    const startWeek = Math.max(1, Math.floor((startMs - minStartMs) / (7 * MS_PER_DAY)) + 1);
+    const endWeek = Math.max(startWeek, Math.ceil((endMs - minStartMs) / (7 * MS_PER_DAY)));
+
+    return {
+      ...phase,
+      phaseNumber: idx + 1,
+      startDate: formatIsoDateUtc(startMs),
+      endDate: formatIsoDateUtc(endMs),
+      durationWeeks,
+      startWeek,
+      endWeek,
+    };
+  });
+
+  const totalDays = Math.max(1, Math.round((maxEndMs - minStartMs) / MS_PER_DAY));
+  const totalEstimatedWeeks = Math.max(1, Math.round(totalDays / 7));
+
+  return {
+    ...plan,
+    startDate: formatIsoDateUtc(minStartMs),
+    targetCompletionDate: formatIsoDateUtc(maxEndMs),
+    totalEstimatedWeeks,
+    phases: updatedPhases,
+  };
+}
+
+/**
+ * Shifts the entire project plan and all phases by the delta between the current plan startDate
+ * and the new startDate, preserving custom phase names, durations, and overlaps.
+ */
+export function shiftPlanStartDate(plan: ProjectPlan, newStartDate: string): ProjectPlan {
+  if (!newStartDate) return plan;
+  const currentStartMs = parseIsoDateUtc(plan.startDate);
+  const nextStartMs = parseIsoDateUtc(newStartDate);
+  const deltaMs = nextStartMs - currentStartMs;
+  if (deltaMs === 0) return plan;
+
+  const shiftedPhases = plan.phases.map((phase) => {
+    const pStart = parseIsoDateUtc(phase.startDate || plan.startDate) + deltaMs;
+    const pEnd = parseIsoDateUtc(phase.endDate || phase.startDate || plan.startDate) + deltaMs;
+    return {
+      ...phase,
+      startDate: formatIsoDateUtc(pStart),
+      endDate: formatIsoDateUtc(Math.max(pStart, pEnd)),
+    };
+  });
+
+  return recalculatePlanTimeline({
+    ...plan,
+    startDate: formatIsoDateUtc(nextStartMs),
+    phases: shiftedPhases,
+  });
+}

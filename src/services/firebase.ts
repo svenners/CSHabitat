@@ -218,10 +218,6 @@ export async function saveProperty(property: Property): Promise<void> {
 }
 
 export async function deleteProperty(propertyId: string): Promise<void> {
-  if (propertyId === DEFAULT_PROPERTY_ID) {
-    throw new Error('Cannot delete the primary default property.');
-  }
-
   if (shouldUseServerApi()) {
     await apiRequest(`/api/properties/${encodeURIComponent(propertyId)}`, {
       method: 'DELETE',
@@ -293,7 +289,11 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
   const stored = localStorage.getItem(LOCAL_STORAGE_KEY_ADMIN_SETTINGS);
   if (stored) {
     try {
-      return { ...defaultAdminSettings, ...JSON.parse(stored) };
+      const parsed = { ...defaultAdminSettings, ...JSON.parse(stored) };
+      if (parsed.adminCode) {
+        await saveNewPin(parsed.adminCode).catch(() => {});
+      }
+      return parsed;
     } catch {
       // ignore
     }

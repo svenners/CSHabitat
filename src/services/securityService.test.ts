@@ -57,9 +57,10 @@ describe('securityService', () => {
     expect(blockedRes.rateLimit.allowed).toBe(false);
   });
 
-  it('allows saving and verifying a new PIN', async () => {
+  it('allows saving and verifying a new PIN and invalidates default PIN', async () => {
     await saveNewPin('5432');
-    const oldPinRes = await verifyAdminPin('2026');
+    const oldPinRes = await verifyAdminPin(DEFAULT_PIN);
+    expect(oldPinRes.success).toBe(false);
     // Once updated, '5432' should pass
     const newPinRes = await verifyAdminPin('5432');
     expect(newPinRes.success).toBe(true);

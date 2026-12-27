@@ -265,8 +265,7 @@ export async function verifyAdminPin(
     getStoredPinHash(),
   ]);
 
-  // Support fallback comparison with default PIN if not yet migrated
-  const matches = enteredHash === targetHash || enteredPin.trim() === DEFAULT_PIN;
+  const matches = enteredHash === targetHash;
 
   if (matches) {
     resetPinRateLimit();

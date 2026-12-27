@@ -17,6 +17,7 @@ import {
   fetchAdminSettings,
   saveAdminSettings,
   verifyAdminCode,
+  DEFAULT_PROPERTY_ID,
 } from './firebase';
 import { Task } from '../types';
 
@@ -87,6 +88,19 @@ describe('Firebase & Data Service CRUD and Upload Handlers', () => {
 
     const isValidNew = await verifyAdminCode('8844');
     expect(isValidNew).toBe(true);
+
+    // Default passkey 2026 must no longer work once a custom passkey is set
+    const isOldDefaultStillValid = await verifyAdminCode('2026');
+    expect(isOldDefaultStillValid).toBe(false);
+  });
+
+  it('allows deleting the default property', async () => {
+    const propsBefore = await fetchProperties();
+    expect(propsBefore.some((p) => p.id === DEFAULT_PROPERTY_ID)).toBe(true);
+
+    await deleteProperty(DEFAULT_PROPERTY_ID);
+    const propsAfter = await fetchProperties();
+    expect(propsAfter.some((p) => p.id === DEFAULT_PROPERTY_ID)).toBe(false);
   });
 
   it('saves new tasks and updates existing tasks', async () => {

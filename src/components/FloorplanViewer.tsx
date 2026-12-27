@@ -31,10 +31,18 @@ interface FloorplanViewerProps {
   showRoomsList?: boolean;
 }
 
+const IMAGE_URL_PATTERN = /\.(png|jpe?g|gif|webp|bmp|svg|avif)(?:[?#]|$)/i;
+
 export const isPdfDocument = (url?: string, name?: string): boolean => {
   if (!url) return false;
   const lowerUrl = url.toLowerCase();
   const lowerName = (name || '').toLowerCase();
+
+  // Explicit image data URI or image file extension takes precedence over display name
+  if (lowerUrl.startsWith('data:image/') || IMAGE_URL_PATTERN.test(lowerUrl)) {
+    return false;
+  }
+
   return (
     lowerUrl.startsWith('data:application/pdf') ||
     lowerUrl.endsWith('.pdf') ||
@@ -43,11 +51,11 @@ export const isPdfDocument = (url?: string, name?: string): boolean => {
   );
 };
 
-// Configure worker safely for browser environments
+// Configure worker safely for browser environments (always override pdfjs-dist's default './pdf.worker.mjs')
 if (
   typeof window !== 'undefined' &&
   typeof process === 'undefined' &&
-  !pdfjsLib.GlobalWorkerOptions.workerSrc
+  typeof (window as any).document !== 'undefined'
 ) {
   try {
     pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -77,6 +85,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
 
   // PDF-specific state
   const isPdf = isPdfDocument(url, name);
+  const [pdfDoc, setPdfDoc] = useState<any>(null);
   const [numPages, setNumPages] = useState<number>(1);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isRenderingPdf, setIsRenderingPdf] = useState<boolean>(false);
@@ -86,7 +95,6 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
   // Refs for Canvas and Drag-Panning
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const pdfDocRef = useRef<any>(null);
   const activeRenderTaskRef = useRef<any>(null);
 
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -154,12 +162,16 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
     if (!isPdf || useNativePdf) return;
 
     let isCancelled = false;
+    let loadingTask: any = null;
+    let loadedDoc: any = null;
     setIsRenderingPdf(true);
     setPdfRenderError(null);
+    setPdfDoc(null);
+    setCurrentPage(1);
 
     async function loadPdf() {
       try {
-        let pdfSource: any = url;
+        let pdfSource: any;
         if (url.startsWith('data:application/pdf;base64,')) {
           const base64 = url.split(',')[1];
           const binaryStr = atob(base64);
@@ -168,23 +180,28 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
             bytes[i] = binaryStr.charCodeAt(i);
           }
           pdfSource = { data: bytes };
+        } else {
+          pdfSource = { url, withCredentials: true };
         }
 
-        const loadingTask = pdfjsLib.getDocument(pdfSource);
+        loadingTask = pdfjsLib.getDocument(pdfSource);
         const doc = await loadingTask.promise;
-        if (isCancelled) return;
+        if (isCancelled) {
+          doc.destroy?.();
+          return;
+        }
 
-        pdfDocRef.current = doc;
+        loadedDoc = doc;
         setNumPages(doc.numPages);
+        setPdfDoc(doc);
       } catch (err: any) {
         if (!isCancelled) {
           console.warn('[FloorplanViewer] PDF load error:', err);
           setPdfRenderError(err.message || 'Error loading PDF document');
+          setIsRenderingPdf(false);
           // Fall back to native object if canvas fails
           setUseNativePdf(true);
         }
-      } finally {
-        if (!isCancelled) setIsRenderingPdf(false);
       }
     }
 
@@ -192,12 +209,18 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
 
     return () => {
       isCancelled = true;
+      if (loadingTask?.destroy) {
+        loadingTask.destroy().catch(() => {});
+      }
+      if (loadedDoc?.destroy) {
+        loadedDoc.destroy().catch(() => {});
+      }
     };
   }, [url, isPdf, useNativePdf]);
 
-  // Render current page to canvas when page, zoom, or rotation changes
+  // Render current page to canvas when document, page, zoom, or rotation changes
   useEffect(() => {
-    if (!isPdf || useNativePdf || !pdfDocRef.current || !canvasRef.current) return;
+    if (!isPdf || useNativePdf || !pdfDoc || !canvasRef.current) return;
 
     let isCancelled = false;
 
@@ -209,7 +232,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
         }
 
         setIsRenderingPdf(true);
-        const page = await pdfDocRef.current.getPage(currentPage);
+        const page = await pdfDoc.getPage(currentPage);
         if (isCancelled || !canvasRef.current) return;
 
         const canvas = canvasRef.current;
@@ -219,7 +242,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
         // High-DPI support
         const dpr = window.devicePixelRatio || 1;
         const baseViewport = page.getViewport({ scale: 1, rotation });
-        
+
         // Calculate fit scale so 100% fills viewer nicely
         const containerWidth = containerRef.current?.clientWidth || 800;
         const fitScale = (containerWidth - 32) / baseViewport.width;
@@ -233,6 +256,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
         canvas.style.height = `${viewport.height / dpr}px`;
 
         const renderContext = {
+          canvas,
           canvasContext: ctx,
           viewport,
         };
@@ -257,7 +281,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
         activeRenderTaskRef.current.cancel();
       }
     };
-  }, [isPdf, useNativePdf, currentPage, zoomLevel, rotation]);
+  }, [pdfDoc, isPdf, useNativePdf, currentPage, zoomLevel, rotation]);
 
   // Mouse pan handlers
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -415,7 +439,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
-        className={`relative rounded-2xl overflow-auto border border-slate-700 bg-slate-950 flex items-center justify-center min-h-[380px] sm:min-h-[480px] ${maxHeight} ${
+        className={`relative rounded-2xl overflow-auto border border-slate-700 bg-slate-950 flex min-h-[380px] sm:min-h-[480px] ${maxHeight} ${
           zoomLevel > 1 ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
@@ -430,7 +454,7 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
         {isPdf ? (
           useNativePdf ? (
             /* Native Browser PDF fallback viewer */
-            <div className="w-full h-full min-h-[480px] flex flex-col items-center justify-center bg-slate-900">
+            <div className="w-full h-full min-h-[480px] flex flex-col items-center justify-center bg-slate-900 flex-1">
               <object
                 data={`${resolvedNativeUrl}#toolbar=1&navpanes=0`}
                 type="application/pdf"
@@ -462,16 +486,16 @@ export const FloorplanViewer: React.FC<FloorplanViewerProps> = ({
             </div>
           ) : (
             /* Interactive PDF Canvas with Dynamic Vector Scale & Zoom Controls */
-            <div className="p-4 flex items-center justify-center min-w-full min-h-full">
+            <div className="m-auto p-4 shrink-0">
               <canvas
                 ref={canvasRef}
-                className="shadow-2xl rounded-lg bg-white select-none transition-shadow"
+                className="block shadow-2xl rounded-lg bg-white select-none transition-shadow"
               />
             </div>
           )
         ) : imageError ? (
           /* Image Error Fallback */
-          <div className="p-8 text-center text-slate-400 space-y-3">
+          <div className="m-auto p-8 text-center text-slate-400 space-y-3">
             <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
             <p className="text-xs sm:text-sm font-medium">
               {isPt

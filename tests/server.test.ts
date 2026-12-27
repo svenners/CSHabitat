@@ -153,6 +153,7 @@ describe('CSHabitat Express + SQLite Server API', () => {
       headers: { Cookie: sessionCookie },
     });
     expect(downloadRes.status).toBe(200);
+    expect(downloadRes.headers.get('x-frame-options')).toBe('SAMEORIGIN');
     expect(await downloadRes.text()).toBe('hello pdf');
 
     // Clean up property

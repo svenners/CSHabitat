@@ -21,10 +21,18 @@ import {
   ArrowRight,
   TrendingUp,
   SlidersHorizontal,
-  Home
+  Home,
+  Edit3,
+  Plus,
+  Trash2,
+  Check
 } from 'lucide-react';
 import { Property, Task, Category, ProjectPlan, ProjectPlanPhase } from '../types';
-import { generateDefaultProjectPlan } from '../services/projectPlanService';
+import {
+  generateDefaultProjectPlan,
+  recalculatePlanTimeline,
+  shiftPlanStartDate,
+} from '../services/projectPlanService';
 import { fetchProjectPlan, saveProjectPlan } from '../services/firebase';
 import { formatCurrency } from '../services/calculationService';
 import { FloorplanViewer } from './FloorplanViewer';
@@ -82,6 +90,16 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
 
   const [isFloorplanModalOpen, setIsFloorplanModalOpen] = useState(false);
   const [filterPhaseStatus, setFilterPhaseStatus] = useState<string>('all');
+  const [editingPhaseId, setEditingPhaseId] = useState<string | null>(null);
+  const [phaseDraft, setPhaseDraft] = useState<{
+    name: string;
+    description: string;
+    startDate: string;
+    endDate: string;
+    status: 'pending' | 'in_progress' | 'completed';
+    milestone: string;
+    tradesText: string;
+  } | null>(null);
 
   const togglePhase = (phaseId: string) => {
     setExpandedPhases((prev) => ({ ...prev, [phaseId]: !prev[phaseId] }));
@@ -89,9 +107,143 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
 
   // Re-generate or optimize plan
   const handleRegenerate = () => {
-    const updated = generateDefaultProjectPlan(property, tasks);
+    const updated = generateDefaultProjectPlan(property, tasks, plan.startDate);
+    setPlan(updated);
+    setEditingPhaseId(null);
+    setPhaseDraft(null);
+    saveProjectPlan(updated).catch(console.warn);
+  };
+
+  // Shift entire plan start date while preserving custom phase edits & durations
+  const handlePlanStartDateChange = (newStartDate: string) => {
+    if (!newStartDate) return;
+    setPlan((prev) => {
+      const updated = shiftPlanStartDate(prev, newStartDate);
+      saveProjectPlan(updated).catch(console.warn);
+      return updated;
+    });
+  };
+
+  // Start editing a phase inline
+  const handleStartEditPhase = (phase: ProjectPlanPhase) => {
+    setExpandedPhases((prev) => ({ ...prev, [phase.id]: true }));
+    setEditingPhaseId(phase.id);
+    setPhaseDraft({
+      name: isPt ? phase.namePt || phase.name : phase.name,
+      description: isPt ? phase.descriptionPt || phase.description : phase.description,
+      startDate: phase.startDate || plan.startDate,
+      endDate: phase.endDate || phase.startDate || plan.startDate,
+      status: phase.status,
+      milestone: isPt ? phase.milestonePt || phase.milestone : phase.milestone,
+      tradesText: (isPt ? phase.tradesPt : phase.trades).join(', '),
+    });
+  };
+
+  const handleCancelEditPhase = () => {
+    setEditingPhaseId(null);
+    setPhaseDraft(null);
+  };
+
+  const handleSaveEditPhase = (phaseId: string) => {
+    if (!phaseDraft) return;
+    const trimmedName = phaseDraft.name.trim();
+    if (!trimmedName) return;
+
+    const parsedTrades = phaseDraft.tradesText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    setPlan((prev) => {
+      const nextPhases = prev.phases.map((p) => {
+        if (p.id !== phaseId) return p;
+        return {
+          ...p,
+          name: isPt ? p.name : trimmedName,
+          namePt: isPt ? trimmedName : p.namePt === p.name ? trimmedName : p.namePt,
+          description: isPt ? p.description : phaseDraft.description.trim(),
+          descriptionPt: isPt
+            ? phaseDraft.description.trim()
+            : p.descriptionPt === p.description
+            ? phaseDraft.description.trim()
+            : p.descriptionPt,
+          startDate: phaseDraft.startDate || p.startDate,
+          endDate: phaseDraft.endDate || phaseDraft.startDate || p.endDate,
+          status: phaseDraft.status,
+          milestone: isPt ? p.milestone : phaseDraft.milestone.trim(),
+          milestonePt: isPt
+            ? phaseDraft.milestone.trim()
+            : p.milestonePt === p.milestone
+            ? phaseDraft.milestone.trim()
+            : p.milestonePt,
+          trades: isPt ? p.trades : parsedTrades,
+          tradesPt: isPt ? parsedTrades : p.tradesPt,
+        };
+      });
+
+      const updated = recalculatePlanTimeline({ ...prev, phases: nextPhases });
+      saveProjectPlan(updated).catch(console.warn);
+      return updated;
+    });
+
+    setEditingPhaseId(null);
+    setPhaseDraft(null);
+  };
+
+  const handleAddPhase = () => {
+    const lastPhase = plan.phases[plan.phases.length - 1];
+    const defaultStart = lastPhase?.endDate || plan.startDate || new Date().toISOString().split('T')[0];
+    const startMs = Date.parse(defaultStart) || Date.now();
+    const defaultEnd = new Date(startMs + 14 * 86400000).toISOString().split('T')[0];
+    const newId = `phase-${Date.now()}`;
+    const newPhase: ProjectPlanPhase = {
+      id: newId,
+      phaseNumber: plan.phases.length + 1,
+      name: isPt ? 'Nova Fase do Projeto' : 'New Project Phase',
+      namePt: 'Nova Fase do Projeto',
+      description: isPt ? 'Descrição dos trabalhos desta fase.' : 'Scope and deliverables for this phase.',
+      descriptionPt: 'Descrição dos trabalhos desta fase.',
+      trades: ['General Builder'],
+      tradesPt: ['Empreiteiro Geral'],
+      startWeek: 1,
+      endWeek: 2,
+      durationWeeks: 2,
+      startDate: defaultStart,
+      endDate: defaultEnd,
+      status: 'pending',
+      milestone: isPt ? 'Aprovação da Fase' : 'Phase Sign-off',
+      milestonePt: 'Aprovação da Fase',
+      dependencies: lastPhase ? [lastPhase.id] : [],
+      taskIds: [],
+    };
+
+    const updated = recalculatePlanTimeline({
+      ...plan,
+      phases: [...plan.phases, newPhase],
+    });
     setPlan(updated);
     saveProjectPlan(updated).catch(console.warn);
+    setFilterPhaseStatus('all');
+    handleStartEditPhase(newPhase);
+  };
+
+  const handleDeletePhase = (phaseId: string) => {
+    const confirmMsg = isPt
+      ? 'Tem a certeza que deseja eliminar esta fase do cronograma?'
+      : 'Are you sure you want to delete this phase from the project plan?';
+    if (!window.confirm(confirmMsg)) return;
+
+    setPlan((prev) => {
+      const remaining = prev.phases.filter((p) => p.id !== phaseId);
+      const updated = recalculatePlanTimeline({ ...prev, phases: remaining });
+      saveProjectPlan(updated).catch(console.warn);
+      return updated;
+    });
+
+    if (editingPhaseId === phaseId) {
+      setEditingPhaseId(null);
+      setPhaseDraft(null);
+    }
   };
 
   // Update phase status and persist
@@ -115,7 +267,8 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
   };
 
   const completedPhasesCount = plan.phases.filter((p) => p.status === 'completed').length;
-  const overallProgressPercent = Math.round((completedPhasesCount / plan.phases.length) * 100);
+  const overallProgressPercent =
+    plan.phases.length > 0 ? Math.round((completedPhasesCount / plan.phases.length) * 100) : 0;
 
   const filteredPhases = plan.phases.filter((p) => {
     if (filterPhaseStatus === 'all') return true;
@@ -185,7 +338,7 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
 
         {/* Action Controls & Floorplan Button */}
         <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {property.floorplanUrl && (
               <button
                 onClick={() => setIsFloorplanModalOpen(true)}
@@ -195,6 +348,18 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                 <span>{isPt ? 'Ver Planta Arquitetónica' : 'Inspect Floorplan Blueprint'}</span>
               </button>
             )}
+
+            <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-colors border border-white/20">
+              <Calendar className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+              <span className="text-slate-300">{isPt ? 'Início:' : 'Start Date:'}</span>
+              <input
+                type="date"
+                value={plan.startDate || ''}
+                onChange={(e) => handlePlanStartDateChange(e.target.value)}
+                className="bg-transparent text-white font-mono text-xs focus:outline-none [color-scheme:dark] cursor-pointer"
+                title={isPt ? 'Alterar data de início do cronograma (ajusta todas as fases)' : 'Change plan start date (shifts all phases)'}
+              />
+            </label>
 
             <button
               onClick={handleRegenerate}
@@ -248,7 +413,7 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
           </h2>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => setFilterPhaseStatus('all')}
             className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
@@ -257,7 +422,7 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            All Phases (10)
+            {isPt ? 'Todas' : 'All Phases'} ({plan.phases.length})
           </button>
           <button
             onClick={() => setFilterPhaseStatus('completed')}
@@ -267,7 +432,7 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            Completed ({completedPhasesCount})
+            {isPt ? 'Concluídas' : 'Completed'} ({completedPhasesCount})
           </button>
           <button
             onClick={() => setFilterPhaseStatus('in_progress')}
@@ -277,7 +442,16 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            In Progress
+            {isPt ? 'Em Curso' : 'In Progress'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleAddPhase}
+            className="ml-1 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors shadow-2xs"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>{isPt ? 'Nova Fase' : 'Add Phase'}</span>
           </button>
         </div>
       </div>
@@ -365,6 +539,26 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (editingPhaseId === phase.id) {
+                        handleCancelEditPhase();
+                      } else {
+                        handleStartEditPhase(phase);
+                      }
+                    }}
+                    className={`p-2 rounded-xl border transition-colors ${
+                      editingPhaseId === phase.id
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-white text-slate-500 border-slate-200 hover:text-blue-600 hover:border-blue-300'
+                    }`}
+                    title={isPt ? 'Editar fase e datas' : 'Edit phase entry & dates'}
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       handleTogglePhaseStatus(phase.id);
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-all shadow-2xs ${
@@ -391,7 +585,158 @@ export const ProjectPlanView: React.FC<ProjectPlanViewProps> = ({
 
               {/* Expanded Phase Content */}
               {isExpanded && (
-                <div className="px-5 pb-6 sm:px-6 pt-2 border-t border-slate-100 bg-slate-50/40 space-y-5 animate-in fade-in">
+                <div className="px-5 pb-6 sm:px-6 pt-3 border-t border-slate-100 bg-slate-50/40 space-y-5 animate-in fade-in">
+                  {/* Inline Phase Editor */}
+                  {editingPhaseId === phase.id && phaseDraft && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSaveEditPhase(phase.id);
+                      }}
+                      className="p-4 rounded-2xl bg-white border-2 border-blue-200 shadow-xs space-y-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span className="font-bold text-slate-800 uppercase tracking-wider text-2xs">
+                          {isPt ? `Editar Fase #${phase.phaseNumber}` : `Edit Phase #${phase.phaseNumber}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCancelEditPhase}
+                          className="text-slate-400 hover:text-slate-600 p-0.5"
+                          title={isPt ? 'Cancelar' : 'Cancel'}
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="md:col-span-2">
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Nome da Fase *' : 'Phase Name *'}
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={phaseDraft.name}
+                            onChange={(e) => setPhaseDraft({ ...phaseDraft, name: e.target.value })}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Data de Início' : 'Start Date'}
+                          </label>
+                          <input
+                            type="date"
+                            required
+                            value={phaseDraft.startDate}
+                            onChange={(e) => setPhaseDraft({ ...phaseDraft, startDate: e.target.value })}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Data de Fim' : 'End Date'}
+                          </label>
+                          <input
+                            type="date"
+                            required
+                            min={phaseDraft.startDate}
+                            value={phaseDraft.endDate}
+                            onChange={(e) => setPhaseDraft({ ...phaseDraft, endDate: e.target.value })}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Estado' : 'Status'}
+                          </label>
+                          <select
+                            value={phaseDraft.status}
+                            onChange={(e) =>
+                              setPhaseDraft({
+                                ...phaseDraft,
+                                status: e.target.value as 'pending' | 'in_progress' | 'completed',
+                              })
+                            }
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 bg-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          >
+                            <option value="pending">{isPt ? 'Pendente' : 'Pending'}</option>
+                            <option value="in_progress">{isPt ? 'Em Curso' : 'In Progress'}</option>
+                            <option value="completed">{isPt ? 'Concluída' : 'Completed'}</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Marco de Aprovação (Milestone)' : 'Phase Milestone Sign-off'}
+                          </label>
+                          <input
+                            type="text"
+                            value={phaseDraft.milestone}
+                            onChange={(e) => setPhaseDraft({ ...phaseDraft, milestone: e.target.value })}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </div>
+
+                        <div className="md:col-span-2">
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Descrição' : 'Description'}
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={phaseDraft.description}
+                            onChange={(e) => setPhaseDraft({ ...phaseDraft, description: e.target.value })}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </div>
+
+                        <div className="md:col-span-2">
+                          <label className="block font-semibold text-slate-700 mb-1">
+                            {isPt ? 'Especialidades / Trades (separadas por vírgula)' : 'Required Trades (comma-separated)'}
+                          </label>
+                          <input
+                            type="text"
+                            value={phaseDraft.tradesText}
+                            onChange={(e) => setPhaseDraft({ ...phaseDraft, tradesText: e.target.value })}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePhase(phase.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-200 font-semibold transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{isPt ? 'Eliminar Fase' : 'Delete Phase'}</span>
+                        </button>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleCancelEditPhase}
+                            className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold"
+                          >
+                            {isPt ? 'Cancelar' : 'Cancel'}
+                          </button>
+                          <button
+                            type="submit"
+                            className="inline-flex items-center gap-1 px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-2xs"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{isPt ? 'Guardar Alterações' : 'Save Changes'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  )}
+
                   {/* Phase Details (Milestone & Required Trades) */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1">

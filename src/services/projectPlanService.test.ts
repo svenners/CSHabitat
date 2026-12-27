@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { generateDefaultProjectPlan } from './projectPlanService';
+import {
+  generateDefaultProjectPlan,
+  recalculatePlanTimeline,
+  shiftPlanStartDate,
+} from './projectPlanService';
 import { Property, Task } from '../types';
 
 describe('projectPlanService - generateDefaultProjectPlan', () => {
@@ -157,5 +161,27 @@ describe('projectPlanService - generateDefaultProjectPlan', () => {
     const plan = generateDefaultProjectPlan(samplePropertySmall, sampleTasks, '2027-01-15');
     expect(plan.startDate).toBe('2027-01-15');
     expect(plan.phases[0].startDate).toBe('2027-01-15');
+  });
+
+  it('recalculates timeline dates, weeks, and phase numbers when a phase is edited', () => {
+    const plan = generateDefaultProjectPlan(samplePropertySmall, sampleTasks, '2027-01-01');
+    const editedPhases = plan.phases.map((p, i) =>
+      i === 0 ? { ...p, startDate: '2027-01-01', endDate: '2027-01-29' } : p
+    );
+    const updated = recalculatePlanTimeline({ ...plan, phases: editedPhases });
+
+    expect(updated.phases[0].durationWeeks).toBe(4);
+    expect(updated.phases[0].startWeek).toBe(1);
+    expect(updated.phases[0].endWeek).toBe(4);
+    expect(updated.startDate).toBe('2027-01-01');
+  });
+
+  it('shifts all phase dates cleanly when plan start date changes', () => {
+    const plan = generateDefaultProjectPlan(samplePropertySmall, sampleTasks, '2027-01-01');
+    const shifted = shiftPlanStartDate(plan, '2027-02-01');
+
+    expect(shifted.startDate).toBe('2027-02-01');
+    expect(shifted.phases[0].startDate).toBe('2027-02-01');
+    expect(shifted.totalEstimatedWeeks).toBe(plan.totalEstimatedWeeks);
   });
 });

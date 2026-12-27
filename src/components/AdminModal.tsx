@@ -37,7 +37,7 @@ import {
   deleteProperty,
   fetchAllTasks,
 } from '../services/firebase';
-import { verifyAdminPin } from '../services/securityService';
+import { verifyAdminPin, DEFAULT_PIN } from '../services/securityService';
 import { parseProjectBackup } from '../services/exportService';
 
 interface AdminModalProps {
@@ -306,8 +306,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       await deleteProperty(propId);
       const remaining = properties.filter((p) => p.id !== propId);
       onPropertiesUpdated(remaining);
-      if (activePropertyId === propId && remaining.length > 0) {
-        onSelectProperty(remaining[0].id);
+      if (activePropertyId === propId) {
+        onSelectProperty(remaining.length > 0 ? remaining[0].id : '');
       }
     } catch (err: any) {
       alert(err.message);
@@ -394,9 +394,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     {isPt ? 'Código de Segurança' : 'Enter Access PIN'}
                   </h4>
                   <p className="text-xs text-slate-500">
-                    {isPt
-                      ? 'Introduza o código de administrador (predefinição: 2026)'
-                      : 'Enter master administrator code (default: 2026)'}
+                    {(!adminSettings.adminCode || adminSettings.adminCode === DEFAULT_PIN)
+                      ? (isPt
+                        ? 'Introduza o código de administrador (predefinição: 2026)'
+                        : 'Enter master administrator code (default: 2026)')
+                      : (isPt
+                        ? 'Introduza o seu código de administrador personalizado'
+                        : 'Enter your custom master administrator passkey')}
                   </p>
                 </div>
 
@@ -428,9 +432,11 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     <span>{isPt ? 'Desbloquear Administração' : 'Unlock Admin Mode'}</span>
                   </button>
 
-                  <p className="text-2xs text-slate-400">
-                    Default passkey: <span className="font-mono font-bold text-slate-600">2026</span> (can be customized once logged in).
-                  </p>
+                  {(!adminSettings.adminCode || adminSettings.adminCode === DEFAULT_PIN) && (
+                    <p className="text-2xs text-slate-400">
+                      Default passkey: <span className="font-mono font-bold text-slate-600">{DEFAULT_PIN}</span> (can be customized once logged in).
+                    </p>
+                  )}
                 </form>
               </div>
             ) : (
@@ -1088,15 +1094,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 <Edit3 className="w-4 h-4" />
                               </button>
 
-                              {!prop.isDefault && (
-                                <button
-                                  onClick={() => handleDeleteProperty(prop.id)}
-                                  className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                  title="Delete Property"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              )}
+                              <button
+                                onClick={() => handleDeleteProperty(prop.id)}
+                                className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                title={isPt ? 'Eliminar Propriedade' : 'Delete Property'}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
                         );

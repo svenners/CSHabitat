@@ -149,9 +149,6 @@ habitatRouter.post('/properties', (req, res, next) => {
 habitatRouter.delete('/properties/:id', (req, res, next) => {
   try {
     const id = req.params.id;
-    if (id === DEFAULT_PROPERTY_ID) {
-      throw new HttpError(400, 'Cannot delete the primary default property.');
-    }
     const db = getDb();
     const tx = db.transaction(() => {
       db.prepare('DELETE FROM properties WHERE id = ?').run(id);
